@@ -1,0 +1,239 @@
+import {apply,validate,totals,view,isAdmin,OWNER,Problem,check,allow,object,day} from './ledger.mjs';
+
+const enc=new TextEncoder();
+const bytes=x=>enc.encode(JSON.stringify(x)).length;
+const now=()=>new Date().toISOString();
+const hex=a=>Array.from(a,n=>n.toString(16).padStart(2,'0')).join('');
+export const digest=async s=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s))));
+const stable=x=>JSON.stringify(x,(_,v)=>object(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+const hash=x=>digest(stable(x));
+const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+const reply=(o,status=200)=>Response.json(o,{status,headers:{'Cache-Control':'no-store'}});
+function failure(e) {
+  return e instanceof Problem ? reply({error:e.message},e.status) : reply({error:'Service interrupted. Refresh to verify.'},503);
+}
+
+// The edge handles CORS. Only the internal scheduled entry point can run the daily job.
+function stub(env) {
+  return env.LEDGER.get(env.LEDGER.idFromName('elites-v1'));
+}
+export default {
+  async fetch(req,env) {
+    const origin=req.headers.get('Origin');
+    if (!env.APP_ORIGIN || origin!==env.APP_ORIGIN || new URL(req.url).pathname!=='/v1')
+      return reply({error:'Forbidden'},403);
+    const headers={'Access-Control-Allow-Origin':origin,'Vary':'Origin','Cache-Control':'no-store',
+      'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization'};
+    if(req.method==='OPTIONS') return new Response(null,{status:204,headers});
+    let res;
+    try {
+      check(req.method==='POST' && req.headers.get('Content-Type')?.split(';')[0]==='application/json','JSON POST required.',400);
+      check(Number(req.headers.get('Content-Length'))<=320000,'Request too large.',413);
+      res=await stub(env).fetch(req);
+    } catch(e) {res=failure(e);}
+    return new Response(res.body,{status:res.status,headers:{...headers,'Content-Type':'application/json'}});
+  },
+  async scheduled(_event,env) {
+    const r=await stub(env).fetch('https://internal/daily',{method:'POST'});
+    if (!r.ok) throw Error('Daily ledger snapshot failed');
+  }
+};
+
+export async function jsonbin(env,record) {
+  const headers={'X-Access-Key':env.JSONBIN_ACCESS_KEY,'Cache-Control':'no-cache'};
+  if(record) Object.assign(headers,{'Content-Type':'application/json','X-Bin-Versioning':'true'});
+  const url='https://api.jsonbin.io/v3/b/'+env.JSONBIN_ID+(record?'':'/latest');
+  const response=await fetch(url,{method:record?'PUT':'GET',headers,redirect:'manual',
+    signal:AbortSignal.timeout(9000),body:record?JSON.stringify(record):undefined});
+  if(!response.ok) {
+    const definite=record && [400,401,403,404,413,422,429].includes(response.status);
+    const error=new Problem(response.status===413?413:503,'Storage returned '+response.status+'. Check access, size and quota.');
+    error.definite=!!definite;
+    throw error;
+  }
+  const body=await response.json();
+  check(body?.metadata?.private===true && object(body.record),'Private storage response required.',502);
+  return validate(body.record);
+}
+
+export class Ledger {
+  constructor(ctx,env) {
+    this.store=ctx.storage;this.env=env;
+    // Requests can interleave across network awaits in a Durable Object.
+    this.tail=Promise.resolve();
+    this.bin=record=>jsonbin(env,record);
+  }
+  async fetch(req) {
+    let payload,code,daily;
+    try {
+      daily=new URL(req.url).pathname==='/daily';
+      if(!daily) {
+        code=req.headers.get('Authorization')?.match(/^Bearer ([a-f0-9]{48})$/)?.[1];
+        check(code,'Check your access code.',401);
+        const raw=await req.text();
+        check(enc.encode(raw).length<=320000,'Request too large.',413);
+        payload=JSON.parse(raw);check(object(payload),'Invalid request.',400);
+      }
+    } catch(e) {return failure(e instanceof SyntaxError?new Problem(400,'Invalid JSON.'):e);}
+    const op=this.tail.then(()=>this.run(payload,code,daily));
+    this.tail=op.then(()=>{},()=>{});
+    try{return reply(await op);}catch(e){return failure(e);}
+  }
+  async identify(code) {
+    const h=await digest(code);
+    if(h===this.env.OWNER_HASH) return OWNER;
+    const keys=await this.store.get('keys')||{};
+    const member=Object.keys(keys).find(m=>keys[m]===h);
+    check(member && member!==OWNER,'Access code invalid or revoked.',401);
+    return member;
+  }
+  async manage(actor,p) {
+    const m=p.member;
+    allow(actor===OWNER && typeof m==='string' && m!==OWNER);
+    const {d}=await this.current();
+    allow(d.members.includes(m));
+    const keys=await this.store.get('keys')||{};
+    const code=p.kind==='issue'?hex(crypto.getRandomValues(new Uint8Array(24))):null;
+    if(code) keys[m]=await digest(code);else delete keys[m];
+    const minutesEditors=new Set(await this.store.get('minutesEditors')||[]);
+    if(code && p.minutesEditor===true && !isAdmin(m)) minutesEditors.add(m);else minutesEditors.delete(m);
+    const event={when:now(),by:actor,member:m,action:p.kind,minutesEditor:minutesEditors.has(m)};
+    await this.store.put({keys,minutesEditors:[...minutesEditors],['access:'+event.when+':'+crypto.randomUUID()]:event});
+    return {code,minutesEditors:[...minutesEditors]};
+  }
+  async snapshot(d,rev,type) {
+    const time=now(),date=day(),key=type+':'+(type==='daily'?date:time+':'+crypto.randomUUID());
+    const meta={key,time,rev,bytes:bytes(d),totals:totals(d),members:d.members.length};
+    const list=await this.store.get('snapshots')||[];
+    const all=[meta,...list.filter(s=>s.key!==key)];
+    const keep=new Set(all.filter(s=>s.key.startsWith('before:')).slice(0,20).map(s=>s.key));
+    const days=all.filter(s=>s.key.startsWith('daily:'));
+    // Keep 31 daily copies, the most recent copy of each of 12 months and 5 years.
+    for (const [prefix,count] of [[10,31],[7,12],[4,5]]) {
+      const seen=new Set();
+      for (const s of days) {
+        const period=s.key.slice(6,6+prefix);
+        if(seen.size<count && !seen.has(period)) {seen.add(period);keep.add(s.key);}
+      }
+    }
+    const expired=all.filter(s=>!keep.has(s.key)).map(s=>s.key);
+    await this.store.put({[key]:JSON.stringify(d),snapshots:all.filter(s=>keep.has(s.key))});
+    if(expired.length) await this.store.delete(expired);
+  }
+  async backup(p) {
+    const meta=(await this.store.get('snapshots')||[]).find(s=>s.key===p.key);
+    check(meta && p.rev===meta.rev,'Snapshot has changed. Refresh first.',409);
+    const record=validate(JSON.parse(await this.store.get(meta.key)));
+    check(await hash(record)===meta.rev,'Snapshot verification failed.',503);
+    return record;
+  }
+  async finish(intent) {
+    const {id,actor,fingerprint,after,changes}=intent;
+    await this.store.put({intent:null,head:after,['receipt:'+id]:{actor,fingerprint,after,changes}});
+  }
+  async current() {
+    const d=await this.bin(),rev=await hash(d);
+    let intent=await this.store.get('intent');
+    if(intent && intent.after===rev) {await this.finish(intent);intent=null;}
+    const head=await this.store.get('head');
+    check(!head || head===rev,'Unexpected external change. Writes paused. Compare the bin with the private backups.',409);
+    if(!head) await this.store.put('head',rev);
+    return {d,rev,intent};
+  }
+  async response(actor,{d,rev,intent},receipt) {
+    const minutesEditors=await this.store.get('minutesEditors')||[];
+    const result={actor,minutesEditor:minutesEditors.includes(actor),admin:isAdmin(actor),owner:actor===OWNER,revision:rev,data:view(d,actor),
+      totals:totals(d),members:d.members.length,paid:d.membershipFees.length,time:now(),receipt,
+      paused:!!intent,readOnly:this.env.WRITE_ENABLED!=='yes'};
+    if(isAdmin(actor)) {
+      const snapshots=await this.store.get('snapshots')||[];
+      result.health={bytes:bytes(d),limit:this.limit,lastBackup:snapshots[0]?.time,
+        daily:snapshots.find(s=>s.key.startsWith('daily:'))?.time,
+        lastCommit:d._commit, job:await this.store.get('job')};
+      if(actor===OWNER) {
+        result.minutesEditors=minutesEditors;
+        result.snapshots=snapshots;
+        result.pending=intent && {id:intent.id,when:intent.when,actor:intent.actor,changes:intent.changes};
+        result.finance=d.members.find(m=>m!==OWNER && isAdmin(m));
+        result.active=Object.keys(await this.store.get('keys')||{});
+      }
+    }
+    return result;
+  }
+  async run(p,code,daily) {
+    const env=this.env;
+    this.limit=Number(env.BIN_LIMIT_BYTES||100000);
+    check(/^[a-f0-9]{24}$/i.test(env.JSONBIN_ID) && env.JSONBIN_ACCESS_KEY &&
+      /^[a-f0-9]{64}$/.test(env.OWNER_HASH) && Number.isInteger(this.limit) && this.limit>0 && this.limit<=3000000,
+      'Service configuration incomplete.',503);
+    const priorBin=await this.store.get('bin');
+    check(!priorBin || priorBin===env.JSONBIN_ID,'Use a separate deployment for a different bin.',503);
+    if(daily) {
+      if(!priorBin)await this.store.put('bin',env.JSONBIN_ID);
+      try {
+        const {d,rev}=await this.current();
+        await this.snapshot(d,rev,'daily');
+        await this.store.put({bin:env.JSONBIN_ID,job:{ok:true,time:now()}});
+        return {ok:true};
+      } catch (e) {await this.store.put('job',{ok:false,time:now()});throw e;}
+    }
+    const actor=await this.identify(code);
+    if(!priorBin) await this.store.put('bin',env.JSONBIN_ID);
+    if(['issue','revoke'].includes(p.kind)) return this.manage(actor,p);
+    // Remains usable by the owner during a JSONBin outage.
+    if(p.kind==='backups') {allow(actor===OWNER);return {snapshots:await this.store.get('snapshots')||[]};}
+    if(p.kind==='download') {allow(actor===OWNER);return {data:await this.backup(p)};}
+    if(p.kind==='journal'||p.kind==='accessLog') {
+      allow(actor===OWNER);
+      const prefix=p.kind==='journal'?'receipt:':'access:';
+      const events=await this.store.list({prefix,limit:100,...(p.cursor?{startAfter:prefix+p.cursor}:{})});
+      return {events:[...events].map(([k,v])=>({id:k.slice(prefix.length),...v}))};
+    }
+    const canRecordMinutes=['minutes','removeMinutes'].includes(p.kind) &&
+      (await this.store.get('minutesEditors')||[]).includes(actor);
+    if(!['read','request','cancel','photo'].includes(p.kind)) allow(isAdmin(actor)||canRecordMinutes);
+    if(['restore','unlock','snapshot'].includes(p.kind)) allow(actor===OWNER);
+    const state=await this.current(),{d,rev,intent}=state;
+    allow(d.members.includes(actor));
+    if(p.kind==='read') return this.response(actor,state);
+    if(p.kind==='snapshot') {await this.snapshot(d,rev,'before');return this.response(actor,state);}
+    if(p.kind==='unlock') {
+      check(intent && p.id===intent.id && rev===intent.before && p.revision===rev &&
+        Date.now()-Date.parse(intent.when)>120000,'Verify the bin and wait at least two minutes before releasing.',409);
+      await this.store.put({intent:null,['receipt:'+intent.id]:{abandoned:true,actor,when:now(),intent}});
+      return this.response(actor,{d,rev});
+    }
+    check(typeof p.id==='string' && uuid.test(p.id),'Transaction reference missing.');
+    const fingerprint=await hash(p),prior=await this.store.get('receipt:'+p.id);
+    if(prior) {
+      check(!prior.abandoned && prior.actor===actor && prior.fingerprint===fingerprint,'Reference already used or cancelled. Review the ledger.',409);
+      return this.response(actor,state,p.id);
+    }
+    check(env.WRITE_ENABLED==='yes','Read-only mode. No change saved.',403);
+    check(!intent,'A write awaits verification. Ask the chairperson to review it.',423);
+    check(rev===p.revision,'Another change was saved first. Review the new records before re-entering.',409);
+    let next=structuredClone(d),changes;
+    if(p.kind==='restore') {
+      check(!d.settings.closedThrough,'Reopen closed periods before restoring.');
+      next=await this.backup(p.args);
+      check(stable(next.members)===stable(d.members),'Roster differs. Use the private recovery procedure.');
+      changes=[{by:actor,when:now(),action:'RESTORE',ref:p.id,from:p.args.key,before:totals(d),after:totals(next)}];
+      next.editLog.push({...changes[0],category:'snapshot',member:'SYSTEM',before:JSON.stringify(totals(d)),after:JSON.stringify(totals(next))});
+    } else changes=apply(next,actor,p,canRecordMinutes);
+    next._commit={id:p.id,by:actor,when:now()};
+    check(bytes(next)<=this.limit,'Storage limit reached. No write sent. Review attachments or capacity.',413);
+    const after=await hash(next);
+    const pending={id:p.id,actor,fingerprint,before:rev,after,changes,when:now()};
+    // Persist before the external request. A crash or timeout must not trigger a blind second PUT.
+    await this.snapshot(d,rev,'before');
+    await this.store.put('intent',pending);
+    try {await this.bin(next);}
+    catch(e) {
+      if(e.definite) {await this.store.put('intent',null);throw e;}
+      // An ambiguous transport outcome is resolved only by a fresh read below.
+    }
+    const actual=await this.current();
+    check(actual.rev===after,'Save unconfirmed. Writes paused for review.',423);
+    return this.response(actor,actual,p.id);
+  }
+}

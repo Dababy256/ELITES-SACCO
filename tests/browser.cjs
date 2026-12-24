@@ -1,0 +1,102 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+  const {demo}=await import('../scripts/demo.mjs');
+  const {server,f,url,code,memberCode}=await demo();
+  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined,headless:true});
+  const errors=[];
+  try {
+    const context=await browser.newContext({timezoneId:'Africa/Kampala'});
+    const make=async(width=1350)=>{
+      const p=await context.newPage();
+      p.setDefaultTimeout(3500);
+      await p.setViewportSize({width,height:850});
+      p.on('pageerror',e=>{errors.push(e);console.log(e.message,e.stack?.slice(0,250));});
+      await p.goto(url);
+      return p;
+    };
+    const login=async(p,key)=>{
+      await p.fill('#accessCode',key);
+      await p.click('form button');
+      await p.waitForSelector('#appShell');
+      await p.waitForFunction(()=>!busy);
+    };
+    const tab=(p,t)=>p.evaluate(t=>switchTab(t),t);
+    const p=await make();
+    assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.endsWith('/v1')).length),0);
+    await login(p,code);
+    for(const t of ['requests','minutes','settings','members','ledger','monthly','audit','activity','approvals','admin']){
+      await tab(p,t);assert(await p.locator('.page-head').count(),t);
+    }
+    assert.equal(await p.evaluate(()=>getMonthlyTarget('2026-08')),100000);
+    assert.equal(await p.evaluate(()=>getMemberLoanDebt('Example Member')),0);
+    await p.evaluate(()=>{postMode='bulk';render();});
+    await p.fill('#bulk_0','50000');
+    p.once('dialog',d=>d.dismiss());
+    await p.click('button:has-text("Post All Entries")');
+    assert.equal(await p.evaluate(()=>data[user.name].contributions.length),1);
+    assert.equal(f.writes,0);
+    await p.evaluate(()=>{postMode='single';render();});
+    const stale=await make();
+    await login(stale,code);
+    await tab(stale,'admin');
+    const post=async(page,v)=>{
+      await page.fill('#amI',v);
+      await page.click('button:has-text("Post Inflow")');
+      await page.waitForFunction(()=>!busy);
+    };
+    await post(p,'42000');
+    assert.equal(f.writes,1);
+    await post(stale,'12500');
+    assert.equal(f.writes,1);
+    assert.match(await stale.innerText('#sync'),/Another change/);
+    await tab(p,'minutes');
+    p.once('dialog',d=>d.accept());
+    await p.locator('.minutes-card .del').first().click();
+    await p.waitForFunction(()=>!busy);
+    assert.equal(f.record.minutes[0].title,'Older meeting');
+    await tab(p,'settings');
+    assert(await p.locator('#preview').count());
+    await p.fill('#counted','125750');
+    assert.match(await p.innerText('#delta'),/UGX 0$/);
+    await tab(p,'admin');
+    await context.setOffline(true);
+    await post(p,'57555');
+    assert.equal(f.writes,2);
+    assert.match(await p.innerText('#sync'),/unconfirmed/i);
+    assert(!JSON.stringify(await p.evaluate(()=>Object.entries(sessionStorage))).includes('57555'));
+    assert.equal(await p.evaluate(()=>data[user.name].contributions.length),2);
+    await context.setOffline(false);
+    await p.waitForFunction(()=>!draft&&!busy);
+    assert.equal(f.writes,3);
+    await post(p,'57555');
+    assert.equal(f.writes,3);
+    assert.match(await p.innerText('#toast'),/matching/i);
+    const m=await make(390);
+    await login(m,memberCode);
+    assert.equal(await m.evaluate(()=>data.members.length),1);
+    assert.equal(await m.locator('.sb-item:has-text("Post Entries")').count(),0);
+    for(const t of ['dashboard','activity','minutes','settings','ledger','requests']) {
+      await tab(m,t);
+      assert.equal(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,t);
+    }
+    await m.locator('select').first().selectOption('L');
+    await m.fill('#rqAmt','300000');
+    await m.fill('#rqNote','Test application');
+    await m.click('button:has-text("Submit Request")');
+    await m.waitForFunction(()=>!busy);
+    assert.equal(f.record.requests.length,1);
+    await p.click('#sync button');
+    await p.waitForFunction(()=>!busy);
+    await tab(p,'approvals');
+    await p.click('button:has-text("Approve")');
+    await p.click('button:has-text("Approve & Post")');
+    await p.waitForFunction(()=>!busy);
+    assert.equal(f.record.requests[0].status,'APPROVED');
+    assert.equal(f.record['Example Member'].loans.length,3);
+    await p.click('.sb-logout');
+    assert.equal(await p.evaluate(()=>!!(session||user||snapshot||Object.keys(data).length)),false);
+    assert.deepEqual(errors,[]);
+    console.log('PASS desktop & mobile, roles, targets, loans, cancel bulk, stale write, minutes, recovery preview, reconciliation, offline retry, duplicate, request/approval, sign out');
+  }finally{await browser.close();server.close();}
+})().catch(e=>{console.error(e);process.exit(1);});

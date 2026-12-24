@@ -1,0 +1,21 @@
+name = "elites-ledger"
+main = "worker/index.mjs"
+compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+APP_ORIGIN = "https://dababy256.github.io"
+WRITE_ENABLED = "no"
+BIN_LIMIT_BYTES = "100000"
+
+[[durable_objects.bindings]]
+name = "LEDGER"
+class_name = "Ledger"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Ledger"]
+
+[triggers]
+crons = ["15 21 * * *"]

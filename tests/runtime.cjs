@@ -1,0 +1,45 @@
+// Run after wrangler deploy --dry-run --outdir dist. All outgoing storage traffic is stubbed.
+const {Miniflare,convertV4MiniflareOptions,Response:MFResponse}=require('miniflare');
+const assert=require('node:assert/strict');
+(async()=>{
+  const {fixture,code,member}=await import('./fixture.mjs');
+  const f=await fixture();
+  const mf=new Miniflare(convertV4MiniflareOptions({
+    modules:true,scriptPath:'dist/index.js',compatibilityDate:'2025-09-01',
+    bindings:f.env,durableObjects:{LEDGER:{className:'Ledger',useSQLite:true}},
+    outboundService:async req=>{
+      assert.equal(new URL(req.url).hostname,'api.jsonbin.io');
+      assert.equal(req.headers.get('X-Access-Key'),'mock');
+      if(req.method==='PUT'){
+        assert.equal(req.headers.get('X-Bin-Versioning'),'true');
+        f.record=await req.json();f.writes++;
+      }
+      return MFResponse.json({record:f.record,metadata:{private:true}});
+    }
+  }));
+  try{
+    const call=async(body={kind:'read'},key=code)=>{
+      const r=await mf.dispatchFetch('https://example.org/v1',{method:'POST',headers:{
+        Origin:f.env.APP_ORIGIN,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+      assert.equal(r.headers.get('Access-Control-Allow-Origin'),f.env.APP_ORIGIN);
+      return {status:r.status,...await r.json()};
+    };
+    const r=await call();
+    assert.equal(r.status,200,r.error);
+    const a={kind:'post',revision:r.revision,args:{member,type:'S',date:'2026-11-01',month:'2026-11',amt:150000}};
+    const responses=await Promise.all([1,2].map(()=>call({...a,id:crypto.randomUUID()})));
+    assert.deepEqual(responses.map(x=>x.status).sort(),[200,409],responses.map(x=>x.error).join(','));
+    const m=await call({kind:'issue',member});
+    assert.equal((await call(undefined,m.code)).data.members.length,1);
+    const worker=await mf.getWorker();
+    await worker.scheduled({cron:'15 21 * * *'});
+    const saved=await call();
+    assert.equal(saved.snapshots.length,2);
+    assert.equal(f.writes,1);
+    assert.equal((await call({kind:'journal'})).events.length,1);
+    const b=saved.snapshots.at(-1);
+    const res=await call({kind:'restore',args:{key:b.key,rev:b.rev},revision:saved.revision,id:crypto.randomUUID()});
+    assert.equal(res.totals.netCash,r.totals.netCash);
+    console.log('PASS workerd with SQLite Durable Object, simulated JSONBin, race, role, scheduled backup, journal and restore');
+  }finally{await mf.dispose();}
+})().catch(e=>{console.error(e);process.exit(1);});

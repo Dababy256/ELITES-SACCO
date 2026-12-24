@@ -1,0 +1,17 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+.private/
+*.json
+*.zip
+*.log
+*.csv
+*.xlsx
+*.sql
+dist/
+.test-runtime/
+*.bak
+original.html
+inline.js
+build.py

@@ -274,6 +274,18 @@ button.danger{background:var(--red);color:#fff;}
 .kpi{background:#fff;border:1px solid #eee;border-radius:12px;padding:10px 14px}.kpi-s{font-size:10.5px;color:#999;margin-top:2px}
 .rnote{font-size:11.5px;color:#888;margin:2px 0 10px}
 .seg.scroll{overflow-x:auto}.seg.scroll button{flex:0 0 auto;white-space:nowrap;padding:11px 14px}
+.sync-line{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;font-size:12px;color:#555}
+.sync-line button{margin:0 0 0 auto}.sync-hold{background:#fff4db;color:#703c00;border-left:4px solid #af720e;padding:12px;margin-bottom:14px;font-size:13px;line-height:1.5}
+.sync-hold pre{overflow:auto;max-height:220px;white-space:pre-wrap;overflow-wrap:anywhere}
+.health{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin:12px 0}
+.health>div{background:#f7f5ef;padding:12px;border-radius:10px;font-weight:600;font-size:13px}
+#preview{overflow:auto}#preview td{padding:6px;font-size:11px}
+#codeDialog{margin:auto;width:min(420px,92vw);border:0;border-radius:12px;padding:24px}
+#codeDialog::backdrop{background:#0008}#codeDialog p,.card p{font-size:12px;line-height:1.5;margin:8px 0}
+#loginError{color:#a02e25;font-size:13px;line-height:1.5}
+#toast{max-width:94vw;white-space:normal!important;overflow-wrap:anywhere}
+.login-card{max-width:420px}.login-sub{line-height:1.5;color:#585858}
+@media(max-width:600px){.member-mgmt-row{flex-wrap:wrap}.member-mgmt-row>div:last-child{width:100%}.sync-line{gap:6px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -287,12 +299,9 @@ button.danger{background:var(--red);color:#fff;}
   <button onclick="doInstall()" style="background:var(--gold);color:#111;font-weight:700;padding:9px 16px;border-radius:8px;margin:0">Install</button>
   <button onclick="dismissInstall()" style="background:none;color:#555;font-size:18px;padding:4px 8px;margin:0">✕</button>
 </div>
+<script src="config.js"></script>
+<script src="portal.js"></script>
 <script>
-// ─── CONFIG ───────────────────────────────────
-const BIN_ID          = "6971f3eb43b1c97be94154dc";
-const MASTER_KEY      = "$2a$10$83AEiP9GsrLhSQIC8.nuW.6QtHG5XVzJElaL67zasDR0h8BYGLsQu";
-const PRIMARY_ADMIN   = "Apule Gerald Humble";
-const SECONDARY_ADMIN = "Ameny Ronald";
 const MAX_PHOTO_SIZE  = 60000;
 
 // ─── PWA ──────────────────────────────────────
@@ -314,9 +323,7 @@ function setupPWA(){
   const manifest={name:'Elites SACCO',short_name:'Elites SACCO',description:'Elites SACCO Member Portal',start_url:location.href,display:'standalone',background_color:'#F3E9D2',theme_color:'#0d0d0d',orientation:'portrait-primary',icons:[{src:icon192,sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:icon512,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
   const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
   document.getElementById('manifest-link').href=URL.createObjectURL(blob);
-  const swCode=`const CACHE='elites-v2';const ASSETS=[self.location.pathname];self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)));self.skipWaiting();});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});`;
-  const swBlob=new Blob([swCode],{type:'application/javascript'});
-  if('serviceWorker' in navigator)navigator.serviceWorker.register(URL.createObjectURL(swBlob),{scope:'/'}).catch(()=>{});
+
 }
 let _dip=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_dip=e;if(!window.matchMedia('(display-mode: standalone)').matches)document.getElementById('installBanner').classList.add('show');});
@@ -334,44 +341,14 @@ let dividendYear=new Date().getFullYear();
 let requestType="S"; // member-side: S=savings claim, R=repayment claim, L=loan request
 let viewingScreenshot=null;
 let approveModal=null; // {requestIdx, amt, date, ...}
-let bulkMonth=new Date().toISOString().slice(0,7);
-let bulkDate=new Date().toISOString().split('T')[0];
+let bulkMonth=localDay().slice(0,7);
+let bulkDate=localDay();
 let postMode='single';
 
 // ─── SIDEBAR MOBILE ───────────────────────────
 function toggleSidebar(){const sb=document.getElementById('sidebar'),ov=document.getElementById('sbOverlay');if(sb){sb.classList.toggle('open');ov.classList.toggle('show');}}
 function closeSidebar(){const sb=document.getElementById('sidebar'),ov=document.getElementById('sbOverlay');if(sb){sb.classList.remove('open');ov.classList.remove('show');}}
 
-// ─── DATA LAYER ───────────────────────────────
-async function loadData(){
-  try{
-    const res=await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`,{headers:{'X-Master-Key':MASTER_KEY}});
-    const json=await res.json();data=json.record;
-    const oN="OKULLO DAVID LAURENCE",nN="OKULLU DAVID LAURANCE";
-    if(data[oN]){data[nN]=data[oN];delete data[oN];data.members=data.members.map(m=>m===oN?nN:m);}
-    if(!data.expenses)data.expenses=[];if(!data.investments)data.investments=[];if(!data.cashIn)data.cashIn=[];if(!data.minutes)data.minutes=[];if(!data.photos)data.photos={};
-    if(!data.waivers)data.waivers=[];
-    if(!data.settings)data.settings={monthlyTarget:150000,targetOverrides:{},membershipFee:50000,paymentInfo:''};
-    if(!data.settings.membershipFee)data.settings.membershipFee=50000;
-    if(!data.settings.paymentInfo)data.settings.paymentInfo='';
-    if(!data.settings.targetOverrides)data.settings.targetOverrides={};
-    // Migrate 100K → 150K (Q2 2026 resolution R-01)
-    if(!data.settings.monthlyTarget||Number(data.settings.monthlyTarget)===100000)data.settings.monthlyTarget=150000;
-    if(!data.requests)data.requests=[];
-    if(!data.editLog)data.editLog=[];
-    if(!data.membershipFees)data.membershipFees=[];
-    const now=new Date();
-    reportMonth=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-    reportStart="2024-02";reportEnd=reportMonth;allMembersStart="2024-02";allMembersEnd=reportMonth;
-    render();
-  }catch(e){showToast("⚠️ Sync failed","danger");}
-}
-async function saveData(){
-  try{
-    await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':MASTER_KEY},body:JSON.stringify(data)});
-    showToast("✅ Saved","success");render();
-  }catch(e){showToast("❌ Save failed","danger");}
-}
 
 // ─── PHOTO ────────────────────────────────────
 function compressPhoto(file,cb){
@@ -540,18 +517,7 @@ function calcLoanBalance(loan,loanId,mName,asOf){
 
 function getMemberLoanDebt(mName){return data[mName].loans.filter(l=>l.type==='LOAN').reduce((s,loan,idx)=>{const b=calcLoanBalance(loan,idx+1,mName);return s+(b?b.outstanding:0);},0);}
 
-function getGlobalStats(){
-  let grossSavings=0,interestCollected=0,activeLoanPrincipal=0;
-  data.members.forEach(m=>{
-    data[m].contributions.forEach(c=>grossSavings+=Number(c.amt));
-    data[m].loans.filter(l=>l.type==='LOAN').forEach((loan,idx)=>{const bal=calcLoanBalance(loan,idx+1,m);if(!bal)return;const pr=Math.min(bal.totalRepaid,bal.principal);interestCollected+=Math.max(0,bal.totalRepaid-pr);activeLoanPrincipal+=Math.max(0,bal.principal-pr);});
-  });
-  const cashIn=data.cashIn.reduce((a,b)=>a+Number(b.amt),0);
-  const expenses=data.expenses.reduce((a,b)=>a+Number(b.amt),0);
-  const investments=data.investments.reduce((a,b)=>a+Number(b.amt),0);
-  const membershipFees=getMembershipFeesTotal();
-  return{grossSavings,interestCollected,cashIn,expenses,investments,activeLoanPrincipal,membershipFees,netCash:(grossSavings+interestCollected+cashIn+membershipFees)-(expenses+activeLoanPrincipal+investments)};
-}
+function getGlobalStats(){return snapshot.totals;}
 
 function getMonthRange(s,e){
   const ms=[];let[sy,sm]=[parseInt(s.split('-')[0]),parseInt(s.split('-')[1])-1];const[ey,em]=[parseInt(e.split('-')[0]),parseInt(e.split('-')[1])-1];
@@ -897,7 +863,7 @@ function renderPostEntries(m){
 function render(){
   const root=document.getElementById("root");
   if(!user){root.innerHTML=renderLogin();setTimeout(drawLoginIcon,80);return;}
-  const isAdmin=user.name===PRIMARY_ADMIN||user.name===SECONDARY_ADMIN;
+  const isAdmin=snapshot.admin;
   const activeMember=(isAdmin&&lastSelectedMember)?lastSelectedMember:user.name;
   const ph=getPhoto(user.name);
 
@@ -916,7 +882,7 @@ function render(){
   else if (activeTab==='ledger')             content=renderLedger(isAdmin,activeMember);
   else if (activeTab==='requests')           content=renderRequests(isAdmin);
   else if (activeTab==='activity')           content=renderActivity();
-  else if (activeTab==='minutes')            content=renderMinutes(isAdmin);
+  else if (activeTab==='minutes')            content=renderMinutes(isAdmin||snapshot.minutesEditor);
   else if (activeTab==='approvals'&&isAdmin) content=renderApprovals();
   else if ((activeTab==='admin'||activeTab==='bulk')&&isAdmin){if(activeTab==='bulk'){postMode='bulk';activeTab='admin';}content=renderPostEntries(activeMember);}
   else if (activeTab==='members'  &&isAdmin) content=renderMemberMgmt();
@@ -931,7 +897,7 @@ function render(){
   const navHTML=adminGroup+`<div class="sb-section">My account</div>${nav('dashboard','🏠','Home')}${nav('requests','💳','Pay &amp; Requests',bdg(myPending,'#B08D57'))}${nav('ledger','📒','My Records')}<div class="sb-section">SACCO</div>${nav('activity','🏦','Overview')}${nav('minutes','📋','Minutes')}<div class="sb-section">&nbsp;</div>${nav('settings','⚙️','Settings')}`;
   const bn=(id,icon,label,badge)=>`<div class="${activeTab===id?'on':''}" onclick="switchTab('${id}')"><span class="i">${icon}</span>${label}${badge?`<span class="bn-badge">${badge}</span>`:''}</div>`;
   const bottomNav=`<div id="bottomNav">${isAdmin?bn('dashboard','🏠','Home')+bn('approvals','✅','Approvals',pendingCount)+bn('admin','✍️','Post'):bn('dashboard','🏠','Home')+bn('requests','💳','Pay',myPending)+bn('ledger','📒','Records')}<div onclick="toggleSidebar()"><span class="i">☰</span>More</div></div>`;
-  const info={dashboard:['Home','Where you stand: savings, loans and what is due.'],requests:['Pay &amp; Requests','Already paid? Upload your proof here. You can also ask for a loan.'],ledger:['My Records','Every contribution and loan, with a printable copy.'],activity:['SACCO Overview','How the whole SACCO is doing: cash, loans and fees.'],minutes:['Minutes','Notes from past meetings.'],settings:['Settings',isAdmin?'Your photo, PIN and the SACCO settings.':'Your photo and PIN.'],approvals:['Approvals','Check the payment proof, then approve or reject each request.'],admin:['Post Entries','Record savings, repayments, loans and expenses yourself, one by one or for everyone at once.'],members:['Members','Add members, photos, fee status and PINs.'],audit:['Records &amp; Audit','Every transaction, edit, waiver and arrear in one place.'],monthly:['Reports','Pick a period, preview it, then print or save as PDF.']};
+  const info={dashboard:['Home','Where you stand: savings, loans and what is due.'],requests:['Pay &amp; Requests','Already paid? Upload your proof here. You can also ask for a loan.'],ledger:['My Records','Every contribution and loan, with a printable copy.'],activity:['SACCO Overview','How the whole SACCO is doing: cash, loans and fees.'],minutes:['Minutes','Notes from past meetings.'],settings:['Settings',isAdmin?'Your photo and SACCO settings.':'Manage your photo.'],approvals:['Approvals','Check the payment proof, then approve or reject each request.'],admin:['Post Entries','Record savings, repayments, loans and expenses yourself, one by one or for everyone at once.'],members:['Members','Add members, photos, fee status and access.'],audit:['Records &amp; Audit','Every transaction, edit, waiver and arrear in one place.'],monthly:['Reports','Pick a period, preview it, then print or save as PDF.']};
   const inf=info[activeTab];
   const pageHead=inf?`<div class="page-head"><h1>${inf[0]}</h1><p>${inf[1]}</p></div>`:'';
   let homeStrip='';
@@ -939,7 +905,7 @@ function render(){
     const owe=calcArrearsAndFines(activeMember),debt=getMemberLoanDebt(activeMember);
     homeStrip=`<div class="home-strip"><div class="hs-item"><div class="hs-l">Owed on savings</div><div class="hs-v" style="color:${owe>0?'var(--red)':'var(--green)'}">UGX ${owe.toLocaleString()}</div></div><div class="hs-item"><div class="hs-l">Loan balance</div><div class="hs-v" style="color:${debt>0?'var(--red)':'var(--green)'}">UGX ${debt.toLocaleString()}</div></div>${isAdmin?`<div class="hs-item" style="cursor:pointer" onclick="switchTab('approvals')"><div class="hs-l">Waiting for approval</div><div class="hs-v">${pendingCount}</div></div>`:''}<button class="gold" onclick="switchTab('requests')">Submit a payment</button></div>`;
   }
-  content=pageHead+homeStrip+content;
+  content=`<div id="sync" role="status">${syncContent()}</div>`+pageHead+homeStrip+content;
 
   const tabLabels={dashboard:'Dashboard',ledger:'Ledger',activity:'SACCO Activity',minutes:'Minutes',admin:'Admin Hub',members:'Members',audit:'Audit',monthly:'Reports',settings:'Settings'};
 
@@ -953,7 +919,7 @@ function render(){
       <div class="sb-nav">${navHTML}</div>
       <div class="sb-footer">
         <div class="sb-avatar">${ph?`<img src="${ph}" alt="">`:'👤'}</div>
-        <div class="sb-user"><div class="sb-username">${user.name.split(' ')[0]} ${user.name.split(' ').slice(-1)[0]}</div><div class="sb-role">${isAdmin?'Administrator':'Member'}</div></div>
+        <div class="sb-user"><div class="sb-username">${user.name.split(' ')[0]} ${user.name.split(' ').slice(-1)[0]}</div><div class="sb-role">${snapshot.owner?'Chairperson':isAdmin?'Finance':snapshot.minutesEditor?'Secretary':'Member'}</div></div>
         <button class="sb-logout" onclick="logout()">Out</button>
       </div>
     </div>
@@ -981,8 +947,8 @@ function render(){
   },30);
 }
 
-function switchTab(t){activeTab=t;closeSidebar();render();window.scrollTo(0,0);const mc=document.getElementById('mainContent');if(mc)mc.scrollTop=0;}
-function logout(){user=null;activeTab='dashboard';lastSelectedMember=null;render();}
+function switchTab(t){_rqShot=_nmp=editModalData=approveModal=viewingScreenshot=null;activeTab=t;closeSidebar();render();window.scrollTo(0,0);const mc=document.getElementById('mainContent');if(mc)mc.scrollTop=0;}
+
 
 // ─── LOGIN ────────────────────────────────────
 function renderLogin(){
@@ -992,10 +958,15 @@ function renderLogin(){
     <div style="text-align:center;margin-bottom:18px">
       <canvas id="loginIcon" width="68" height="68" style="border-radius:15px;display:block;margin:0 auto 12px"></canvas>
       <div class="login-title">ELITES SACCO</div>
-      <div class="login-sub">Select your name to sign in</div>
+      <div class="login-sub">Private member portal</div>
     </div>
-    <hr style="border:none;border-top:1px solid #f0f0f0;margin:14px 0">
-    <div class="member-grid">${(data.members||[]).map(m=>{const ph=getPhoto(m);return`<button class="member-btn" onclick="checkLogin('${m}')"><div class="member-btn-avatar">${ph?`<img src="${ph}" alt="${m}">`:'👤'}</div><span>${m.split(' ').slice(0,2).join(' ')}</span></button>`;}).join('')}</div>
+    <form onsubmit="signIn(event)">
+      <label for="accessCode">Personal access code</label>
+      <input id="accessCode" type="password" autocomplete="current-password" spellcheck="false" required placeholder="Paste your access code" ${apiURL?'':'disabled'}>
+      <button class="gold full" type="submit" ${apiURL?'':'disabled'}>Sign in</button>
+      <div id="loginError" role="alert">${apiURL?'':'The secure service is not connected yet. Sign-in is disabled.'}</div>
+      <p class="login-sub" style="margin-top:14px">Use the code issued by the chairperson. Old PINs no longer work.</p>
+    </form>
     ${iosHint}
   </div></div>`;
 }
@@ -1006,7 +977,7 @@ function drawLoginIcon(){
   ctx.beginPath();ctx.arc(s/2,s/2,s*0.42,0,2*Math.PI);ctx.strokeStyle='#B08D57';ctx.lineWidth=3;ctx.stroke();
   ctx.fillStyle='#B08D57';ctx.font=`900 ${Math.round(s*0.48)}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('E',s/2,s*0.53);
 }
-function checkLogin(n){const p=prompt(`PIN for ${n}:`);if(p===null)return;if(p===data[n].pin){user={name:n};activeTab='dashboard';render();}else alert("Incorrect PIN.");}
+
 
 // ─── DASHBOARD ────────────────────────────────
 function renderDashboard(isAdmin,activeMember){
@@ -1015,7 +986,7 @@ function renderDashboard(isAdmin,activeMember){
   const myDebt=getMemberLoanDebt(activeMember),myArrears=calcArrearsAndFines(activeMember);
   let alerts='';
   if(myArrears>0)alerts+=`<div class="alert alert-warn"><span>⚠️</span><span>Arrears &amp; fines: <strong>UGX ${myArrears.toLocaleString()}</strong></span></div>`;
-  if(myDebt>0)alerts+=`<div class="alert alert-danger"><span>🔴</span><span>Loan balance: <strong>UGX ${myDebt.toLocaleString()}</strong> (incl. compounded interest)</span></div>`;
+  if(myDebt>0)alerts+=`<div class="alert alert-danger"><span>🔴</span><span>Loan balance: <strong>UGX ${myDebt.toLocaleString()}</strong> (incl. interest)</span></div>`;
   // Membership fee alert
   if(!hasMembershipFeePaid(activeMember)){
     alerts+=`<div class="alert alert-warn"><span>💳</span><span>Membership fee outstanding: <strong>UGX ${getMembershipFee().toLocaleString()}</strong> — pay via My Requests tab</span></div>`;
@@ -1061,7 +1032,7 @@ function renderDashboard(isAdmin,activeMember){
     <!-- SACCO Stats -->
     <div class="stat-grid">
       <div class="stat-box"><div class="stat-label">Gross Savings</div><div class="stat-value">UGX ${S.grossSavings.toLocaleString()}</div><div class="stat-sub">All contributions</div></div>
-      <div class="stat-box" style="border-color:#FFD54F"><div class="stat-label">Membership Fees</div><div class="stat-value" style="color:#F57F17">UGX ${S.membershipFees.toLocaleString()}</div><div class="stat-sub">${(data.membershipFees||[]).length}/${data.members.length} paid</div></div>
+      <div class="stat-box" style="border-color:#FFD54F"><div class="stat-label">Membership Fees</div><div class="stat-value" style="color:#F57F17">UGX ${S.membershipFees.toLocaleString()}</div><div class="stat-sub">${snapshot.paid}/${snapshot.members} paid</div></div>
       <div class="stat-box" style="border-color:#C8E6C9"><div class="stat-label">Interest Earned</div><div class="stat-value" style="color:var(--green)">UGX ${S.interestCollected.toLocaleString()}</div><div class="stat-sub">Cash collected above principal</div></div>
       <div class="stat-box" style="border-color:#BBDEFB"><div class="stat-label">Cash In / Donations</div><div class="stat-value" style="color:var(--blue)">UGX ${S.cashIn.toLocaleString()}</div><div class="stat-sub">External funds</div></div>
       <div class="stat-box" style="border-color:#FFCDD2"><div class="stat-label">Expenses</div><div class="stat-value" style="color:var(--red)">UGX ${S.expenses.toLocaleString()}</div><div class="stat-sub">Total outgoing</div></div>
@@ -1083,10 +1054,10 @@ function renderDashboard(isAdmin,activeMember){
           const startJul2026=new Date('2026-07-01');
           if(now<startJul2026)return'UGX 0 — starts Jul 2026';
           const monthsElapsed=(now.getFullYear()-2026)*12+(now.getMonth()-6);
-          const pool=Math.max(0,monthsElapsed)*data.members.length*15000;
+          const pool=Math.max(0,monthsElapsed)*snapshot.members*15000;
           return'UGX '+pool.toLocaleString();
         })()}</div>
-        <div style="font-size:9px;color:#444;margin-top:1px">UGX 15,000 × ${data.members.length} members × months</div>
+        <div style="font-size:9px;color:#444;margin-top:1px">UGX 15,000 × ${snapshot.members} members × months</div>
       </div>
     </div>
 
@@ -1200,7 +1171,7 @@ function renderLedger(isAdmin,activeMember){
           ${myLog.map(e=>{
             const w=new Date(e.when).toLocaleString('en-UG',{dateStyle:'short',timeStyle:'short'});
             const ba=e.action==='DELETE'?`<span style="color:#C62828;font-size:10.5px">DELETED: ${escapeHTML(e.before||'').slice(0,90)}</span>`:`<span style="font-size:10.5px;color:#888">${escapeHTML(e.before||'').slice(0,70)}</span><br><span style="font-size:10.5px;color:#1565C0">→ ${escapeHTML(e.after||'').slice(0,70)}</span>`;
-            return`<tr><td>${w}</td><td>${e.by}</td><td><span class="badge ${e.action==='DELETE'?'badge-pend':'badge-info'}">${e.action}</span></td><td>${e.category}</td><td>${ba}</td></tr>`;
+            return`<tr><td>${w}</td><td>${e.by}</td><td><span class="badge ${e.action==='DELETE'?'badge-pend':'badge-info'}">${escapeHTML(e.action)}</span>${e.ref?`<br><small>${attr(e.ref.slice(0,8))}</small>`:''}</td><td>${e.category}</td><td>${ba}</td></tr>`;
           }).join('')}
         </table></div>
       </div>`;
@@ -1221,7 +1192,7 @@ function renderActivity(){
       <div class="stat-box" style="border-color:#FFE082"><div class="stat-label">Active Loan Principal</div><div class="stat-value" style="color:var(--yellow)">UGX ${S.activeLoanPrincipal.toLocaleString()}</div></div>
     </div>
   </div>
-  <div class="card"><div class="card-title">📥 Cash In / Donations</div>${!data.cashIn.length?'<p style="color:#aaa;font-size:13px">No records.</p>':''}
+  ${snapshot.admin?`<div class="card"><div class="card-title">📥 Cash In / Donations</div>${!data.cashIn.length?'<p style="color:#aaa;font-size:13px">No records.</p>':''}
     ${data.cashIn.length?`<div class="table-wrap"><table><tr><th>Date</th><th>Source</th><th>Amount</th></tr>${data.cashIn.map(c=>`<tr><td>${c.date}</td><td>${c.source}</td><td style="color:var(--green);font-weight:600">UGX ${Number(c.amt).toLocaleString()}</td></tr>`).join('')}</table></div>`:''}
   </div>
   <div class="card"><div class="card-title">💸 Expenses</div>${!data.expenses.length?'<p style="color:#aaa;font-size:13px">None.</p>':''}
@@ -1229,7 +1200,7 @@ function renderActivity(){
   </div>
   <div class="card"><div class="card-title">📈 Investments</div>${!data.investments.length?'<p style="color:#aaa;font-size:13px">None.</p>':''}
     ${data.investments.length?`<div class="table-wrap"><table><tr><th>Date</th><th>Description</th><th>Amount</th></tr>${data.investments.map(i=>`<tr><td>${i.date}</td><td>${i.reason}</td><td style="color:#6A1B9A;font-weight:600">UGX ${Number(i.amt).toLocaleString()}</td></tr>`).join('')}</table></div>`:''}
-  </div>
+  </div>`:''}
   <div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);border:1px solid #2a2a5e;border-radius:var(--radius);padding:18px 20px;margin-bottom:14px">
     <div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
       <div style="font-size:28px">🤝</div>
@@ -1248,12 +1219,12 @@ function renderActivity(){
           </div>
           <div style="background:#111a2e;border:1px solid #2a2a5e;border-radius:8px;padding:10px 14px;min-width:140px">
             <div style="font-size:9px;color:#444;text-transform:uppercase;font-weight:700;margin-bottom:3px">Estimated Pool</div>
-            <div style="color:#90CAF9;font-weight:800;font-size:1rem">${(()=>{const now=new Date();const startJul2026=new Date('2026-07-01');if(now<startJul2026)return'Starts Jul 2026';const m=Math.max(0,(now.getFullYear()-2026)*12+(now.getMonth()-6));return'UGX '+(m*data.members.length*15000).toLocaleString();})()}</div>
-            <div style="font-size:10px;color:#444">${data.members.length} members × months</div>
+            <div style="color:#90CAF9;font-weight:800;font-size:1rem">${(()=>{const now=new Date();const startJul2026=new Date('2026-07-01');if(now<startJul2026)return'Starts Jul 2026';const m=Math.max(0,(now.getFullYear()-2026)*12+(now.getMonth()-6));return'UGX '+(m*snapshot.members*15000).toLocaleString();})()}</div>
+            <div style="font-size:10px;color:#444">${snapshot.members} members × months</div>
           </div>
           <div style="background:#111a2e;border:1px solid #2a2a5e;border-radius:8px;padding:10px 14px;min-width:140px">
             <div style="font-size:9px;color:#444;text-transform:uppercase;font-weight:700;margin-bottom:3px">Annual (full year)</div>
-            <div style="color:#90CAF9;font-weight:800;font-size:1rem">UGX ${(data.members.length*15000*12).toLocaleString()}</div>
+            <div style="color:#90CAF9;font-weight:800;font-size:1rem">UGX ${(snapshot.members*15000*12).toLocaleString()}</div>
             <div style="font-size:10px;color:#444">if all 12 months run</div>
           </div>
         </div>
@@ -1266,26 +1237,17 @@ function renderActivity(){
 function renderMinutes(isAdmin){
   const mins=(data.minutes||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
   let html=`<div class="card" style="border:2px solid var(--gold)"><div class="card-title">📋 Meeting Minutes</div>`;
-  if(isAdmin)html+=`<details style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600;font-size:13px;padding:6px 0;color:var(--gold)">➕ Add New Minutes Entry</summary><div style="margin-top:10px"><label>Meeting Title</label><input type="text" id="minTitle" placeholder="e.g. Monthly General Meeting — January 2026"><label>Meeting Date</label><input type="date" id="minDate" value="${new Date().toISOString().split('T')[0]}"><label>Minutes Text</label><textarea id="minBody" placeholder="Type or paste the full minutes here..."></textarea><button class="gold full" onclick="addMinutes()">💾 Save Minutes</button></div></details>`;
+  if(isAdmin)html+=`<details style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600;font-size:13px;padding:6px 0;color:var(--gold)">➕ Add New Minutes Entry</summary><div style="margin-top:10px"><label>Meeting Title</label><input type="text" id="minTitle" placeholder="e.g. Monthly General Meeting — January 2026"><label>Meeting Date</label><input type="date" id="minDate" value="${localDay()}"><label>Minutes Text</label><textarea id="minBody" placeholder="Type or paste the full minutes here..."></textarea><button class="gold full" onclick="addMinutes()">💾 Save Minutes</button></div></details>`;
   if(!mins.length)html+=`<p style="color:#aaa;font-size:13px;padding:8px 0">No meeting minutes recorded yet.</p>`;
-  else mins.forEach((m,i)=>{const key=`min_${i}`,isOpen=expandedMinutes[key];html+=`<div class="minutes-card"><div class="minutes-header" onclick="toggleMinutes('${key}')"><div><div style="font-size:13px;font-weight:700">${m.title}</div><div style="font-size:11px;color:#aaa;margin-top:2px">📅 ${m.date}</div></div><div style="display:flex;align-items:center;gap:7px">${isAdmin?`<button class="del" onclick="event.stopPropagation();delMinutes(${i})">✕</button>`:''}<span style="color:#ccc">${isOpen?'▲':'▼'}</span></div></div><div class="minutes-body ${isOpen?'open':''}">${escapeHTML(m.body)}</div></div>`;});
+  else mins.forEach((m,i)=>{const key=`min_${i}`,isOpen=expandedMinutes[key];html+=`<div class="minutes-card"><div class="minutes-header" onclick="toggleMinutes('${key}')"><div><div style="font-size:13px;font-weight:700">${m.title}</div><div style="font-size:11px;color:#aaa;margin-top:2px">📅 ${m.date}</div></div><div style="display:flex;align-items:center;gap:7px">${isAdmin?`<button class="del" onclick="event.stopPropagation();delMinutes(${data.minutes.indexOf(m)})">✕</button>`:''}<span style="color:#ccc">${isOpen?'▲':'▼'}</span></div></div><div class="minutes-body ${isOpen?'open':''}">${escapeHTML(m.body)}</div></div>`;});
   return html+`</div>`;
 }
 function toggleMinutes(k){expandedMinutes[k]=!expandedMinutes[k];render();}
-function escapeHTML(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function addMinutes(){const title=document.getElementById('minTitle').value.trim(),date=document.getElementById('minDate').value,body=document.getElementById('minBody').value.trim();if(!title||!date||!body){showToast("⚠️ Fill in all fields","warn");return;}if(!data.minutes)data.minutes=[];data.minutes.push({title,date,body});saveData();}
-function delMinutes(i){if(!confirm("Delete this entry?"))return;data.minutes.splice(i,1);saveData();}
-function addWaiver(){
-  const member=document.getElementById('wvMember').value;
-  const month=document.getElementById('wvMonth').value;
-  const reason=document.getElementById('wvReason').value.trim();
-  if(!member||!month||!reason){showToast("⚠️ Fill in all waiver fields","warn");return;}
-  if((data.waivers||[]).some(w=>w.member===member&&w.month===month)){showToast("⚠️ Waiver already exists for this member/month","warn");return;}
-  if(!data.waivers)data.waivers=[];
-  data.waivers.push({member,month,reason,date:new Date().toISOString().split('T')[0],by:user.name});
-  saveData();
-}
-function delWaiver(i){if(!confirm("Remove this waiver? Penalty will be reinstated."))return;data.waivers.splice(i,1);saveData();}
+function escapeHTML(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function addMinutes(){send('minutes',{title:field('minTitle'),date:field('minDate'),body:field('minBody')});}
+function delMinutes(idx){if(confirm('Remove these minutes?'))send('removeMinutes',{idx});}
+function addWaiver(){send('waive',{member:field('wvMember'),month:field('wvMonth'),reason:field('wvReason')});}
+function delWaiver(idx){if(confirm('Reinstate the penalty?'))send('unwaive',{idx});}
 
 // ─── MY REQUESTS (member submits) ─────────────
 function renderRequests(isAdmin){
@@ -1304,7 +1266,7 @@ function renderRequests(isAdmin){
     formHTML=`
       <div class="alert alert-info" style="margin-bottom:12px"><span>💳</span><span>One-time membership fee: <strong>UGX ${getMembershipFee().toLocaleString()}</strong>. Pay via mobile money or bank, then upload your screenshot below.</span></div>
       <label>Date of Payment</label>
-      <input type="date" id="rqDate" value="${new Date().toISOString().split('T')[0]}">
+      <input type="date" id="rqDate" value="${localDay()}">
       <label>Upload Screenshot of Transaction</label>
       <div id="rqScreenshotPrev" style="margin-bottom:8px"></div>
       <input type="file" accept="image/*" id="rqScreenshot" onchange="previewRequestScreenshot(event)">
@@ -1314,11 +1276,11 @@ function renderRequests(isAdmin){
   } else if(requestType==='S'){
     formHTML=`
       <label>Month This Payment is For</label>
-      <input type="month" id="rqMonth" value="${new Date().toISOString().slice(0,7)}">
+      <input type="month" id="rqMonth" value="${localDay().slice(0,7)}">
       <label>Amount Paid (UGX)</label>
       <input type="number" id="rqAmt" placeholder="e.g. 100000">
       <label>Date of Payment</label>
-      <input type="date" id="rqDate" value="${new Date().toISOString().split('T')[0]}">
+      <input type="date" id="rqDate" value="${localDay()}">
       <label>Upload Screenshot of Transaction (MTN/Airtel/Bank)</label>
       <div id="rqScreenshotPrev" style="margin-bottom:8px"></div>
       <input type="file" accept="image/*" id="rqScreenshot" onchange="previewRequestScreenshot(event)">
@@ -1333,7 +1295,7 @@ function renderRequests(isAdmin){
       <label>Amount Paid (UGX)</label>
       <input type="number" id="rqAmt" placeholder="Repayment amount">
       <label>Date of Payment</label>
-      <input type="date" id="rqDate" value="${new Date().toISOString().split('T')[0]}">
+      <input type="date" id="rqDate" value="${localDay()}">
       <label>Upload Screenshot of Transaction</label>
       <div id="rqScreenshotPrev" style="margin-bottom:8px"></div>
       <input type="file" accept="image/*" id="rqScreenshot" onchange="previewRequestScreenshot(event)">
@@ -1341,7 +1303,7 @@ function renderRequests(isAdmin){
       <input type="text" id="rqNote" placeholder="Reference / note">`}
     `;
   } else { // L
-    const nowStr=new Date().toISOString().split('T')[0];
+    const nowStr=localDay();
     const flatNote=nowStr>='2026-07-01'
       ?`<div style="background:#f5fff7;border:1px solid #C8E6C9;border-radius:6px;padding:8px 12px;margin-bottom:8px;font-size:11.5px;color:#2E7D32"><strong>📋 Interest Policy (from Q2 2026 meeting):</strong> All new loans carry a flat 5% per month on the original principal. No compounding. Monthly interest = 5% × principal, regardless of repayments made.</div>`
       :`<div style="background:#f8f8f8;border:1px solid #eee;border-radius:6px;padding:8px 12px;margin-bottom:8px;font-size:11.5px;color:#666"><strong>📋 Interest Policy:</strong> Compound 5% per month (for loans issued before 1 July 2026). Flat 5% applies from 1 July 2026 onward.</div>`;
@@ -1382,7 +1344,7 @@ function renderRequests(isAdmin){
       <div class="card-title">📝 Submit a New Request</div>
       <p style="font-size:12px;color:#666;margin-bottom:12px">After making payment via mobile money/bank, submit a request here with proof. Admin will verify and approve.</p>
       <label>Request Type</label>
-      <select onchange="requestType=this.value;render()" style="margin-bottom:12px">
+      <select onchange="_rqShot=null;requestType=this.value;render()" style="margin-bottom:12px">
         ${(!myFeePaid&&!hasPendingFee)?`<option value="M" ${requestType==='M'?'selected':''}>💳 Membership Fee Payment (UGX ${getMembershipFee().toLocaleString()})</option>`:''}
         <option value="S" ${requestType==='S'?'selected':''}>💰 Savings Contribution Claim</option>
         <option value="R" ${requestType==='R'?'selected':''}>💳 Loan Repayment Claim</option>
@@ -1403,7 +1365,7 @@ function renderRequests(isAdmin){
 
 let _rqShot=null;
 function previewRequestScreenshot(e){
-  const f=e.target.files[0];if(!f)return;
+  const owner=session,source=e.target;_rqShot=null;const f=e.target.files[0];if(!f)return;
   if(f.size>3*1024*1024){showToast("⚠️ Image too large (max 3MB)","warn");return;}
   // compress to ~80KB target
   const reader=new FileReader();
@@ -1416,7 +1378,7 @@ function previewRequestScreenshot(e){
       c.getContext('2d').drawImage(img,0,0,w,h);
       let q=0.7,b64=c.toDataURL('image/jpeg',q);
       while(b64.length>120000&&q>0.2){q-=0.1;b64=c.toDataURL('image/jpeg',q);}
-      _rqShot=b64;
+      if(owner!==session||!source.isConnected||source.files[0]!==f)return;_rqShot=b64;
       const p=document.getElementById('rqScreenshotPrev');
       if(p)p.innerHTML=`<img src="${b64}" style="max-width:240px;max-height:160px;border-radius:8px;border:1px solid #ddd"><br><small style="color:#888">${(b64.length/1024).toFixed(0)}KB compressed</small>`;
     };
@@ -1433,7 +1395,7 @@ function submitMyRequest(){
   const note=((document.getElementById('rqNote')||{}).value||'').trim();
   const req={
     member:user.name,type:t,amt,note,
-    submittedAt:new Date().toISOString().split('T')[0],
+    submittedAt:localDay(),
     status:'PENDING'
   };
   if(t==='M'){
@@ -1460,18 +1422,9 @@ function submitMyRequest(){
     if(!note){showToast("⚠️ Please explain the purpose of the loan","warn");return;}
     // No screenshot for loan requests
   }
-  if(!data.requests)data.requests=[];
-  data.requests.push(req);
-  _rqShot=null;
-  saveData();
-  showToast("✅ Request submitted — admin will review","success");
+  send('request',req);
 }
-
-function cancelMyRequest(idx){
-  if(!confirm("Cancel this request?"))return;
-  data.requests.splice(idx,1);
-  saveData();
-}
+function cancelMyRequest(idx){if(confirm('Cancel this request?'))send('cancel',{idx});}
 
 function viewScreenshot(idx){viewingScreenshot=idx;render();}
 function closeScreenshot(){viewingScreenshot=null;render();}
@@ -1523,7 +1476,7 @@ function renderApprovals(){
       <td>UGX ${Number(r.amt).toLocaleString()}</td>
       <td><span class="badge ${sb}">${r.status}</span></td>
       <td style="font-size:10.5px;color:#666">${r.status==='REJECTED'?(r.rejectReason||''):(r.approvedBy||'')}</td>
-      <td>${r.screenshot?`<button class="ghost sm" onclick="viewScreenshot(${r._idx})">📷</button>`:''} <button class="del" onclick="deleteRequest(${r._idx})">✕</button></td>
+      <td>${r.screenshot?`<button class="ghost sm" onclick="viewScreenshot(${r._idx})">📷</button>`:''} </td>
     </tr>`;
   }).join(''):'';
 
@@ -1543,7 +1496,7 @@ function renderApprovals(){
 
 function openApproveModal(idx){
   const r=data.requests[idx];if(!r)return;
-  approveModal={idx,amt:r.amt,date:r.date||new Date().toISOString().split('T')[0],month:r.month,loanId:r.loanId,purpose:r.note||''};
+  approveModal={idx,amt:r.amt,date:r.date||localDay(),month:r.month,loanId:r.loanId,purpose:r.note||''};
   render();
 }
 function closeApproveModal(){approveModal=null;render();}
@@ -1556,11 +1509,11 @@ function renderApproveModal(){
     extraFields=`<label>Month</label><input type="month" id="apMonth" value="${m.month}">
                  <label>Payment Date</label><input type="date" id="apDate" value="${m.date}">`;
   } else if(r.type==='R'){
-    extraFields=`<label>Loan ID</label><input type="number" id="apLoanId" value="${m.loanId}" style="background:#f5f5f5" readonly>
+    extraFields=`<label>Loan ID</label><input type="number" id="apLoanId" value="${attr(m.loanId)}" style="background:#f5f5f5" readonly>
                  <label>Payment Date</label><input type="date" id="apDate" value="${m.date}">`;
   } else {
     extraFields=`<label>Issue Date</label><input type="date" id="apDate" value="${m.date}">
-                 <label>Purpose / Note</label><input type="text" id="apPurpose" value="${(m.purpose||'').replace(/"/g,'&quot;')}">`;
+                 <label>Purpose / Note</label><input type="text" id="apPurpose" value="${attr(m.purpose)}">`;
   }
   return`<div class="modal-overlay" onclick="if(event.target.classList.contains('modal-overlay'))closeApproveModal()">
     <div class="modal">
@@ -1576,49 +1529,12 @@ function renderApproveModal(){
 }
 
 function confirmApprove(){
-  const m=approveModal;if(!m)return;
-  const r=data.requests[m.idx];if(!r)return;
-  const amt=Number(document.getElementById('apAmt').value);
-  const date=document.getElementById('apDate').value;
-  if(!amt||amt<=0){showToast("⚠️ Invalid amount","warn");return;}
-  if(!date){showToast("⚠️ Invalid date","warn");return;}
-  const adjusted=(amt!==r.amt||(r.date&&date!==r.date))?` (adjusted from UGX ${Number(r.amt).toLocaleString()})`:'';
-  if(r.type==='M'){
-    if(hasMembershipFeePaid(r.member)){showToast("⚠️ "+r.member+" already has a membership fee record","warn");return;}
-    data.membershipFees.push({member:r.member,amt,date,_fromRequest:m.idx});
-  } else if(r.type==='S'){
-    const month=document.getElementById('apMonth').value;
-    if(!month){showToast("⚠️ Pick a month","warn");return;}
-    data[r.member].contributions.push({amt,date,month,_fromRequest:m.idx});
-  } else if(r.type==='R'){
-    data[r.member].loans.push({amt,date,type:'REPAYMENT',loanId:r.loanId,_fromRequest:m.idx});
-  } else {
-    const purpose=document.getElementById('apPurpose').value.trim();
-    data[r.member].loans.push({amt,date,type:'LOAN',purpose,_fromRequest:m.idx});
-  }
-  r.status='APPROVED';
-  r.approvedBy=user.name;
-  r.approvedAt=new Date().toISOString().split('T')[0];
-  if(adjusted)r.adjustedNote=adjusted;
-  approveModal=null;
-  saveData();
-  showToast("✅ Approved &amp; posted to ledger","success");
+  if(!approveModal)return;
+  send('approve',{idx:approveModal.idx,amt:field('apAmt'),date:field('apDate'),month:field('apMonth'),purpose:field('apPurpose')});
 }
-
 function rejectRequest(idx){
-  const reason=prompt("Reason for rejection (optional, but helpful for the member):");
-  if(reason===null)return;
-  data.requests[idx].status='REJECTED';
-  data.requests[idx].rejectReason=reason||'';
-  data.requests[idx].rejectedBy=user.name;
-  data.requests[idx].rejectedAt=new Date().toISOString().split('T')[0];
-  saveData();
-  showToast("Request rejected","info");
-}
-
-function deleteRequest(idx){
-  if(!confirm("Permanently delete this request record? Note: this does NOT undo any approved transactions."))return;
-  data.requests.splice(idx,1);saveData();
+  const reason=prompt('Reason for rejection');
+  if(reason!==null)send('reject',{idx,reason});
 }
 
 // ─── BULK SAVINGS ENTRY (admin) ───────────────
@@ -1655,19 +1571,10 @@ function renderBulkEntry(){
 }
 
 function postBulkEntries(){
-  if(!bulkMonth||!bulkDate){showToast("⚠️ Pick month and date","warn");return;}
-  let postedCount=0;
-  data.members.forEach((m,i)=>{
-    const v=Number((document.getElementById('bulk_'+i)||{}).value||0);
-    if(v>0){
-      data[m].contributions.push({amt:v,date:bulkDate,month:bulkMonth});
-      postedCount++;
-    }
-  });
-  if(postedCount===0){showToast("⚠️ No amounts entered","warn");return;}
-  if(!confirm(`Post ${postedCount} contribution${postedCount!==1?'s':''} for ${bulkMonth}?`))return;
-  saveData();
-  showToast(`✅ ${postedCount} entries posted`,"success");
+  const entries=data.members.map((member,i)=>({member,amt:field('bulk_'+i)})).filter(r=>r.amt!=='');
+  if(!entries.length||entries.some(r=>Number(r.amt)<=0))return showToast('Use positive amounts or leave a row blank.','warn');
+  if(confirm(`Post ${entries.length} contribution(s) for ${bulkMonth}, totalling ${money(entries.reduce((n,r)=>n+Number(r.amt),0))}?`))
+    send('bulk',{entries,month:bulkMonth,date:bulkDate});
 }
 
 // ─── MEMBER MANAGEMENT ────────────────────────
@@ -1687,45 +1594,39 @@ function renderMemberMgmt(){
       <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">
         ${!feePaid?`<button class="edit-btn" onclick="markFeePaid('${m}')" style="background:#F57F17">💳 Mark Fee Paid</button>`:`<button class="ghost sm" onclick="unmarkFeePaid('${m}')" style="font-size:10px;padding:4px 8px">↺ Unpaid</button>`}
         <label style="cursor:pointer"><span class="edit-btn" style="padding:4px 8px;font-size:10px;border-radius:5px;background:#1976D2;color:#fff;font-weight:600;display:inline-block">📷</span><input type="file" accept="image/*" style="display:none" onchange="uploadMemberPhoto(event,'${m}')"></label>
-        <button class="edit-btn" onclick="resetMemberPin('${m}')">🔑 PIN</button>
-        <button class="del" onclick="removeMember('${m}')">Remove</button>
+        ${snapshot.owner && m!==user.name?`<button class="edit-btn" onclick="codeFor('${m}')">${snapshot.active.includes(m)?'Replace code':'Issue code'}${snapshot.minutesEditors.includes(m)?' · Secretary':''}</button>
+        ${snapshot.active.includes(m)?`<button class="del" onclick="codeFor('${m}',true)">Disable access</button>`:''}`:''}
       </div>
     </div>`;}).join('')}
   </div>
-  <div class="card" style="border:2px solid var(--gold)"><div class="card-title">➕ Add New Member</div>
+  ${snapshot.owner?`<div class="card" style="border:2px solid var(--gold)"><div class="card-title">Add a member</div>
+    <p>Issue a personal access code after the new member has been saved.</p>
     <div class="grid-2">
-      <div><label>Full Name</label><input type="text" id="newMName" placeholder="e.g. Okello James Peter"><label>Initial PIN</label><input type="password" id="newMPin" placeholder="Min 4 characters" maxlength="20"></div>
+      <div><label>Full name</label><input type="text" id="newMName"></div>
       <div style="text-align:center"><div id="newMPhotoPreview" class="photo-preview">📷</div><label style="cursor:pointer;display:inline-block;margin-top:6px"><span style="padding:7px 14px;background:var(--gold);color:#111;border-radius:8px;font-weight:600;font-size:11px;display:inline-block">Upload Photo (optional)</span><input type="file" accept="image/*" style="display:none" onchange="previewNewMemberPhoto(event)"></label></div>
     </div>
     <button class="gold full" onclick="addMember()" style="margin-top:8px">✅ Add Member</button>
-  </div>`;
+  </div>`:''}`;
 }
 let _nmp=null;
-function previewNewMemberPhoto(e){const f=e.target.files[0];if(!f)return;compressPhoto(f,b64=>{_nmp=b64;const p=document.getElementById('newMPhotoPreview');if(p)p.innerHTML=`<img src="${b64}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;});}
-function uploadMemberPhoto(e,mName){const f=e.target.files[0];if(!f)return;showToast("⏳ Compressing…","info");compressPhoto(f,b64=>{if(!data.photos)data.photos={};data.photos[mName]=b64;saveData();});}
-function addMember(){const name=document.getElementById('newMName').value.trim(),pin=document.getElementById('newMPin').value;if(!name){showToast("⚠️ Enter a full name","warn");return;}if(!pin||pin.length<4){showToast("⚠️ PIN must be ≥ 4 characters","warn");return;}if(data.members.includes(name)){showToast("⚠️ Member already exists","warn");return;}data.members.push(name);data[name]={pin,contributions:[],loans:[]};if(_nmp){if(!data.photos)data.photos={};data.photos[name]=_nmp;_nmp=null;}saveData();}
-function removeMember(mName){if(!confirm(`Remove ${mName}?\n\nThis permanently deletes ALL their data.`))return;data.members=data.members.filter(m=>m!==mName);delete data[mName];if(data.photos)delete data.photos[mName];if(lastSelectedMember===mName)lastSelectedMember=null;saveData();}
-function resetMemberPin(mName){const np=prompt(`New PIN for ${mName} (min 4 chars):`);if(!np)return;if(np.length<4){showToast("⚠️ PIN must be ≥ 4 characters","warn");return;}data[mName].pin=np;saveData();}
+function previewNewMemberPhoto(e){
+  const el=e.target,f=el.files[0];if(!f)return;
+  compressPhoto(f,b64=>{if(!el.isConnected||el.files[0]!==f)return;_nmp=b64;byId('newMPhotoPreview').innerHTML=`<img src="${b64}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;});
+}
+function uploadMemberPhoto(e,member){
+  const el=e.target,f=el.files[0];if(!f)return;
+  compressPhoto(f,photo=>{if(el.isConnected && el.files[0]===f)send('photo',{member,photo});});
+}
+function addMember(){send('addMember',{member:field('newMName').trim(),photo:_nmp});}
+
 // ─── LOAN NUMBER + MANUAL STATUS ──────────────
 function loanNo(mem,idx){return data[mem].loans.slice(0,idx+1).filter(x=>x.type==='LOAN').length;}
-function setLoanComplete(mName,idx){
-  const loan=data[mName].loans[idx];
-  if(!loan||loan.type!=='LOAN')return;
-  if(!confirm(`Mark ${mName}'s Loan #${loanNo(mName,idx)} as complete?\n\nIts balance will show zero and no more interest will be added. You can reopen it any time.`))return;
-  const before={...loan};
-  loan.manualStatus='COMPLETE';loan.manualBy=user.name;loan.manualAt=new Date().toISOString().split('T')[0];
-  logEdit('MARK COMPLETE','L',mName,before,{...loan});
-  editModalData=null;saveData();
+function loanStatus(member,idx,mode,frozenTotal){
+  const explanation=prompt(`Reason to ${mode} loan #${loanNo(member,idx)} for ${member} (required)`);
+  if(explanation?.trim())send('status',{member,idx,mode,frozenTotal,cat:'L',explanation});
 }
-function reopenLoan(mName,idx){
-  const loan=data[mName].loans[idx];
-  if(!loan||loan.type!=='LOAN')return;
-  if(!confirm(`Reopen Loan #${loanNo(mName,idx)}? The system will work out the balance by itself again.`))return;
-  const before={...loan};
-  delete loan.manualStatus;delete loan.manualBy;delete loan.manualAt;
-  logEdit('REOPEN','L',mName,before,{...loan});
-  editModalData=null;saveData();
-}
+function setLoanComplete(m,i){loanStatus(m,i,'complete');}
+function reopenLoan(m,i){loanStatus(m,i,'reopen');}
 // ─── LOAN FREEZE ──────────────────────────────
 function freezeLoanPrompt(mName,loanIdx){
   const loan=data[mName].loans[loanIdx];
@@ -1737,37 +1638,21 @@ function freezeLoanPrompt(mName,loanIdx){
     `Current outstanding: UGX ${bal?bal.outstanding.toLocaleString():'?'}\n`+
     `Total repaid so far: UGX ${bal?bal.totalRepaid.toLocaleString():'0'}\n\n`+
     `Enter the TOTAL FIXED AMOUNT this member must pay (principal + frozen interest).\n`+
-    `e.g. Geoffrey's developmental loan = 2894062.50`,
+    `Use the approved amount from the minutes.`,
     suggestion
   );
   if(!input)return;
   const frozen=Number(String(input).replace(/,/g,''));
   if(!frozen||frozen<1000){showToast("⚠️ Enter a valid amount","warn");return;}
   if(!confirm(`Freeze Loan #${loanNo(mName,loanIdx)} (${mName}) at a total payable of UGX ${frozen.toLocaleString()}?\nNo further interest will accrue. This can be undone.`))return;
-  data[mName].loans[loanIdx].frozenTotal=frozen;
-  logEdit('FREEZE','L',mName,{...loan},{...loan,frozenTotal:frozen});
-  saveData();
-  showToast(`✅ Loan frozen at UGX ${frozen.toLocaleString()}`,"success");
+  loanStatus(mName,loanIdx,'freeze',frozen);
 }
-function unfreezeLoan(mName,loanIdx){
-  if(!confirm("Remove the freeze? Compound/flat interest will resume from today."))return;
-  const before={...data[mName].loans[loanIdx]};
-  delete data[mName].loans[loanIdx].frozenTotal;
-  logEdit('UNFREEZE','L',mName,before,{...data[mName].loans[loanIdx]});
-  saveData();
-  showToast("✅ Freeze removed","success");
+function unfreezeLoan(m,i){loanStatus(m,i,'unfreeze');}
+function markFeePaid(member){
+  if(confirm(`Post ${money(getMembershipFee())} for ${member}?`))
+    send('post',{type:'M',member,amt:getMembershipFee(),date:localDay()});
 }
-function markFeePaid(mName){
-  if(hasMembershipFeePaid(mName)){showToast("Already marked paid","info");return;}
-  if(!confirm(`Mark ${mName} as having paid the UGX ${getMembershipFee().toLocaleString()} membership fee?`))return;
-  data.membershipFees.push({member:mName,amt:getMembershipFee(),date:new Date().toISOString().split('T')[0]});
-  saveData();
-}
-function unmarkFeePaid(mName){
-  if(!confirm(`Remove the membership fee record for ${mName}? This cannot be undone (record will need re-creating).`))return;
-  data.membershipFees=data.membershipFees.filter(f=>f.member!==mName);
-  saveData();
-}
+function unmarkFeePaid(m){del('M',m,data.membershipFees.findIndex(f=>f.member===m));}
 
 // ─── ADMIN HUB ────────────────────────────────
 function renderAdmin(activeMember){
@@ -1778,9 +1663,9 @@ function renderAdmin(activeMember){
         <label>Member</label><select id="mI" onchange="lastSelectedMember=this.value;render()">${data.members.map(m=>`<option value="${m}" ${m===activeMember?'selected':''}>${m}</option>`).join('')}</select>
         <label>Type</label><select id="tI" onchange="currentInflowType=this.value;render()"><option value="S" ${currentInflowType==='S'?'selected':''}>Savings</option><option value="R" ${currentInflowType==='R'?'selected':''}>Loan Repayment</option><option value="C" ${currentInflowType==='C'?'selected':''}>Cash In / Donation</option></select>
         ${currentInflowType==='R'?`<label>Loan</label><select id="lID">${data[activeMember].loans.filter(l=>l.type==='LOAN').map((l,i)=>`<option value="${i+1}">Repay Loan #${i+1} (${l.date})</option>`).join('')||'<option disabled>No Loans</option>'}</select>`
-        :currentInflowType==='S'?`<label>Month</label><input type="month" id="moI" value="${new Date().toISOString().slice(0,7)}">`
+        :currentInflowType==='S'?`<label>Month</label><input type="month" id="moI" value="${localDay().slice(0,7)}">`
         :`<label>Description</label><input type="text" id="descIn" placeholder="e.g. Donation from sponsor">`}
-        <label>Date</label><input type="date" id="daMan" value="${new Date().toISOString().split('T')[0]}">
+        <label>Date</label><input type="date" id="daMan" value="${localDay()}">
         <label>Amount (UGX)</label><input type="number" id="amI" placeholder="${currentInflowType==='M'?getMembershipFee():'Enter amount'}" value="${currentInflowType==='M'?getMembershipFee():''}">
         <button class="gold full" onclick="postInflow()">Post Inflow ↗</button>
       </div>
@@ -1799,7 +1684,7 @@ function renderAdmin(activeMember){
           ${(()=>{
             const activeLoans=data[activeMember].loans.filter(l=>l.type==='LOAN').filter((l,idx)=>{const b=calcLoanBalance(l,idx+1,activeMember);return b&&!b.isFullyPaid;});
             const warn=activeLoans.length?`<div class="alert alert-warn" style="font-size:11.5px;margin-bottom:8px"><span>⚠️</span><span>${activeMember} already has <strong>${activeLoans.length}</strong> active unpaid loan(s). Per policy all loans should be settled first. Admin can override.</span></div>`:'';
-            const policyNote=new Date().toISOString().split('T')[0]>='2026-07-01'
+            const policyNote=localDay()>='2026-07-01'
               ?`<div style="font-size:10.5px;color:#2E7D32;background:#f5fff7;border:1px solid #C8E6C9;border-radius:5px;padding:5px 8px;margin-bottom:7px">✅ Flat interest (from 1 Jul 2026): 5% on original principal from day of issue. Next month's interest applies the day after each monthly anniversary.</div>`
               :`<div style="font-size:10.5px;color:#666;background:#f8f8f8;border:1px solid #eee;border-radius:5px;padding:5px 8px;margin-bottom:7px">📌 Compound 5% interest applies (issued before 1 Jul 2026)</div>`;
             return warn+policyNote;
@@ -1810,7 +1695,7 @@ function renderAdmin(activeMember){
             <option value="DEVELOPMENTAL">🏗️ Developmental Loan</option>
           </select>
         </div>
-        <label>Date</label><input type="date" id="daOut" value="${new Date().toISOString().split('T')[0]}">
+        <label>Date</label><input type="date" id="daOut" value="${localDay()}">
         <label>Description / Purpose</label><input type="text" id="reO" placeholder="Reason / description">
         <label>Amount (UGX)</label><input type="number" id="amO" placeholder="Enter amount">
         <button class="full" style="background:var(--red)" onclick="postOutflow()">Post Outflow ↙</button>
@@ -1824,7 +1709,7 @@ function renderAdmin(activeMember){
         <div><strong style="color:#ccc">R-01 Monthly Contribution:</strong> Increased to UGX 150,000 from 1 July 2026 (was UGX 100,000). <span style="color:#2E7D32">✅ Applied in system</span></div>
         <div><strong style="color:#ccc">R-02 Loan Interest:</strong> Changed to flat 5% per month on original principal for all loans issued from 1 July 2026. No compounding. <span style="color:#2E7D32">✅ Applied in system</span></div>
         <div><strong style="color:#ccc">R-03 Regular Loan Cap:</strong> Maximum regular loan = UGX 1,000,000. Developmental loans handled separately. <span style="color:#2E7D32">✅ Warning in system</span></div>
-        <div><strong style="color:#ccc">R-04 Geoffrey's Loan:</strong> Developmental loan frozen at UGX 2,894,062.50 total payable (already compounded to that point). Apply freeze via Audit tab. <span style="color:#FFD54F">⏳ Manual admin action needed</span></div>
+        <div><strong style="color:#ccc">R-04 Developmental loan:</strong> Confirm the fixed total against the signed minutes. Apply freeze via Audit tab. <span style="color:#FFD54F">⏳ Manual admin action needed</span></div>
         <div><strong style="color:#ccc">R-05 Membership Fee:</strong> UGX 50,000 one-time, deadline to be confirmed. <span style="color:#2E7D32">✅ In system</span></div>
         <div><strong style="color:#ccc">R-06 Social Fund:</strong> UGX 15,000/member/month from July 2026. Full policy (payouts, claims) deferred to Q3 2026. <span style="color:#2E7D32">✅ Tracked informally</span></div>
         <div style="margin-top:8px;color:#555;font-size:10.5px">Q3 2026 meeting to address: developmental loan 2.5% rate formalisation, social fund payout rules, new member onboarding.</div>
@@ -1844,7 +1729,7 @@ function renderAudit(){
     const loanTags=activeLoans.map(b=>`<span class="badge" style="font-size:8.5px;background:#f0f0f0;color:#555">${b.isFrozenL?'🔒':b.interestModel}${b.loanType==='DEVELOPMENTAL'?' 🏗️':''}</span>`).join(' ');
     return`<tr><td>${m}</td><td>UGX ${sav.toLocaleString()}</td><td style="color:${arr>0?'var(--yellow)':'var(--green)'};font-weight:600">UGX ${arr.toLocaleString()}</td><td style="color:${debt>0?'var(--red)':'var(--green)'};font-weight:600">UGX ${debt.toLocaleString()} ${loanTags}</td></tr>`;
   }).join('');
-  const txRows=data.members.filter(m=>!sq||m.toLowerCase().includes(sq)).map(mem=>data[mem].contributions.map((c,i)=>`<tr><td>${mem}</td><td>Savings</td><td>${c.month}</td><td>UGX ${Number(c.amt).toLocaleString()}</td><td><button class="edit-btn" onclick="openEdit('S','${mem}',${i})">Edit</button><button class="del" onclick="del('S','${mem}',${i})">✕</button></td></tr>`).join('')+data[mem].loans.map((l,i)=>{
+  const txRows=data.members.filter(m=>!sq||m.toLowerCase().includes(sq)).map(mem=>data[mem].contributions.map((c,i)=>`<tr><td>${mem}</td><td>Savings</td><td>${c.month}</td><td>UGX ${Number(c.amt).toLocaleString()}</td><td><button class="edit-btn" onclick="openEdit('S','${mem}',${i})">Edit</button><button class="del" onclick="del('S','${mem}',${i})">Reverse</button></td></tr>`).join('')+data[mem].loans.map((l,i)=>{
   const lid=loanNo(mem,i);
   const bal=l.type==='LOAN'?calcLoanBalance(l,lid,mem):null;
   const freezeBtn=l.type==='LOAN'&&bal&&!bal.isFullyPaid?
@@ -1856,13 +1741,13 @@ function renderAudit(){
     ?`<button class="edit-btn" style="background:#607D8B" onclick="reopenLoan('${mem}',${i})">Reopen</button>`
     :(bal&&!bal.isFullyPaid?`<button class="edit-btn" style="background:#2E7D32" onclick="setLoanComplete('${mem}',${i})">Mark complete</button>`:'')):'';
   const loanDesc=l.type==='LOAN'?`Loan #${lid}${l.loanType==='DEVELOPMENTAL'?' 🏗️':''} ${l.frozenTotal?'🔒':''} ${l.manualStatus==='COMPLETE'?'<span class="badge badge-comp" style="font-size:8.5px">MARKED COMPLETE</span>':''} ${l.purpose?'— '+l.purpose:''} <span style="font-size:9.5px;color:#888;background:#f0f0f0;border-radius:4px;padding:1px 5px">${bal?bal.interestModel:''}</span>`:('Repay #'+l.loanId);
-  return`<tr><td>${mem}</td><td>${l.type}</td><td>${loanDesc}</td><td>UGX ${Number(l.amt).toLocaleString()}${bal&&l.frozenTotal?` <div style="font-size:9.5px;color:#3949AB">Frozen: UGX ${Number(l.frozenTotal).toLocaleString()}</div>`:''}</td><td>${freezeBtn}${completeBtn} <button class="edit-btn" onclick="openEdit('L','${mem}',${i})">Edit</button><button class="del" onclick="del('L','${mem}',${i})">✕</button></td></tr>`;
+  return`<tr><td>${mem}</td><td>${l.type}</td><td>${loanDesc}</td><td>UGX ${Number(l.amt).toLocaleString()}${bal&&l.frozenTotal?` <div style="font-size:9.5px;color:#3949AB">Frozen: UGX ${Number(l.frozenTotal).toLocaleString()}</div>`:''}</td><td>${freezeBtn}${completeBtn} <button class="edit-btn" onclick="openEdit('L','${mem}',${i})">Edit</button><button class="del" onclick="del('L','${mem}',${i})">Reverse</button></td></tr>`;
 }).join('')).join('');
-  const sysRows=data.cashIn.map((c,i)=>`<tr><td>SYSTEM</td><td>Cash In</td><td>${c.source}</td><td>UGX ${Number(c.amt).toLocaleString()}</td><td><button class="edit-btn" onclick="openEdit('C','',${i})">Edit</button><button class="del" onclick="del('C','',${i})">✕</button></td></tr>`).join('')+data.expenses.map((e,i)=>`<tr><td>SYSTEM</td><td>Expense</td><td>${e.reason}</td><td>UGX ${Number(e.amt).toLocaleString()}</td><td><button class="edit-btn" onclick="openEdit('E','',${i})">Edit</button><button class="del" onclick="del('E','',${i})">✕</button></td></tr>`).join('')+data.investments.map((v,i)=>`<tr><td>SYSTEM</td><td>Investment</td><td>${v.reason}</td><td>UGX ${Number(v.amt).toLocaleString()}</td><td><button class="edit-btn" onclick="openEdit('I','',${i})">Edit</button><button class="del" onclick="del('I','',${i})">✕</button></td></tr>`).join('');
+  const sysRows=data.cashIn.map((c,i)=>`<tr><td>SYSTEM</td><td>Cash In</td><td>${c.source}</td><td>UGX ${Number(c.amt).toLocaleString()}</td><td><button class="edit-btn" onclick="openEdit('C','',${i})">Edit</button><button class="del" onclick="del('C','',${i})">Reverse</button></td></tr>`).join('')+data.expenses.map((e,i)=>`<tr><td>SYSTEM</td><td>Expense</td><td>${e.reason}</td><td>UGX ${Number(e.amt).toLocaleString()}</td><td><button class="edit-btn" onclick="openEdit('E','',${i})">Edit</button><button class="del" onclick="del('E','',${i})">Reverse</button></td></tr>`).join('')+data.investments.map((v,i)=>`<tr><td>SYSTEM</td><td>Investment</td><td>${v.reason}</td><td>UGX ${Number(v.amt).toLocaleString()}</td><td><button class="edit-btn" onclick="openEdit('I','',${i})">Edit</button><button class="del" onclick="del('I','',${i})">Reverse</button></td></tr>`).join('');
   // Waiver rows
-  const waiverRows=(data.waivers||[]).filter(w=>!sq||w.member.toLowerCase().includes(sq)||w.month.includes(sq)).map((w,i)=>`<tr><td>${w.member}</td><td>${w.month}</td><td>${w.reason}</td><td>${w.date}</td><td>${w.by||'Admin'}</td><td><button class="del" onclick="delWaiver(${i})">✕</button></td></tr>`).join('');
+  const waiverRows=(data.waivers||[]).filter(w=>!sq||w.member.toLowerCase().includes(sq)||w.month.includes(sq)).map((w,i)=>`<tr><td>${w.member}</td><td>${w.month}</td><td>${w.reason}</td><td>${w.date}</td><td>${w.by||'Admin'}</td><td><button class="del" onclick="delWaiver(${data.waivers.indexOf(w)})">✕</button></td></tr>`).join('');
   return`<div class="card"><div class="card-title">🔍 Audit Search</div>
-    <input type="text" placeholder="Filter by member name or type…" value="${auditSearch}" oninput="auditSearch=this.value;render()" style="margin-bottom:0">
+    <input type="text" placeholder="Filter by member name or type…" value="${attr(auditSearch)}" oninput="auditSearch=this.value;render()" style="margin-bottom:0">
   </div>
   <div class="card"><div class="card-title">Member Arrears Overview</div><div class="table-wrap"><table><tr><th>Member</th><th>Total Savings</th><th>Arrears + Fines</th><th>Loan Debt</th></tr>${arrRows}</table></div></div>
   <div class="card"><div class="card-title">Full Transaction Log</div><div class="table-wrap"><table><tr><th>Member</th><th>Type</th><th>Ref</th><th>Amount</th><th>Actions</th></tr>${txRows}${sysRows}</table></div></div>
@@ -1870,22 +1755,22 @@ function renderAudit(){
     <p style="font-size:11px;color:#aaa;margin-bottom:12px">Waivers remove penalty charges for a specific member's month. Savings gap still applies.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px">
       <div style="flex:1;min-width:160px"><label>Member</label><select id="wvMember">${data.members.map(m=>`<option value="${m}">${m}</option>`).join('')}</select></div>
-      <div style="flex:1;min-width:130px"><label>Month</label><input type="month" id="wvMonth" value="${new Date().toISOString().slice(0,7)}" style="margin:0"></div>
+      <div style="flex:1;min-width:130px"><label>Month</label><input type="month" id="wvMonth" value="${localDay().slice(0,7)}" style="margin:0"></div>
       <div style="flex:2;min-width:200px"><label>Reason</label><input type="text" id="wvReason" placeholder="e.g. Illness, agreed by committee" style="margin:0"></div>
       <button class="gold" onclick="addWaiver()" style="margin:0;margin-top:20px">Grant Waiver</button>
     </div>
     ${waiverRows?`<div class="table-wrap"><table><tr><th>Member</th><th>Month</th><th>Reason</th><th>Date Granted</th><th>By</th><th></th></tr>${waiverRows}</table></div>`:'<p style="color:#aaa;font-size:13px">No waivers granted.</p>'}
   </div>
   <div class="card"><div class="card-title">📜 Edit History Log (last 500 changes)</div>
-    <p style="font-size:11px;color:#aaa;margin-bottom:10px">Every edit and deletion is recorded for transparency. Members can also view their own changes on their Ledger page.</p>
+    <p style="font-size:11px;color:#aaa;margin-bottom:10px">Every posted change is recorded for transparency. Members can also view their own changes on their Ledger page.</p>
     ${(()=>{
       const log=(data.editLog||[]).slice().reverse();
       const filtered=log.filter(e=>!sq||(e.member||'').toLowerCase().includes(sq)||(e.action||'').toLowerCase().includes(sq)||(e.by||'').toLowerCase().includes(sq));
-      if(!filtered.length)return '<p style="color:#aaa;font-size:13px">No edits or deletions recorded.</p>';
+      if(!filtered.length)return '<p style="color:#aaa;font-size:13px">No changes recorded.</p>';
       return`<div class="table-wrap"><table><tr><th>When</th><th>Admin</th><th>Action</th><th>Member</th><th>Category</th><th>Before → After</th></tr>${filtered.slice(0,80).map(e=>{
         const w=new Date(e.when).toLocaleString('en-UG',{dateStyle:'short',timeStyle:'short'});
         const ba=e.action==='DELETE'?`<span style="color:#C62828;font-size:10.5px">DELETED: ${escapeHTML(e.before||'').slice(0,80)}</span>`:`<span style="font-size:10.5px;color:#888">${escapeHTML(e.before||'').slice(0,60)}</span><br><span style="font-size:10.5px;color:#1565C0">→ ${escapeHTML(e.after||'').slice(0,60)}</span>`;
-        return`<tr><td>${w}</td><td>${e.by}</td><td><span class="badge ${e.action==='DELETE'?'badge-pend':'badge-info'}">${e.action}</span></td><td>${e.member}</td><td>${e.category}</td><td>${ba}</td></tr>`;
+        return`<tr><td>${w}</td><td>${e.by}</td><td><span class="badge ${e.action==='DELETE'?'badge-pend':'badge-info'}">${escapeHTML(e.action)}</span>${e.ref?`<br><small>${attr(e.ref.slice(0,8))}</small>`:''}</td><td>${e.member}</td><td>${e.category}</td><td>${ba}</td></tr>`;
       }).join('')}</table></div>`;
     })()}
   </div>`;
@@ -2268,7 +2153,7 @@ function renderMonthlyReport(){
 // ─── SETTINGS ─────────────────────────────────
 function renderSettings(){
   const ph=getPhoto(user.name);
-  const isAdmin=user.name===PRIMARY_ADMIN||user.name===SECONDARY_ADMIN;
+  const isAdmin=snapshot.admin;
   const curTarget=(data.settings&&data.settings.monthlyTarget)?Number(data.settings.monthlyTarget):150000;
   const adminSection=isAdmin?`
     <div class="divider"></div>
@@ -2292,15 +2177,8 @@ function renderSettings(){
     <textarea id="newPayInfo" placeholder="e.g.\nMTN MoMo: 0700-XXX-XXX (Treasurer Name)\nAirtel Money: 0750-XXX-XXX\nBank: Stanbic Bank, Acc 9030012345678\n\nUse your full name as reference." style="min-height:100px;margin-bottom:6px">${(data.settings&&data.settings.paymentInfo)||''}</textarea>
     <button class="gold full" onclick="savePaymentInfo()" style="margin-bottom:14px">Save Payment Details</button>
 
-    <div style="font-weight:700;font-size:13px;margin-bottom:10px">💾 Data Backup & Restore</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="ghost" onclick="downloadBackup()" style="flex:1">📥 Download Backup (JSON)</button>
-      <label style="flex:1;cursor:pointer">
-        <span style="display:block;padding:8px 15px;border:1.5px solid #e5e5e5;border-radius:8px;text-align:center;font-size:12px;font-weight:600;color:#666;background:#fff">📤 Restore from Backup</span>
-        <input type="file" accept=".json" style="display:none" onchange="restoreBackup(event)">
-      </label>
-    </div>
-    <p style="font-size:10.5px;color:#aaa;margin-top:8px">⚠️ Restore overwrites ALL data. Download a backup first.</p>
+    <div class="divider"></div>
+    ${healthPanel()}
   `:'';
   return`<div class="card" style="max-width:520px"><div class="card-title">🔐 My Settings</div>
     <div style="text-align:center;margin-bottom:18px">
@@ -2310,17 +2188,12 @@ function renderSettings(){
       ${ph?`<br><button class="del" style="margin-top:8px" onclick="removeMyPhoto()">Remove Photo</button>`:''}
     </div>
     <div class="divider"></div>
-    <div style="font-weight:700;font-size:13px;margin-bottom:10px">Change PIN</div>
-    <label>Current PIN</label><input type="password" id="oldPin" placeholder="Current PIN" maxlength="20">
-    <label>New PIN</label><input type="password" id="newPin" placeholder="New PIN (min 4 chars)" maxlength="20">
-    <label>Confirm New PIN</label><input type="password" id="confPin" placeholder="Re-enter new PIN" maxlength="20">
-    <button class="gold full" onclick="changePin()">Update PIN</button>
+    <p>Your personal code is private. Contact the chairperson to replace it or disable access.</p>
     ${adminSection}
   </div>`;
 }
-function uploadMyPhoto(e){const f=e.target.files[0];if(!f)return;showToast("⏳ Compressing…","info");compressPhoto(f,b64=>{if(!data.photos)data.photos={};data.photos[user.name]=b64;saveData();});}
-function removeMyPhoto(){if(!data.photos)return;delete data.photos[user.name];saveData();}
-function changePin(){const o=document.getElementById('oldPin').value,n=document.getElementById('newPin').value,c=document.getElementById('confPin').value;if(o!==data[user.name].pin){showToast("❌ Current PIN incorrect","danger");return;}if(!n||n.length<4){showToast("⚠️ PIN must be ≥ 4 characters","warn");return;}if(n!==c){showToast("❌ PINs do not match","danger");return;}data[user.name].pin=n;saveData();}
+function uploadMyPhoto(e){uploadMemberPhoto(e,user.name);}
+function removeMyPhoto(){send('photo',{member:user.name,photo:null});}
 
 // ─── EDIT MODAL ───────────────────────────────
 function openEdit(cat,mem,idx){
@@ -2334,52 +2207,19 @@ function renderEditModal(){
   let fields='';
   if(cat==='S')fields=`<label>Amount</label><input type="number" id="eAmt" value="${entry.amt}"><label>Date</label><input type="date" id="eDate" value="${entry.date}"><label>Month</label><input type="month" id="eMon" value="${entry.month}">`;
   else if(cat==='L')fields=`<label>Amount</label><input type="number" id="eAmt" value="${entry.amt}"><label>Date</label><input type="date" id="eDate" value="${entry.date}">`;
-  else if(cat==='C')fields=`<label>Amount</label><input type="number" id="eAmt" value="${entry.amt}"><label>Date</label><input type="date" id="eDate" value="${entry.date}"><label>Source</label><input type="text" id="eDesc" value="${entry.source||''}">`;
-  else fields=`<label>Amount</label><input type="number" id="eAmt" value="${entry.amt}"><label>Date</label><input type="date" id="eDate" value="${entry.date}"><label>Description</label><input type="text" id="eDesc" value="${entry.reason||''}">`;
+  else if(cat==='C')fields=`<label>Amount</label><input type="number" id="eAmt" value="${entry.amt}"><label>Date</label><input type="date" id="eDate" value="${entry.date}"><label>Source</label><input type="text" id="eDesc" value="${attr(entry.source)}">`;
+  else fields=`<label>Amount</label><input type="number" id="eAmt" value="${entry.amt}"><label>Date</label><input type="date" id="eDate" value="${entry.date}"><label>Description</label><input type="text" id="eDesc" value="${attr(entry.reason)}">`;
   const loanBox=(cat==='L'&&entry.type==='LOAN')?`<div style="border:1px solid #e6e6e6;background:#fafafa;border-radius:8px;padding:10px 12px;margin:10px 0"><div style="font-size:12px;font-weight:700;margin-bottom:4px">Loan status</div><div style="font-size:11.5px;color:#666;margin-bottom:8px">${entry.manualStatus==='COMPLETE'?'Marked complete by hand. The system is ignoring its own balance for this loan.':'The system works out the balance by itself. If it is wrong, mark the loan complete.'}</div>${entry.manualStatus==='COMPLETE'?`<button class="ghost full" onclick="reopenLoan('${mem}',${idx})">Reopen (back to automatic)</button>`:`<button class="full" style="background:var(--green)" onclick="setLoanComplete('${mem}',${idx})">Mark loan as complete</button>`}</div>`:'';
   return`<div class="modal-overlay" onclick="closeEdit(event)"><div class="modal"><button class="modal-close" onclick="editModalData=null;render()">✕</button><div style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:4px">Edit Entry</div><p style="font-size:12px;color:#aaa;margin-bottom:14px">${labels[cat]}${mem?' — '+mem:''}</p>${fields}${loanBox}<button class="gold full" onclick="saveEdit()" style="margin-top:6px">💾 Save Changes</button></div></div>`;
 }
 function closeEdit(e){if(e.target.classList.contains('modal-overlay')){editModalData=null;render();}}
-function logEdit(action,cat,mem,beforeObj,afterObj){
-  if(!data.editLog)data.editLog=[];
-  const labels={S:'Savings',L:'Loan/Repayment',C:'Cash In',E:'Expense',I:'Investment'};
-  data.editLog.push({
-    when:new Date().toISOString(),
-    by:user&&user.name?user.name:'?',
-    action, // 'EDIT' or 'DELETE'
-    category:labels[cat]||cat,
-    member:mem||'SYSTEM',
-    before:beforeObj?JSON.stringify(beforeObj):null,
-    after:afterObj?JSON.stringify(afterObj):null,
-  });
-  if(data.editLog.length>500)data.editLog.shift(); // keep last 500
-}
 function saveEdit(){
-  const{cat,mem,idx,entry}=editModalData;const amt=Number(document.getElementById('eAmt').value),date=document.getElementById('eDate').value;
-  if(!amt||!date){showToast("⚠️ Fill in all fields","warn");return;}
-  const before={...entry};
-  let after;
-  if(cat==='S'){const mon=document.getElementById('eMon').value;after={...entry,amt,date,month:mon};data[mem].contributions[idx]=after;}
-  else if(cat==='L'){after={...entry,amt,date};data[mem].loans[idx]=after;}
-  else if(cat==='C'){after={...entry,amt,date,source:document.getElementById('eDesc').value};data.cashIn[idx]=after;}
-  else if(cat==='E'){after={...entry,amt,date,reason:document.getElementById('eDesc').value};data.expenses[idx]=after;}
-  else if(cat==='I'){after={...entry,amt,date,reason:document.getElementById('eDesc').value};data.investments[idx]=after;}
-  logEdit('EDIT',cat,mem,before,after);
-  editModalData=null;saveData();
+  const {cat,mem:member,idx}=editModalData;
+  const explanation=prompt('Reason for correction (required)');
+  if(explanation?.trim())send('edit',{cat,member,idx,explanation,amt:field('eAmt'),date:field('eDate'),month:field('eMon'),desc:field('eDesc')});
 }
-
-// ─── POST INFLOW / OUTFLOW ────────────────────
 function postInflow(){
-  const m=document.getElementById("mI").value,t=currentInflowType,amt=Number(document.getElementById("amI").value),date=document.getElementById("daMan").value;
-  if(!amt||amt<=0){showToast("⚠️ Enter a valid amount","warn");return;}if(!date){showToast("⚠️ Enter a date","warn");return;}
-  if(t==='S'){const mStr=document.getElementById("moI").value;data[m].contributions.push({amt,date,month:mStr});}
-  else if(t==='R'){const lID=document.getElementById("lID")?document.getElementById("lID").value:null;if(!lID){showToast("⚠️ No loan selected","warn");return;}data[m].loans.push({amt,date,type:'REPAYMENT',loanId:lID});}
-  else if(t==='M'){
-    if(hasMembershipFeePaid(m)){if(!confirm(m+" already has a membership fee on record. Post another? (will appear as duplicate)"))return;}
-    data.membershipFees.push({member:m,amt,date});
-  }
-  else if(t==='C'){const src=document.getElementById("descIn")?document.getElementById("descIn").value||"Donation":"Donation";data.cashIn.push({amt,date,source:src});}
-  saveData();
+  send('post',{member:field('mI'),type:currentInflowType,amt:field('amI'),date:field('daMan'),month:field('moI'),loanId:field('lID'),source:field('descIn')});
 }
 function postOutflow(){
   const t=document.getElementById("tO").value;
@@ -2409,80 +2249,23 @@ Per policy all loans should be settled before a new one is issued.
 
 Override and issue anyway?`))return;
     }
-    data[m].loans.push({amt,date,type:'LOAN',purpose:desc,loanType});
-  } else if(t==='E'){
-    data.expenses.push({amt,reason:desc,date});
-  } else if(t==='I'){
-    data.investments.push({amt,reason:desc,date});
-  }
-  saveData();
+    send('post',{type:t,member:m,amt,date,purpose:desc,loanType});
+  } else send('post',{type:t,amt,date,reason:desc});
 }
-function del(cat,mem,idx){
-  if(!confirm("Delete this entry?"))return;
-  let before;
-  if(cat==='S'){before={...data[mem].contributions[idx]};data[mem].contributions.splice(idx,1);}
-  else if(cat==='L'){before={...data[mem].loans[idx]};data[mem].loans.splice(idx,1);}
-  else if(cat==='C'){before={...data.cashIn[idx]};data.cashIn.splice(idx,1);}
-  else if(cat==='E'){before={...data.expenses[idx]};data.expenses.splice(idx,1);}
-  else if(cat==='I'){before={...data.investments[idx]};data.investments.splice(idx,1);}
-  logEdit('DELETE',cat,mem,before,null);
-  saveData();
+function del(cat,member,idx){
+  const explanation=prompt('Reverse this entry? The original stays in the audit journal. Enter a reason to proceed.');
+  if(explanation?.trim())send('reverse',{cat,member,idx,explanation});
 }
-
-// ─── CSV ──────────────────────────────────────
-// ─── SETTINGS SAVE FUNCTIONS ─────────────────
-function saveMonthlyTarget(){
-  const v=Number((document.getElementById('newTarget')||{}).value);
-  if(!v||v<80000){showToast("⚠️ Enter a valid amount (min 80,000)","warn");return;}
-  if(!data.settings)data.settings={targetOverrides:{}};
-  data.settings.monthlyTarget=v;
-  saveData();
-  showToast("✅ Monthly target updated to UGX "+v.toLocaleString(),"success");
-}
-function saveMembershipFee(){
-  const v=Number((document.getElementById('newFee')||{}).value);
-  if(!v||v<1000){showToast("⚠️ Enter a valid fee (min 1,000)","warn");return;}
-  if(!data.settings)data.settings={targetOverrides:{}};
-  data.settings.membershipFee=v;
-  saveData();
-  showToast("✅ Membership fee updated to UGX "+v.toLocaleString(),"success");
-}
-function savePaymentInfo(){
-  const v=((document.getElementById('newPayInfo')||{}).value)||'';
-  if(!data.settings)data.settings={targetOverrides:{}};
-  data.settings.paymentInfo=v.trim();
-  saveData();
-  showToast("✅ Payment details saved","success");
-}
-
-// ─── BACKUP / RESTORE ─────────────────────────
-function downloadBackup(){
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=`elites_sacco_backup_${new Date().toISOString().split('T')[0]}.json`;
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
-  showToast("✅ Backup downloaded","success");
-}
-function restoreBackup(e){
-  const file=e.target.files[0];if(!file)return;
-  if(!confirm("⚠️ This will OVERWRITE all current data with the backup file. This cannot be undone. Continue?"))return;
-  const r=new FileReader();
-  r.onload=ev=>{
-    try{
-      const parsed=JSON.parse(ev.target.result);
-      if(!parsed.members||!Array.isArray(parsed.members)){showToast("❌ Invalid backup file","danger");return;}
-      data=parsed;
-      saveData();
-      showToast("✅ Data restored from backup","success");
-    }catch(err){showToast("❌ Could not parse backup file","danger");}
-  };
-  r.readAsText(file);
-}
+function saveMonthlyTarget(){send('settings',{field:'monthlyTarget',value:field('newTarget')});}
+function saveMembershipFee(){send('settings',{field:'membershipFee',value:field('newFee')});}
+function savePaymentInfo(){send('settings',{field:'paymentInfo',value:field('newPayInfo')});}
 
 function exportMemberCSV(name){const rows=[["Date","Type","Ref","Amount"]];data[name].contributions.forEach(c=>rows.push([c.date,"Savings",c.month,c.amt]));data[name].loans.forEach(l=>rows.push([l.date,l.type,l.loanId?'Loan '+l.loanId:'Principal',l.amt]));downloadCSV(`${name}_Statement.csv`,rows);}
-function exportMasterAudit(){const rows=[["Entity","Date","Type","Ref","Amount"]];data.members.forEach(m=>{data[m].contributions.forEach(c=>rows.push([m,c.date,"Savings",c.month,c.amt]));data[m].loans.forEach(l=>rows.push([m,l.date,l.type,l.loanId?'Loan '+l.loanId:'Principal',l.amt]));});data.cashIn.forEach(c=>rows.push(["SYSTEM",c.date,"Cash In",c.source,c.amt]));data.expenses.forEach(e=>rows.push(["SYSTEM",e.date,"Expense",e.reason,e.amt]));data.investments.forEach(i=>rows.push(["SYSTEM",i.date,"Investment",i.reason,i.amt]));downloadCSV(`SACCO_AUDIT_${new Date().toISOString().split('T')[0]}.csv`,rows);}
-function downloadCSV(fn,rows){const a=document.createElement("a");a.setAttribute("href",encodeURI("data:text/csv;charset=utf-8,"+rows.map(r=>r.join(",")).join("\n")));a.setAttribute("download",fn);document.body.appendChild(a);a.click();document.body.removeChild(a);}
+function exportMasterAudit(){const rows=[["Entity","Date","Type","Ref","Amount"]];data.members.forEach(m=>{data[m].contributions.forEach(c=>rows.push([m,c.date,"Savings",c.month,c.amt]));data[m].loans.forEach(l=>rows.push([m,l.date,l.type,l.loanId?'Loan '+l.loanId:'Principal',l.amt]));});data.cashIn.forEach(c=>rows.push(["SYSTEM",c.date,"Cash In",c.source,c.amt]));data.expenses.forEach(e=>rows.push(["SYSTEM",e.date,"Expense",e.reason,e.amt]));data.investments.forEach(i=>rows.push(["SYSTEM",i.date,"Investment",i.reason,i.amt]));downloadCSV(`SACCO_AUDIT_${localDay()}.csv`,rows);}
+function downloadCSV(fn,rows){
+  const cell=v=>{let s=String(v??'');if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
+  saveFile(fn,'\ufeff'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+}
 
 // ─── TOAST ────────────────────────────────────
 function showToast(msg,type="success"){
@@ -2496,7 +2279,7 @@ function showToast(msg,type="success"){
 
 // ─── BOOT ─────────────────────────────────────
 setupPWA();
-loadData();
+render();
 </script>
 </body>
 </html>
