@@ -45,7 +45,8 @@ async function signIn(e) {
     const r=await api({kind:'read'},token);
     const raw=await crypto.subtle.digest('SHA-256',codec.encode('draft-v1:'+token));
     const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
-    const id='elites:'+location.pathname+':'+Array.from(new Uint8Array(raw).slice(0,12)).join('.');
+    const slot=await crypto.subtle.digest('SHA-256',codec.encode('slot-v1:'+apiURL+':'+token));
+    const id='elites:'+location.pathname+':'+Array.from(new Uint8Array(slot).slice(0,12)).join('.');
     session={token,key,id};adopt(r);
     reportMonth=localDay().slice(0,7);reportStart=allMembersStart='2024-02';reportEnd=allMembersEnd=reportMonth;
     activeTab='dashboard';lastActivity=Date.now();

@@ -94,6 +94,14 @@ const assert=require('node:assert/strict');
     await p.waitForFunction(()=>!busy);
     assert.equal(f.record.requests[0].status,'APPROVED');
     assert.equal(f.record['Example Member'].loans.length,3);
+    // A fresh sign-in can open a sealed draft, never a stale-write override.
+    await stale.evaluate(()=>logout());
+    await login(stale,code);
+    assert.equal(await stale.evaluate(()=>draft.args.amt),'12500');
+    await stale.click('button:has-text("Verify / retry")');
+    await stale.waitForFunction(()=>!busy);
+    assert.match(await stale.innerText('#sync'),/Another change/);
+    assert.equal(f.writes,5);
     await p.click('.sb-logout');
     assert.equal(await p.evaluate(()=>!!(session||user||snapshot||Object.keys(data).length)),false);
     assert.deepEqual(errors,[]);
