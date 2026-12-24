@@ -15,3 +15,5 @@ dist/
 original.html
 inline.js
 build.py
+
+.private-*

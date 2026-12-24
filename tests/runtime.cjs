@@ -4,6 +4,9 @@ const assert=require('node:assert/strict');
 (async()=>{
   const {fixture,code,member}=await import('./fixture.mjs');
   const f=await fixture();
+  f.env.BIN_COMPRESSION='gzip';
+  f.env.BIN_LIMIT_BYTES='100000';
+  f.record.minutes.push({date:'2026-02-01',title:'Test records',body:'Minutes. '.repeat(9000)});
   const mf=new Miniflare(convertV4MiniflareOptions({
     modules:true,scriptPath:'dist/index.js',compatibilityDate:'2025-09-01',
     bindings:f.env,durableObjects:{LEDGER:{className:'Ledger',useSQLite:true}},
@@ -34,6 +37,7 @@ const assert=require('node:assert/strict');
     const worker=await mf.getWorker();
     await worker.scheduled({cron:'15 21 * * *'});
     const saved=await call();
+    assert.equal(saved.health.compressed,true);
     assert.equal(saved.snapshots.length,2);
     assert.equal(f.writes,1);
     assert.equal((await call({kind:'journal'})).events.length,1);

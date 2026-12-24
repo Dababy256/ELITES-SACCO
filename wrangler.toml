@@ -8,6 +8,7 @@ preview_urls = false
 APP_ORIGIN = "https://dababy256.github.io"
 WRITE_ENABLED = "no"
 BIN_LIMIT_BYTES = "100000"
+BIN_COMPRESSION = "gzip"
 
 [[durable_objects.bindings]]
 name = "LEDGER"

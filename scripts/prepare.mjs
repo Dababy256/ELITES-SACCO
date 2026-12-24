@@ -4,16 +4,32 @@ import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
+import {isPacked,checkEnvelope} from '../worker/packing.mjs';
 import {validate,totals,object,check} from '../worker/ledger.mjs';
 
 export function prepare(input) {
   const copy=structuredClone(input);
-  const record=copy.members?copy:copy.record;
+  let record=(copy?.members || isPacked(copy)) ? copy : copy?.record;
+  if(isPacked(record)){
+    checkEnvelope(record);
+    const buf=gunzipSync(Buffer.from(record.payload,'base64'),{maxOutputLength:record.bytes});
+    check(buf.length===record.bytes,'Unexpected size for compressed ledger.');
+    record=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buf));
+  }
   check(Array.isArray(record?.members),'No member roster in export.');
   let removed=0;
   for(const m of record.members){
     check(typeof m==='string' && Object.hasOwn(record,m) && object(record[m]),'Missing account. Check the roster.');
     if(Object.hasOwn(record[m],'pin')){delete record[m].pin;removed++;}
+  }
+  // A removed member may still have an account object. Never merge or re-enrol it.
+  for(const [key,account] of Object.entries(record)){
+    if(record.members.includes(key) || !object(account) ||
+      !['pin','contributions','loans'].some(field=>Object.hasOwn(account,field)))continue;
+    check(['contributions','loans'].every(field=>Array.isArray(account[field]) && account[field].length===0),
+      'An account outside the roster needs review. Check both transaction lists before importing.');
+    if(Object.hasOwn(account,'pin')){delete account.pin;removed++;}
   }
   const clean=validate(record);
   const count=k=>clean.members.reduce((n,m)=>n+clean[m][k].length,0);

@@ -80,6 +80,17 @@ const assert=require('node:assert/strict');
       await tab(m,t);
       assert.equal(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,t);
     }
+    const png=Buffer.from(await m.evaluate(()=>{
+      const c=document.createElement('canvas');c.width=600;c.height=1000;
+      c.getContext('2d').fillText('Payment proof',60,60);
+      return c.toDataURL().split(',')[1];
+    }),'base64');
+    await m.locator('#rqScreenshot').setInputFiles({name:'example.png',mimeType:'image/png',buffer:png});
+    await m.waitForSelector('#rqScreenshotPrev img');
+    assert(await m.evaluate(()=>_rqShot?.length>100 && _rqShot.length<=snapshot.imageBudget));
+    await m.locator('#rqScreenshot').setInputFiles([]);
+    assert.equal(await m.evaluate(()=>_rqShot),null);
+    assert.equal(await m.locator('#rqScreenshotPrev img').count(),0);
     await m.locator('select').first().selectOption('L');
     await m.fill('#rqAmt','300000');
     await m.fill('#rqNote','Test application');

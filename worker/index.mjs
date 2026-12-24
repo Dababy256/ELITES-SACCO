@@ -1,7 +1,8 @@
 import {apply,validate,totals,view,isAdmin,OWNER,Problem,check,allow,object,day} from './ledger.mjs';
+import {bytes,pack,unpack,isPacked,MAX_RAW} from './packing.mjs';
 
 const enc=new TextEncoder();
-const bytes=x=>enc.encode(JSON.stringify(x)).length;
+const reserve=8000;
 const now=()=>new Date().toISOString();
 const hex=a=>Array.from(a,n=>n.toString(16).padStart(2,'0')).join('');
 export const digest=async s=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s))));
@@ -53,7 +54,7 @@ export async function jsonbin(env,record) {
   }
   const body=await response.json();
   check(body?.metadata?.private===true && object(body.record),'Private storage response required.',502);
-  return validate(body.record);
+  return body.record;
 }
 
 export class Ledger {
@@ -132,22 +133,24 @@ export class Ledger {
     await this.store.put({intent:null,head:after,['receipt:'+id]:{actor,fingerprint,after,changes}});
   }
   async current() {
-    const d=await this.bin(),rev=await hash(d);
+    const record=await this.bin(),storedBytes=bytes(record),compressed=isPacked(record);
+    const d=validate(await unpack(record)),rev=await hash(d);
     let intent=await this.store.get('intent');
     if(intent && intent.after===rev) {await this.finish(intent);intent=null;}
     const head=await this.store.get('head');
     check(!head || head===rev,'Unexpected external change. Writes paused. Compare the bin with the private backups.',409);
     if(!head) await this.store.put('head',rev);
-    return {d,rev,intent};
+    return {d,rev,intent,storedBytes,compressed};
   }
-  async response(actor,{d,rev,intent},receipt) {
+  async response(actor,{d,rev,intent,storedBytes,compressed},receipt) {
     const minutesEditors=await this.store.get('minutesEditors')||[];
     const result={actor,minutesEditor:minutesEditors.includes(actor),admin:isAdmin(actor),owner:actor===OWNER,revision:rev,data:view(d,actor),
       totals:totals(d),members:d.members.length,paid:d.membershipFees.length,time:now(),receipt,
-      paused:!!intent,readOnly:this.env.WRITE_ENABLED!=='yes'};
+      paused:!!intent,readOnly:this.env.WRITE_ENABLED!=='yes',
+      imageBudget:Math.max(0,Math.min(120000,Math.floor((this.limit-storedBytes-reserve-4000)/1000)*1000))};
     if(isAdmin(actor)) {
       const snapshots=await this.store.get('snapshots')||[];
-      result.health={bytes:bytes(d),limit:this.limit,lastBackup:snapshots[0]?.time,
+      result.health={bytes:storedBytes,plainBytes:bytes(d),compressed,limit:this.limit,lastBackup:snapshots[0]?.time,
         daily:snapshots.find(s=>s.key.startsWith('daily:'))?.time,
         lastCommit:d._commit, job:await this.store.get('job')};
       if(actor===OWNER) {
@@ -164,7 +167,7 @@ export class Ledger {
     const env=this.env;
     this.limit=Number(env.BIN_LIMIT_BYTES||100000);
     check(/^[a-f0-9]{24}$/i.test(env.JSONBIN_ID) && env.JSONBIN_ACCESS_KEY &&
-      /^[a-f0-9]{64}$/.test(env.OWNER_HASH) && Number.isInteger(this.limit) && this.limit>0 && this.limit<=3000000,
+      /^[a-f0-9]{64}$/.test(env.OWNER_HASH) && Number.isInteger(this.limit) && this.limit>0 && this.limit<=MAX_RAW,
       'Service configuration incomplete.',503);
     const priorBin=await this.store.get('bin');
     check(!priorBin || priorBin===env.JSONBIN_ID,'Use a separate deployment for a different bin.',503);
@@ -201,7 +204,7 @@ export class Ledger {
       check(intent && p.id===intent.id && rev===intent.before && p.revision===rev &&
         Date.now()-Date.parse(intent.when)>120000,'Verify the bin and wait at least two minutes before releasing.',409);
       await this.store.put({intent:null,['receipt:'+intent.id]:{abandoned:true,actor,when:now(),intent}});
-      return this.response(actor,{d,rev});
+      return this.response(actor,{...state,intent:null});
     }
     check(typeof p.id==='string' && uuid.test(p.id),'Transaction reference missing.');
     const fingerprint=await hash(p),prior=await this.store.get('receipt:'+p.id);
@@ -221,13 +224,19 @@ export class Ledger {
       next.editLog.push({...changes[0],category:'snapshot',member:'SYSTEM',before:JSON.stringify(totals(d)),after:JSON.stringify(totals(next))});
     } else changes=apply(next,actor,p,canRecordMinutes);
     next._commit={id:p.id,by:actor,when:now()};
-    check(bytes(next)<=this.limit,'Storage limit reached. No write sent. Review attachments or capacity.',413);
+    const stored=await pack(next,this.limit,env.BIN_COMPRESSION==='gzip');
+    const size=bytes(stored);
+    check(size<=this.limit,'Storage limit reached. No write sent. Review attachments or capacity.',413);
+    const addsImage=(p.kind==='request' && p.args.screenshot) ||
+      (['photo','addMember'].includes(p.kind) && p.args.photo);
+    check(!addsImage || size<=this.limit-reserve || size<state.storedBytes,
+      'This image would use space reserved for entries. Try a smaller crop. Nothing was sent to storage.',413);
     const after=await hash(next);
     const pending={id:p.id,actor,fingerprint,before:rev,after,changes,when:now()};
     // Persist before the external request. A crash or timeout must not trigger a blind second PUT.
     await this.snapshot(d,rev,'before');
     await this.store.put('intent',pending);
-    try {await this.bin(next);}
+    try {await this.bin(stored);}
     catch(e) {
       if(e.definite) {await this.store.put('intent',null);throw e;}
       // An ambiguous transport outcome is resolved only by a fresh read below.

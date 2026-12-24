@@ -24,3 +24,19 @@ test('incomplete or duplicate rosters fail instead of merging accounts',()=>{
   delete d[member];assert.throws(()=>prepare(d));
   assert.throws(()=>prepare({}));
 });
+test('empty accounts outside the roster keep their fields but lose their PINs',()=>{
+  const original=sample();
+  original.former={contributions:[],loans:[],pin:'test only',note:'retired'};
+  const {clean,summary}=prepare({record:original});
+  assert.deepEqual(clean.former,{contributions:[],loans:[],note:'retired'});
+  assert.deepEqual(clean.members,original.members);
+  assert.equal(original.former.pin,'test only');
+  assert.equal(summary.removedPINs,1);
+  assert.deepEqual(prepare(clean).clean,clean);
+});
+test('unlisted balances, incomplete accounts and unrelated credentials stop import',()=>{
+  for(const former of [{contributions:[{amt:1}],loans:[]},{loans:[{amt:1}],contributions:[],pin:'test'},
+    {pin:'other'},{contributions:[],loans:null},{credentials:{pin:'other'}}]){
+    assert.throws(()=>prepare({...sample(),former}));
+  }
+});

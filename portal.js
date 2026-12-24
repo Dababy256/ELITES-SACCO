@@ -206,10 +206,11 @@ function healthPanel() {
   return `<div class="card-title">Storage &amp; reconciliation</div>
     <div class="health">
     <div><label>Ledger size · ${usage}%</label>${h.bytes.toLocaleString()} / ${h.limit.toLocaleString()} bytes</div>
+    <div><label>Space remaining</label>${Math.max(0,h.limit-h.bytes).toLocaleString()} bytes${h.compressed?' · Compressed':''}</div>
     <div><label>Last backup · EAT</label>${localTime(h.lastBackup)}</div>
     <div><label>Last daily copy · EAT</label>${localTime(h.daily)}${h.job?.ok===false?' · Last job failed':''}</div>
     <div><label>Ledger cash</label>${money(snapshot.totals.netCash)}</div></div>
-    ${usage>=80?'<p class="sync-hold">Review available storage before adding more attachments.</p>':''}
+    ${usage>=80?'<p class="sync-hold">Storage is running low. Keep a private backup and plan for more space. The last 8,000 bytes are reserved for entries.</p>':''}
     <label>Cash counted across accounts (UGX, comparison only)</label><input type="number" id="counted" oninput="recon()"><p id="delta"></p>
     <p>Closed through ${data.settings.closedThrough||'no month'}</p>
     ${snapshot.owner?ownerPanel():''}`;
@@ -275,4 +276,39 @@ function exportWorkbook(){
   saveFile('elites-'+localDay()+'.xml',`<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>
 <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
 ${sheet('Summary',summary)}${sheet('Members',accounts)}${sheet('Transactions',payments)}</Workbook>`,'application/xml');
+}
+
+// The server enforces the final size using the exact serialized ledger.
+async function fitImage(source,proof,done){
+  const owner=session,file=source.files[0];
+  if(!owner||!file)return;
+  const current=()=>owner===session && source.isConnected && source.files[0]===file;
+  const limit=Math.min(proof?24000:9000,snapshot.imageBudget||0);
+  const warn=msg=>{if(current())showToast(msg,'warn');};
+  if(limit<1500)return warn('Space is reserved for ledger entries. Contact the chairperson before uploading.');
+  if(!/^image\/(png|jpeg|webp)$/i.test(file.type)||file.size>3*1024*1024)
+    return warn('Choose a JPEG, WebP or PNG up to 3 MB.');
+  let img;
+  try{
+    img=await createImageBitmap(file);
+    if(!current())return;
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    for(const max of (proof?[1000,850,720,600]:[220,180,140,100])){
+      const scale=Math.min(1,max/Math.max(img.width,img.height));
+      canvas.width=Math.max(1,Math.round(img.width*scale));
+      canvas.height=Math.max(1,Math.round(img.height*scale));
+      ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      for(const q of [0.86,0.72,0.58,0.45]){
+        const value=canvas.toDataURL('image/webp',q);
+        const jpg=value.startsWith('data:image/webp;')?value:canvas.toDataURL('image/jpeg',q);
+        if(jpg.length<=limit && jpg.startsWith('data:image/')){
+          if(current())done(jpg);
+          return;
+        }
+      }
+    }
+    warn('This image will not fit. Crop to the required details and try again.');
+  }catch{warn('Could not prepare this image. Choose another file.');}
+  finally{img?.close();}
 }
