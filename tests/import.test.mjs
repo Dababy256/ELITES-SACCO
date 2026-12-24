@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {sample,member} from './fixture.mjs';
+import {sample,member,fixture} from './fixture.mjs';
 import {prepare,saveImport} from '../scripts/prepare.mjs';
 test('raw and wrapped exports round-trip while legacy PINs stay out of the prepared bin',async t=>{
   const home=await mkdtemp(join(tmpdir(),'test-sacco-'));
@@ -39,4 +39,18 @@ test('unlisted balances, incomplete accounts and unrelated credentials stop impo
     {pin:'other'},{contributions:[],loans:null},{credentials:{pin:'other'}}]){
     assert.throws(()=>prepare({...sample(),former}));
   }
+});
+test('a pinned import refuses the wrong starting ledger before any backup or post',async()=>{
+  const f=await fixture(),expected=prepare(f.record).summary.revision;
+  f.env.EXPECTED_IMPORT_HASH=expected;
+  f.record.expenses[0].amt++;
+  assert.equal((await f.call()).status,409);
+  assert.equal((await f.worker.fetch(new Request('https://internal/daily'))).status,409);
+  assert.equal(await f.storage.get('head'),undefined);
+  assert.equal(await f.storage.get('snapshots'),undefined);
+  assert.equal(f.writes,0);
+  f.record=Object.fromEntries(Object.entries(sample()).reverse());
+  assert.equal((await f.call()).revision,expected);
+  assert.equal((await f.submit('post',{type:'C',amt:100,date:'2026-10-01'})).status,200);
+  f.restart();assert.equal((await f.call()).status,200);
 });

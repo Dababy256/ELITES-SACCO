@@ -336,7 +336,7 @@ let reportMode="single",reportMonth="",reportStart="",reportEnd="";
 let allMembersStart="",allMembersEnd="";
 let expandedMinutes={};
 let auditSearch="";
-let dividendYear=new Date().getFullYear();
+let dividendYear=calendarDate().getFullYear();
 let requestType="S"; // member-side: S=savings claim, R=repayment claim, L=loan request
 let viewingScreenshot=null;
 let approveModal=null; // {requestIdx, amt, date, ...}
@@ -373,7 +373,7 @@ function isMonthWaived(mName,ms){
 }
 function calcMonthPenalty(mName,ms){
   if(isMonthWaived(mName,ms))return 0; // penalty waived by admin
-  const today=new Date(),curMs=today.toISOString().slice(0,7);
+  const today=calendarDate(),curMs=localDay().slice(0,7);
   const target=getMonthlyTarget(ms);
   const paid=data[mName].contributions.filter(c=>c.month===ms).reduce((a,b)=>a+Number(b.amt),0);
   if(paid>=target)return 0;
@@ -383,7 +383,7 @@ function calcMonthPenalty(mName,ms){
 }
 
 function calcArrearsAndFines(mName){
-  let total=0;const today=new Date();let cy=2024,cm=2;
+  let total=0;const today=calendarDate();let cy=2024,cm=2;
   while(cy<today.getFullYear()||(cy===today.getFullYear()&&cm<=today.getMonth()+1)){
     const ms=`${cy}-${String(cm).padStart(2,'0')}`;
     const target=getMonthlyTarget(ms);
@@ -397,11 +397,11 @@ function calcArrearsAndFines(mName){
 function calcLoanBalance(loan,loanId,mName,asOf){
   if(!loan||loan.type!=='LOAN')return null;
   const principal=Number(loan.amt);
-  const issueDate=new Date(loan.date);
-  const today=asOf?new Date(asOf):new Date();today.setHours(23,59,59,999);
+  const issueDate=calendarDate(loan.date);
+  const today=asOf instanceof Date?new Date(asOf):calendarDate(asOf);today.setHours(23,59,59,999);
   const repayments=(data[mName].loans||[])
     .filter(r=>r.type==='REPAYMENT'&&String(r.loanId)===String(loanId))
-    .map(r=>({date:new Date(r.date),amt:Number(r.amt)}))
+    .map(r=>({date:calendarDate(r.date),amt:Number(r.amt)}))
     .sort((a,b)=>a.date-b.date);
   const totalRepaid=repayments.reduce((a,r)=>a+r.amt,0);
 
@@ -549,7 +549,7 @@ function buildReportData(months){
 
 function buildSaccoPrintHTML(title,subtitle,rd){
   const{S,memberRows,loanRows,savingsInRange,months}=rd;
-  const gen=new Date().toLocaleString('en-UG',{dateStyle:'full',timeStyle:'short'});
+  const gen=new Date().toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'full',timeStyle:'short'});
   const completeC=memberRows.filter(r=>r.status==='COMPLETE').length;
   const partialC=memberRows.filter(r=>r.status==='PARTIAL').length;
   const pendingC=memberRows.filter(r=>r.status==='PENDING').length;
@@ -672,7 +672,7 @@ function buildSaccoPrintHTML(title,subtitle,rd){
     <p style="font-size:9pt;color:#666;margin-bottom:10px">Total savings collected by all members each month since February 2024.</p>
     ${(()=>{
       const trendPoints=[];
-      const now=new Date();
+      const now=calendarDate();
       let cy=2024,cm=2;
       while(cy<now.getFullYear()||(cy===now.getFullYear()&&cm<=now.getMonth()+1)){
         const ms=`${cy}-${String(cm).padStart(2,'0')}`;
@@ -763,10 +763,10 @@ function buildSaccoPrintHTML(title,subtitle,rd){
 }
 
 function buildMemberPrintHTML(mName){
-  const gen=new Date().toLocaleString('en-UG',{dateStyle:'full',timeStyle:'short'});
+  const gen=new Date().toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'full',timeStyle:'short'});
   const mySavings=data[mName].contributions.reduce((a,b)=>a+Number(b.amt),0);
   const myDebt=getMemberLoanDebt(mName),myArrears=calcArrearsAndFines(mName);
-  const now=new Date();let tRows='';let cy=2024,cm=2;
+  const now=calendarDate();let tRows='';let cy=2024,cm=2;
   while(cy<now.getFullYear()||(cy===now.getFullYear()&&cm<=now.getMonth()+1)){
     const ms=`${cy}-${String(cm).padStart(2,'0')}`;
     const paid=data[mName].contributions.filter(c=>c.month===ms).reduce((a,b)=>a+Number(b.amt),0);
@@ -800,7 +800,7 @@ function buildMemberPrintHTML(mName){
 // ── ALL MEMBERS LEDGER PDF ──
 function buildAllMembersLedgerHTML(startMs,endMs){
   const months=getMonthRange(startMs,endMs);
-  const gen=new Date().toLocaleString('en-UG',{dateStyle:'full',timeStyle:'short'});
+  const gen=new Date().toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'full',timeStyle:'short'});
   let html='';
   data.members.forEach(mName=>{
     const totalPaid=months.reduce((a,ms)=>a+data[mName].contributions.filter(c=>c.month===ms).reduce((x,y)=>x+Number(y.amt),0),0);
@@ -847,9 +847,9 @@ function triggerAllMembersPrint(){
   document.getElementById('appContainer').style.display='none';
   setTimeout(()=>{window.print();setTimeout(()=>{document.getElementById('printArea').innerHTML='';document.getElementById('appContainer').style.display='block';},1500);},300);
 }
-function printSingleMonth(){if(!reportMonth){showToast("⚠️ Select a month","warn");return;}const label=new Date(reportMonth+'-01').toLocaleString('en-UG',{month:'long',year:'numeric'});triggerSaccoPrint(`Monthly Report — ${label}`,`Single month: ${reportMonth}`,[reportMonth]);}
-function printRange(){if(!reportStart||!reportEnd){showToast("⚠️ Select both months","warn");return;}if(reportStart>reportEnd){showToast("⚠️ Start before end","warn");return;}const months=getMonthRange(reportStart,reportEnd);triggerSaccoPrint(`Report: ${new Date(reportStart+'-01').toLocaleString('en-UG',{month:'long',year:'numeric'})} to ${new Date(reportEnd+'-01').toLocaleString('en-UG',{month:'long',year:'numeric'})}`,`${reportStart} → ${reportEnd}`,months);}
-function printOverall(){const now=new Date();const endMs=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;triggerSaccoPrint("Overall SACCO Report",`All-time: Feb 2024 to present`,getMonthRange("2024-02",endMs));}
+function printSingleMonth(){if(!reportMonth){showToast("⚠️ Select a month","warn");return;}const label=calendarDate(reportMonth+'-01').toLocaleString('en-UG',{month:'long',year:'numeric'});triggerSaccoPrint(`Monthly Report — ${label}`,`Single month: ${reportMonth}`,[reportMonth]);}
+function printRange(){if(!reportStart||!reportEnd){showToast("⚠️ Select both months","warn");return;}if(reportStart>reportEnd){showToast("⚠️ Start before end","warn");return;}const months=getMonthRange(reportStart,reportEnd);triggerSaccoPrint(`Report: ${calendarDate(reportStart+'-01').toLocaleString('en-UG',{month:'long',year:'numeric'})} to ${calendarDate(reportEnd+'-01').toLocaleString('en-UG',{month:'long',year:'numeric'})}`,`${reportStart} → ${reportEnd}`,months);}
+function printOverall(){const now=calendarDate();const endMs=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;triggerSaccoPrint("Overall SACCO Report",`All-time: Feb 2024 to present`,getMonthRange("2024-02",endMs));}
 
 // ─── RENDER ───────────────────────────────────
 function renderPostEntries(m){
@@ -989,14 +989,14 @@ function renderDashboard(isAdmin,activeMember){
   }
   if(!myArrears&&!myDebt&&hasMembershipFeePaid(activeMember))alerts+=`<div class="alert alert-success"><span>✅</span><span>Fully up to date — no arrears, outstanding loans, or unpaid fees.</span></div>`;
   // Countdown banner: days to 10th, only if this month not fully paid
-  const _today=new Date(),_curMs=`${_today.getFullYear()}-${String(_today.getMonth()+1).padStart(2,'0')}`;
+  const _today=calendarDate(),_curMs=`${_today.getFullYear()}-${String(_today.getMonth()+1).padStart(2,'0')}`;
   const _curPaid=data[activeMember].contributions.filter(c=>c.month===_curMs).reduce((a,b)=>a+Number(b.amt),0);
   const _curTarget=getMonthlyTarget(_curMs);
   if(_curPaid<_curTarget&&_today.getDate()<10){
     const _daysLeft=10-_today.getDate();
     alerts+=`<div class="alert alert-info"><span>⏰</span><span><strong>${_daysLeft} day${_daysLeft!==1?'s':''} until the 10th.</strong> Pay UGX ${(_curTarget-_curPaid).toLocaleString()} now to avoid the late penalty for ${_curMs}.</span></div>`;
   }
-  const now=new Date(),thisMonth=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const now=calendarDate(),thisMonth=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   const thisTarget=getMonthlyTarget(thisMonth),thisPaid=data[activeMember].contributions.filter(c=>c.month===thisMonth).reduce((a,b)=>a+Number(b.amt),0);
   const pct=Math.min(100,Math.round((thisPaid/thisTarget)*100));
   let tRows='';let cy=2024,cm=2;
@@ -1046,8 +1046,8 @@ function renderDashboard(isAdmin,activeMember){
       <div style="text-align:right;flex-shrink:0">
         <div style="font-size:9px;color:#555;text-transform:uppercase;font-weight:700;margin-bottom:2px">Estimated pool so far</div>
         <div style="font-weight:800;font-size:1.1rem;color:#90CAF9">${(()=>{
-          const now=new Date();
-          const startJul2026=new Date('2026-07-01');
+          const now=calendarDate();
+          const startJul2026=calendarDate('2026-07-01');
           if(now<startJul2026)return'UGX 0 — starts Jul 2026';
           const monthsElapsed=(now.getFullYear()-2026)*12+(now.getMonth()-6);
           const pool=Math.max(0,monthsElapsed)*snapshot.members*15000;
@@ -1121,7 +1121,7 @@ function renderLoanCards(mName){
 
 // ─── LEDGER ───────────────────────────────────
 function renderLedger(isAdmin,activeMember){
-  const now=new Date();let rows='';let cy=2024,cm=2;
+  const now=calendarDate();let rows='';let cy=2024,cm=2;
   while(cy<now.getFullYear()||(cy===now.getFullYear()&&cm<=now.getMonth()+1)){
     const ms=`${cy}-${String(cm).padStart(2,'0')}`;
     const paid=data[activeMember].contributions.filter(c=>c.month===ms).reduce((a,b)=>a+Number(b.amt),0);
@@ -1165,7 +1165,7 @@ function renderLedger(isAdmin,activeMember){
         <p style="font-size:11px;color:#aaa;margin-bottom:10px">Last 15 edits or deletions affecting your records, for full transparency.</p>
         <div class="table-wrap"><table><tr><th>When</th><th>Admin</th><th>Action</th><th>Category</th><th>What Changed</th></tr>
           ${myLog.map(e=>{
-            const w=new Date(e.when).toLocaleString('en-UG',{dateStyle:'short',timeStyle:'short'});
+            const w=new Date(e.when).toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'short',timeStyle:'short'});
             const ba=e.action==='DELETE'?`<span style="color:#C62828;font-size:10.5px">DELETED: ${escapeHTML(e.before||'').slice(0,90)}</span>`:`<span style="font-size:10.5px;color:#888">${escapeHTML(e.before||'').slice(0,70)}</span><br><span style="font-size:10.5px;color:#1565C0">→ ${escapeHTML(e.after||'').slice(0,70)}</span>`;
             return`<tr><td>${w}</td><td>${e.by}</td><td><span class="badge ${e.action==='DELETE'?'badge-pend':'badge-info'}">${escapeHTML(e.action)}</span>${e.ref?`<br><small>${attr(e.ref.slice(0,8))}</small>`:''}</td><td>${e.category}</td><td>${ba}</td></tr>`;
           }).join('')}
@@ -1215,7 +1215,7 @@ function renderActivity(){
           </div>
           <div style="background:#111a2e;border:1px solid #2a2a5e;border-radius:8px;padding:10px 14px;min-width:140px">
             <div style="font-size:9px;color:#444;text-transform:uppercase;font-weight:700;margin-bottom:3px">Estimated Pool</div>
-            <div style="color:#90CAF9;font-weight:800;font-size:1rem">${(()=>{const now=new Date();const startJul2026=new Date('2026-07-01');if(now<startJul2026)return'Starts Jul 2026';const m=Math.max(0,(now.getFullYear()-2026)*12+(now.getMonth()-6));return'UGX '+(m*snapshot.members*15000).toLocaleString();})()}</div>
+            <div style="color:#90CAF9;font-weight:800;font-size:1rem">${(()=>{const now=calendarDate();const startJul2026=calendarDate('2026-07-01');if(now<startJul2026)return'Starts Jul 2026';const m=Math.max(0,(now.getFullYear()-2026)*12+(now.getMonth()-6));return'UGX '+(m*snapshot.members*15000).toLocaleString();})()}</div>
             <div style="font-size:10px;color:#444">${snapshot.members} members × months</div>
           </div>
           <div style="background:#111a2e;border:1px solid #2a2a5e;border-radius:8px;padding:10px 14px;min-width:140px">
@@ -1756,7 +1756,7 @@ function renderAudit(){
       const filtered=log.filter(e=>!sq||(e.member||'').toLowerCase().includes(sq)||(e.action||'').toLowerCase().includes(sq)||(e.by||'').toLowerCase().includes(sq));
       if(!filtered.length)return '<p style="color:#aaa;font-size:13px">No changes recorded.</p>';
       return`<div class="table-wrap"><table><tr><th>When</th><th>Admin</th><th>Action</th><th>Member</th><th>Category</th><th>Before → After</th></tr>${filtered.slice(0,80).map(e=>{
-        const w=new Date(e.when).toLocaleString('en-UG',{dateStyle:'short',timeStyle:'short'});
+        const w=new Date(e.when).toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'short',timeStyle:'short'});
         const ba=e.action==='DELETE'?`<span style="color:#C62828;font-size:10.5px">DELETED: ${escapeHTML(e.before||'').slice(0,80)}</span>`:`<span style="font-size:10.5px;color:#888">${escapeHTML(e.before||'').slice(0,60)}</span><br><span style="font-size:10.5px;color:#1565C0">→ ${escapeHTML(e.after||'').slice(0,60)}</span>`;
         return`<tr><td>${w}</td><td>${e.by}</td><td><span class="badge ${e.action==='DELETE'?'badge-pend':'badge-info'}">${escapeHTML(e.action)}</span>${e.ref?`<br><small>${attr(e.ref.slice(0,8))}</small>`:''}</td><td>${e.member}</td><td>${e.category}</td><td>${ba}</td></tr>`;
       }).join('')}</table></div>`;
@@ -1852,7 +1852,7 @@ function svgLegend(items){
 
 // Build all chart data for the selected period
 function buildChartData(pm){
-  const now=new Date();
+  const now=calendarDate();
   const S=getGlobalStats();
 
   // Chart 1: Member savings bar (period)
@@ -1941,9 +1941,9 @@ function loanSummary(){
   return{rows,lent,repaid,out,principalOut:pOut,intOwed:Math.max(0,out-pOut)};
 }
 function projection(n){
-  const now=new Date(),pts=[];let sav=0;
+  const now=calendarDate(),pts=[];let sav=0;
   for(let k=0;k<=n;k++){
-    const d=new Date(now.getFullYear(),now.getMonth()+k,now.getDate(),12);
+    const d=shiftMonth(now,k);
     let owed=0;
     data.members.forEach(m=>{let c=0;data[m].loans.forEach(l=>{if(l.type!=='LOAN')return;c++;const b=calcLoanBalance(l,c,m,d);if(b&&!b.isFullyPaid)owed+=b.outstanding;});});
     if(k>0)sav+=data.members.length*getMonthlyTarget(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
@@ -1952,9 +1952,9 @@ function projection(n){
   return pts;
 }
 function loanReportParts(){
-  const L=loanSummary(),S=getGlobalStats(),now=new Date();
+  const L=loanSummary(),S=getGlobalStats(),now=calendarDate();
   if(!L.rows.length)return{say:'<p style="font-size:13px;color:#666">No loans are open right now, so there is nothing to explain here.</p>',chart:'',table:'',explain:''};
-  const d3=new Date(now.getFullYear(),now.getMonth()+3,now.getDate(),12),d6=new Date(now.getFullYear(),now.getMonth()+6,now.getDate(),12);
+  const d3=shiftMonth(now,3),d6=shiftMonth(now,6);
   const rows=L.rows.map(r=>{const b=r.b,b3=calcLoanBalance(r.loan,r.no,r.member,d3),b6=calcLoanBalance(r.loan,r.no,r.member,d6);
     const add=b.isFrozen?0:(b.interestModel==='FLAT'?Math.round(b.principal*0.05):Math.round(b.outstanding*0.05));
     const pOut=Math.max(0,b.principal-Math.min(b.totalRepaid,b.principal));
@@ -2003,7 +2003,7 @@ function repMoneyCharts(){
   return`<div class="card"><div class="card-title">💵 Where the money comes from and where it sits</div><p class="rnote">Left: money that came in. Right: money paid out or lent out (loans are still owed to the SACCO).</p><div style="display:flex;gap:20px;flex-wrap:wrap">${blk('Money in',cd.donutInflows,tIn)}${blk('Money out or lent',cd.donutOutflows,tOut)}</div></div>`;
 }
 function renderMonthlyReport(){
-  const now=new Date(),curMs=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const now=calendarDate(),curMs=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   let pm=[],pt='';
   if(reportMode==='single'){pm=[reportMonth];pt=`Month: ${reportMonth}`;}
   else if(reportMode==='range'){pm=reportStart&&reportEnd&&reportStart<=reportEnd?getMonthRange(reportStart,reportEnd):[];pt=`Range: ${reportStart} → ${reportEnd}`;}

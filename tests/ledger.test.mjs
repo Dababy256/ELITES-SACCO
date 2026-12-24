@@ -202,3 +202,31 @@ test('fee requests, repayment, loan status, member setup, photo, waiver and inde
   assert.equal((await f.submit('waive',{...post,reason:'Test'})).data.waivers.length,1);
   assert.equal((await f.submit('unwaive',{idx:0})).data.waivers.length,0);
 });
+
+test('retention preserves daily, month-end, and yearly copies alongside recent manual ones',async t=>{
+  const f=await fixture();
+  t.mock.timers.enable({apis:['Date'],now:Date.parse('2019-01-01T00:00:00Z')});
+  async function daily(date) {
+    t.mock.timers.setTime(Date.parse(date+'T21:15:00Z'));
+    assert.equal((await f.worker.fetch(new Request('https://internal/daily'))).status,200);
+  }
+  for(let y=2019;y<2026;y++)await daily(y+'-11-30');
+  for(let m=1;m<12;m++)await daily('2026-'+String(m).padStart(2,'0')+'-14');
+  for(let i=1;i<=30;i++)await daily('2026-12-'+String(i).padStart(2,'0'));
+  await daily('2026-12-30');
+  for(let i=0;i<22;i++)assert.equal((await f.call({kind:'snapshot'})).status,200);
+  const entries=(await f.call({kind:'backups'})).snapshots;
+  const keys=entries.map(e=>e.key);
+  assert.equal(new Set(keys).size,keys.length);
+  assert.equal(keys.filter(k=>k.startsWith('before:')).length,20);
+  assert(keys.includes('daily:2026-12-31'));
+  assert(keys.includes('daily:2026-12-02'));
+  assert(keys.includes('daily:2026-01-15'));
+  assert(keys.includes('daily:2022-12-01'));
+  assert(!keys.includes('daily:2021-12-01'));
+  for(const k of f.storage.db.keys())if(/^(daily|before):/.test(k))assert(keys.includes(k));
+  f.restart();f.worker.bin=async()=>{throw Error('offline');};
+  for(const s of entries){
+    assert.deepEqual((await f.call({kind:'download',key:s.key,rev:s.rev})).data,sample());
+  }
+});

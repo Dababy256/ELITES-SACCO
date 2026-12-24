@@ -1,12 +1,11 @@
 import {apply,validate,totals,view,isAdmin,OWNER,Problem,check,allow,object,day} from './ledger.mjs';
-import {bytes,pack,unpack,isPacked,MAX_RAW} from './packing.mjs';
+import {bytes,pack,unpack,isPacked,MAX_RAW,canonical as stable} from './packing.mjs';
 
 const enc=new TextEncoder();
 const reserve=8000;
 const now=()=>new Date().toISOString();
 const hex=a=>Array.from(a,n=>n.toString(16).padStart(2,'0')).join('');
 export const digest=async s=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s))));
-const stable=x=>JSON.stringify(x,(_,v)=>object(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 const hash=x=>digest(stable(x));
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 const reply=(o,status=200)=>Response.json(o,{status,headers:{'Cache-Control':'no-store'}});
@@ -139,7 +138,11 @@ export class Ledger {
     if(intent && intent.after===rev) {await this.finish(intent);intent=null;}
     const head=await this.store.get('head');
     check(!head || head===rev,'Unexpected external change. Writes paused. Compare the bin with the private backups.',409);
-    if(!head) await this.store.put('head',rev);
+    if(!head){
+      check(!this.env.EXPECTED_IMPORT_HASH || this.env.EXPECTED_IMPORT_HASH===rev,
+        'Initial import differs from the verified backup. Check the destination and ledger before continuing.',409);
+      await this.store.put('head',rev);
+    }
     return {d,rev,intent,storedBytes,compressed};
   }
   async response(actor,{d,rev,intent,storedBytes,compressed},receipt) {

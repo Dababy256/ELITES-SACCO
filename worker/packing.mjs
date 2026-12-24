@@ -3,6 +3,7 @@ import {check,object} from './ledger.mjs';
 
 const utf8=new TextEncoder();
 export const bytes=value=>utf8.encode(JSON.stringify(value)).byteLength;
+export const canonical=value=>JSON.stringify(value,(_,v)=>object(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 export const FORMAT='elites-sacco.gzip-v1';
 export const MAX_RAW=1_000_000;
 export function isPacked(value){

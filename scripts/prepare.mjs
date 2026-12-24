@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
-import {isPacked,checkEnvelope} from '../worker/packing.mjs';
+import {isPacked,checkEnvelope,canonical} from '../worker/packing.mjs';
 import {validate,totals,object,check} from '../worker/ledger.mjs';
 
 export function prepare(input) {
@@ -34,6 +34,7 @@ export function prepare(input) {
   const clean=validate(record);
   const count=k=>clean.members.reduce((n,m)=>n+clean[m][k].length,0);
   const summary={
+    revision:createHash('sha256').update(canonical(clean)).digest('hex'),
     members:clean.members.length,contributions:count('contributions'),loanEntries:count('loans'),
     requests:clean.requests.length,minutes:clean.minutes.length,removedPINs:removed,
     bytes:Buffer.byteLength(JSON.stringify(clean)),monthlyTarget:clean.settings.monthlyTarget,

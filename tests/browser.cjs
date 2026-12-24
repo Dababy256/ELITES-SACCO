@@ -115,6 +115,23 @@ const assert=require('node:assert/strict');
     assert.equal(f.writes,5);
     await p.click('.sb-logout');
     assert.equal(await p.evaluate(()=>!!(session||user||snapshot||Object.keys(data).length)),false);
+    for(const timezoneId of ['Africa/Kampala','Africa/Juba','America/Los_Angeles']){
+      const c=await browser.newContext({timezoneId});
+      try {
+        const local=await c.newPage();
+        await local.clock.setFixedTime(new Date('2026-08-31T21:30:00Z'));
+        await local.goto(url);
+        await login(local,code);
+        const check=await local.evaluate(()=>{
+          const name='Example Member',testLoan={type:'LOAN',date:'2026-07-31',amt:100000};
+          return [localDay(),calendarDate().getMonth()+1,calcMonthPenalty(name,'2026-09'),
+            shiftMonth(calendarDate('2028-01-31'),1).getDate(),
+            calcLoanBalance(testLoan,9,name,'2026-08-31').outstanding,
+            calcLoanBalance(testLoan,9,name,'2026-09-01').outstanding];
+        });
+        assert.deepEqual(check,['2026-09-01',9,0,29,105000,110000],timezoneId);
+      }finally{await c.close();}
+    }
     assert.deepEqual(errors,[]);
     console.log('PASS desktop & mobile, roles, targets, loans, cancel bulk, stale write, minutes, recovery preview, reconciliation, offline retry, duplicate, request/approval, sign out');
   }finally{await browser.close();server.close();}

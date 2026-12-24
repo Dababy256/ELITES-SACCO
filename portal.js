@@ -5,6 +5,14 @@ const byId=id=>document.getElementById(id);
 const field=id=>byId(id)?.value||'';
 const money=n=>'UGX '+Number(n).toLocaleString('en-UG');
 const localDay=()=>new Date(Date.now()+10800000).toISOString().slice(0,10);
+// Represent a ledger day at local noon so date-only values never shift to the previous day.
+const calendarDate=(date=localDay())=>new Date(date+'T12:00:00');
+function shiftMonth(date,count){
+  const moved=new Date(date.getFullYear(),date.getMonth()+count,1,12);
+  const end=new Date(moved.getFullYear(),moved.getMonth()+1,0,12);
+  moved.setDate(Math.min(date.getDate(),end.getDate()));
+  return moved;
+}
 const localTime=t=>t?new Date(t).toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'medium',timeStyle:'short'}):'None recorded';
 const apiURL=/^https:\/\/[A-Za-z0-9.-]+$/.test(WORKER_ORIGIN)?WORKER_ORIGIN+'/v1':
   (['localhost','127.0.0.1'].includes(location.hostname)?location.origin+'/v1':'');

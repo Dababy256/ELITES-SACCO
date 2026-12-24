@@ -1,5 +1,7 @@
 // Downloads only. No JSONBin reads, writes or automatic restores.
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {canonical} from '../worker/packing.mjs';
 import {join} from 'node:path';
 import {homedir} from 'node:os';
 import {createInterface} from 'node:readline/promises';
@@ -27,10 +29,13 @@ try{
   if(/^\d+$/.test(index)&&snapshots[index]){
     const {key,rev}=snapshots[index];
     const {data}=await api({kind:'download',key,rev});
+    const verified=value=>createHash('sha256').update(canonical(validate(value))).digest('hex')===rev;
+    if(!verified(data))throw Error('Downloaded record does not match the selected revision.');
     const dir=join(homedir(),'Elites-Private');
     await mkdir(dir,{recursive:true,mode:0o700});
     const path=join(dir,'recovered-'+rev.slice(0,12)+'-'+Date.now()+'.json');
-    await writeFile(path,JSON.stringify(validate(data)),{mode:0o600,flag:'wx'});
-    console.log('Downloaded to',path);
+    await writeFile(path,JSON.stringify(data),{mode:0o600,flag:'wx'});
+    if(!verified(JSON.parse(await readFile(path,'utf8'))))throw Error('Local copy failed verification.');
+    console.log('Downloaded and verified',path);
   }
 }finally{rl.close();}
