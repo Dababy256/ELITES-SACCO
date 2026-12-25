@@ -7,6 +7,7 @@ const now=()=>new Date().toISOString();
 const hex=a=>Array.from(a,n=>n.toString(16).padStart(2,'0')).join('');
 export const digest=async s=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s))));
 const hash=x=>digest(stable(x));
+const invitation=env=>/^invite-v1:(\d{13}):([a-f0-9]{64})$/.exec(env.OWNER_HASH);
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 const reply=(o,status=200)=>Response.json(o,{status,headers:{'Cache-Control':'no-store'}});
 function failure(e) {
@@ -20,6 +21,14 @@ function stub(env) {
 export default {
   async fetch(req,env) {
     const origin=req.headers.get('Origin');
+    if(req.method==='GET' && new URL(req.url).pathname==='/health'){
+      // No public bin reads on refresh. Only the initial check for each mode loads the pinned record.
+      try{
+        const r=await stub(env).fetch('https://internal/health');
+        if(r.ok)return reply({service:'Elites SACCO',mode:env.WRITE_ENABLED==='yes'?'active':'read-only',initialBackup:'verified'});
+      }catch{}
+      return reply({service:'Elites SACCO',status:'Setup incomplete'},503);
+    }
     if (!env.APP_ORIGIN || origin!==env.APP_ORIGIN || new URL(req.url).pathname!=='/v1')
       return reply({error:'Forbidden'},403);
     const headers={'Access-Control-Allow-Origin':origin,'Vary':'Origin','Cache-Control':'no-store',
@@ -66,8 +75,10 @@ export class Ledger {
   async fetch(req) {
     let payload,code,daily;
     try {
-      daily=new URL(req.url).pathname==='/daily';
-      if(!daily) {
+      const path=new URL(req.url).pathname;
+      daily=path==='/daily';
+      if(path==='/health')payload={kind:'systemHealth'};
+      else if(!daily) {
         code=req.headers.get('Authorization')?.match(/^Bearer ([a-f0-9]{48})$/)?.[1];
         check(code,'Check your access code.',401);
         const raw=await req.text();
@@ -81,11 +92,45 @@ export class Ledger {
   }
   async identify(code) {
     const h=await digest(code);
-    if(h===this.env.OWNER_HASH) return OWNER;
+    const invite=invitation(this.env);
+    if(!invite && h===this.env.OWNER_HASH) return OWNER;
+    if(invite){
+      const owner=await this.store.get('owner');
+      if(owner?.invitation===invite[2] && owner.hash===h)return OWNER;
+    }
     const keys=await this.store.get('keys')||{};
     const member=Object.keys(keys).find(m=>keys[m]===h);
     check(member && member!==OWNER,'Access code invalid or revoked.',401);
     return member;
+  }
+  async activation(p,code,invite){
+    const [,expires,expected]=invite;
+    const prior=await this.store.get('owner');
+    check(prior?.invitation!==expected && Date.now()<Number(expires),'Invitation expired or already used.',401);
+    if(p.kind==='read')throw new Problem(428,'Save a new personal access code to finish activation.');
+    check(p.kind==='activate' && typeof p.newHash==='string' && /^[a-f0-9]{64}$/.test(p.newHash)
+      && p.newHash!==await digest(code),'Invalid activation.',400);
+    const {d}=await this.current();
+    allow(d.members.includes(OWNER));
+    const time=now();
+    await this.store.put({owner:{hash:p.newHash,invitation:expected},
+      ['access:'+time+':'+crypto.randomUUID()]:{when:time,by:OWNER,action:'activate'}});
+    return {activated:true};
+  }
+  async verifyStartup(){
+    const key='startup:'+(this.env.WRITE_ENABLED==='yes'?'active':'read-only');
+    if(await this.store.get(key))return {ok:true};
+    check(/^[a-f0-9]{64}$/.test(this.env.EXPECTED_IMPORT_HASH) &&
+      Date.now()>(await this.store.get('startupRetry')||0),'Configuration pending.',503);
+    await this.store.put('startupRetry',Date.now()+120000);
+    const {d,rev,intent}=await this.current();
+    check(!intent && rev===this.env.EXPECTED_IMPORT_HASH,'Check initial ledger.',409);
+    await this.snapshot(d,rev,'before');
+    const copy=(await this.store.get('snapshots'))[0];
+    check(copy.rev===rev,'Initial copy mismatch.',503);
+    await this.backup(copy);
+    await this.store.put({[key]:true,bin:this.env.JSONBIN_ID,startupRetry:0});
+    return {ok:true};
   }
   async manage(actor,p) {
     const m=p.member;
@@ -170,10 +215,11 @@ export class Ledger {
     const env=this.env;
     this.limit=Number(env.BIN_LIMIT_BYTES||100000);
     check(/^[a-f0-9]{24}$/i.test(env.JSONBIN_ID) && env.JSONBIN_ACCESS_KEY &&
-      /^[a-f0-9]{64}$/.test(env.OWNER_HASH) && Number.isInteger(this.limit) && this.limit>0 && this.limit<=MAX_RAW,
+      (/^[a-f0-9]{64}$/.test(env.OWNER_HASH) || invitation(env)) && Number.isInteger(this.limit) && this.limit>0 && this.limit<=MAX_RAW,
       'Service configuration incomplete.',503);
     const priorBin=await this.store.get('bin');
     check(!priorBin || priorBin===env.JSONBIN_ID,'Use a separate deployment for a different bin.',503);
+    if(!code && !daily && p?.kind==='systemHealth')return this.verifyStartup();
     if(daily) {
       if(!priorBin)await this.store.put('bin',env.JSONBIN_ID);
       try {
@@ -183,6 +229,8 @@ export class Ledger {
         return {ok:true};
       } catch (e) {await this.store.put('job',{ok:false,time:now()});throw e;}
     }
+    const invite=invitation(env);
+    if(invite && await digest('elites-invite-v1:'+code)===invite[2])return this.activation(p,code,invite);
     const actor=await this.identify(code);
     if(!priorBin) await this.store.put('bin',env.JSONBIN_ID);
     if(['issue','revoke'].includes(p.kind)) return this.manage(actor,p);
