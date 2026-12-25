@@ -68,9 +68,54 @@ async function signIn(e) {
     }
     render();
   } catch(err) {
+    if(err.status===428){beginActivation(token);return;}
     const message=err.status?err.message:'Unable to load verified records. Check the connection or contact the chairperson.';
     logout(true);byId('loginError').textContent=message;
   } finally {setBusy(false);}
+}
+function beginActivation(invite) {
+  // Only the digest is submitted during activation. Save the personal code before approving.
+  const hex=a=>Array.from(a,n=>n.toString(16).padStart(2,'0')).join('');
+  const personal=hex(crypto.getRandomValues(new Uint8Array(24)));
+  byId('accessCode').value='';
+  const dialog=document.createElement('dialog');
+  dialog.id='codeDialog';
+  dialog.innerHTML=`<h3>Activate chairperson access</h3>
+    <p>Save this new code in your password manager. You will need it at every sign-in.</p>
+    <input aria-label="New personal code" readonly spellcheck="false" autocomplete="off">
+    <button class="ghost" type="button">Copy code</button>
+    <form><label for="confirmCode">Paste your saved code to confirm</label>
+    <input id="confirmCode" type="password" autocomplete="off" required>
+    <p role="alert"></p><button class="gold full" type="submit">Activate and sign in</button>
+    <button class="ghost full" type="button">Cancel</button></form>`;
+  const input=dialog.querySelector('input'),copy=dialog.querySelector('button'),
+    form=dialog.querySelector('form'),alert=form.querySelector('[role=alert]');
+  input.value=personal;
+  copy.onclick=async()=>{
+    input.select();
+    try{await navigator.clipboard.writeText(personal);copy.textContent='Copied';}
+    catch{copy.textContent='Select and copy the code manually';}
+  };
+  dialog.oncancel=e=>{if(busy)e.preventDefault();};
+  dialog.onclose=()=>dialog.remove();
+  form.lastElementChild.onclick=()=>{if(!busy)dialog.close();};
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(busy)return;
+    if(byId('confirmCode').value.trim()!==personal){alert.textContent='The two codes differ. Copy the new code again.';return;}
+    setBusy(true);dialog.inert=true;
+    try{
+      const newHash=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',codec.encode(personal))));
+      const result=await api({kind:'activate',newHash},invite);
+      if(!result.activated)throw Error();
+    }catch{
+      alert.textContent='Activation could not be confirmed. Keep your new code. Cancel and try signing in with it first.';
+      return;
+    }finally{setBusy(false);dialog.inert=false;}
+    dialog.close();byId('accessCode').value=personal;
+    await signIn(e);
+  };
+  document.body.append(dialog);dialog.showModal();
 }
 function logout(force=false) {
   if(busy&&!force)return;

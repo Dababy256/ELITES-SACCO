@@ -1,6 +1,6 @@
 # Elites SACCO · reliability branch
 
-**Staging only.** The public app has no storage key. Sign-in is disabled until a verified Worker URL is configured. The Worker starts in read-only mode. Keep the existing service separate until the private import, backup and access checks are complete.
+GitHub Pages serves the member portal. The Cloudflare Worker accesses JSONBin using private runtime secrets. A separate deployment should start in read-only mode until the private import, backup and access checks are complete.
 
 ## Try it privately
 
@@ -22,6 +22,8 @@ Start with a separate synthetic deployment when testing remotely. Never reuse th
 
 1. Check `APP_ORIGIN` in `wrangler.toml`. This is the exact origin, without the repository path or trailing slash. The default is the GitHub Pages origin for this account. Set `BIN_LIMIT_BYTES` to the verified account allowance, capped at 1,000,000 bytes by this implementation. Keep `WRITE_ENABLED` set to `"no"`.
 2. In a private terminal run `node scripts/owner.mjs`. Save the generated chairperson code in a password manager. Only the digest goes into OWNER_HASH. To replace it, generate a fresh code and update the secret.
+   The Worker also supports a single-use chairperson invitation. Generate 24 cryptographically random bytes as 48 lowercase hexadecimal characters on a private device. Set the OWNER_HASH secret to `invite-v1:<expiry in epoch milliseconds>:<SHA-256 of elites-invite-v1: followed immediately by the invitation, in lowercase hex>`. Send the invitation privately to the chair. The invitation can only register the first personal code. The chair must save and confirm the new code before activation. A new invitation digest invalidates the previous chair code. Never store or publish invitation codes in the repository.
+
 3. From this folder run the following commands. Paste each value privately at the corresponding prompt. Use the new bin ID, fresh restricted Access Key and owner digest. To check the initial import against a verified backup, set the optional EXPECTED_IMPORT_HASH secret to the revision from the import summary before adding the three connection secrets. This check applies when the Worker first accepts the ledger. Keep the summary private.
 
 ```sh
@@ -33,7 +35,7 @@ npx wrangler@4.177.0 secret put OWNER_HASH
 ```
 
 4. Verify the assigned workers.dev URL in the dashboard and run `node scripts/connect.mjs https://elites-ledger.YOUR-SUBDOMAIN.workers.dev` with your actual hostname. Review the single public origin in config.js. Deploy the portal through the intended GitHub Pages branch only after review. A different staging origin requires matching APP_ORIGIN. A dedicated origin is preferable if other projects on the account are untrusted.
-5. Sign in as chairperson in read-only mode. In Settings create an online backup, download it, compare totals and confirm that the scheduled copy appears after 00:15 East Africa time. Test rollback with synthetic records before any real recovery. The database must not be writable through an older client.
+5. With EXPECTED_IMPORT_HASH set, check the Worker at `/health` before the first posting. The first check in each mode compares the private ledger with the expected initial revision, saves a copy and verifies it. The public status remembers that startup result only. Check Settings for current backup health. Sign in as chairperson in read-only mode. In Settings create an online backup, download it, compare totals and confirm that the scheduled copy appears after 00:15 East Africa time. Test rollback with synthetic records before any real recovery. The database must not be writable through an older client.
 6. From Members, issue individual codes and share privately. Chairperson and finance roles match the original exact account names in worker/ledger.mjs. Confirm them first. The chair controls backups, period locks, onboarding, access and optional minutes-only assignments. Finance can manage financial entries and requests. Members get their own records and group totals, minutes and payment instructions. Codes are revocable bearer credentials. Do not reuse PINs or share codes in a group. Rotate a code to change minutes access. Disable access to retain a departing member's records.
 7. After reconciliation and approval, set WRITE_ENABLED to `"yes"` and redeploy the Worker. Recheck the snapshot before posting. Keep the Worker as the only writer. Sign out and sign in again after role changes. The browser locks after 15 minutes of inactivity. A downloaded or copied code stays valid until replaced or revoked.
 

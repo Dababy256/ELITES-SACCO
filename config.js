@@ -1,2 +1,2 @@
-// Public HTTPS origin only. Set during deployment. Never put keys here.
-const WORKER_ORIGIN = "";
+// Public service address only.
+const WORKER_ORIGIN = "https://elites-ledger.gerryha1998.workers.dev";

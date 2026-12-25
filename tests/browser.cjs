@@ -132,6 +132,22 @@ const assert=require('node:assert/strict');
         assert.deepEqual(check,['2026-09-01',9,0,29,105000,110000],timezoneId);
       }finally{await c.close();}
     }
+    const {digest}=await import('../worker/index.mjs');
+    const invite='c'.repeat(48);
+    f.env.OWNER_HASH='invite-v1:'+(Date.now()+60000)+':'+await digest('elites-invite-v1:'+invite);
+    const fresh=await make(390);
+    await fresh.fill('#accessCode',invite);await fresh.click('form button');
+    await fresh.waitForSelector('#codeDialog');
+    const personal=await fresh.getByLabel('New personal code').inputValue();
+    assert.equal(personal.length,48);
+    await fresh.fill('#confirmCode',invite);await fresh.click('button:has-text("Activate and sign in")');
+    assert.match(await fresh.innerText('#codeDialog [role=alert]'),/differ/);
+    await fresh.fill('#confirmCode',personal);await fresh.click('button:has-text("Activate and sign in")');
+    await fresh.waitForSelector('#appShell');
+    assert(await fresh.evaluate(()=>snapshot.owner));
+    await fresh.evaluate(()=>logout());
+    await login(fresh,personal);
+    assert.equal((await f.call(undefined,invite)).status,401);
     assert.deepEqual(errors,[]);
     console.log('PASS desktop & mobile, roles, targets, loans, cancel bulk, stale write, minutes, recovery preview, reconciliation, offline retry, duplicate, request/approval, sign out');
   }finally{await browser.close();server.close();}
