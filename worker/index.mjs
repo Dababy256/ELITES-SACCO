@@ -32,7 +32,8 @@ export default {
         const error=(await r.json()).error;
         if(error==='Service configuration incomplete.')stage='configuration';
         else if(error==='Configuration pending.')stage='pending';
-        else if(/^Storage returned /.test(error))stage='storage';
+        else if(/^Storage returned /.test(error))stage=/^Storage returned (\d{3} \w+)\./.exec(error)?.[1]||'storage';
+        else if(error==='Check the access key format.')stage='access';
         else if(error==='Private storage response required.')stage='privacy';
         else if(r.status===409||r.status===422)stage='verification';
       }catch{}
@@ -58,14 +59,22 @@ export default {
 };
 
 export async function jsonbin(env,record) {
-  const headers={'X-Access-Key':env.JSONBIN_ACCESS_KEY,'Cache-Control':'no-cache'};
+  const headers={'X-Access-Key':env.JSONBIN_ACCESS_KEY,'Cache-Control':'no-cache',
+    Accept:'application/json','User-Agent':'ElitesSACCO/1.0 (Cloudflare Worker)'};
+  if(!record)headers['X-Bin-Meta']='true';
   if(record) Object.assign(headers,{'Content-Type':'application/json','X-Bin-Versioning':'true'});
   const url='https://api.jsonbin.io/v3/b/'+env.JSONBIN_ID+(record?'':'/latest');
   const response=await fetch(url,{method:record?'PUT':'GET',headers,redirect:'manual',
     signal:AbortSignal.timeout(9000),body:record?JSON.stringify(record):undefined});
   if(!response.ok) {
     const definite=record && [400,401,403,404,413,422,429].includes(response.status);
-    const error=new Problem(response.status===413?413:503,'Storage returned '+response.status+'. Check access, size and quota.');
+    let category='upstream';
+    if(response.headers.get('content-type')?.includes('application/json')){
+      const reason=String((await response.json().catch(()=>null))?.message||'');
+      category=/access.key|permission|master.key/i.test(reason)?'permission':
+        /requests exhausted|quota/i.test(reason)?'quota':/bin/i.test(reason)?'bin':'provider';
+    }
+    const error=new Problem(response.status===413?413:503,'Storage returned '+response.status+' '+category+'. Check access, size and quota.');
     error.definite=!!definite;
     throw error;
   }
@@ -129,6 +138,8 @@ export class Ledger {
   async verifyStartup(){
     const key='startup:'+(this.env.WRITE_ENABLED==='yes'?'active':'read-only');
     if(await this.store.get(key))return {ok:true};
+    check(this.env.JSONBIN_ACCESS_KEY.length>=32 &&
+      !/\s/.test(this.env.JSONBIN_ACCESS_KEY),'Check the access key format.',503);
     check(/^[a-f0-9]{64}$/.test(this.env.EXPECTED_IMPORT_HASH) &&
       Date.now()>(await this.store.get('startupRetry')||0),'Configuration pending.',503);
     await this.store.put('startupRetry',Date.now()+120000);

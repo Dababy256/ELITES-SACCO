@@ -28,7 +28,7 @@ class Memory {
 }
 export async function fixture(){
   const storage=new Memory();
-  const env={JSONBIN_ID:'0'.repeat(24),JSONBIN_ACCESS_KEY:'mock',OWNER_HASH:await digest(code),
+  const env={JSONBIN_ID:'0'.repeat(24),JSONBIN_ACCESS_KEY:'mock'.repeat(15),OWNER_HASH:await digest(code),
     APP_ORIGIN:'http://127.0.0.1',WRITE_ENABLED:'yes',BIN_LIMIT_BYTES:'1000000'};
   const f={storage,env,record:sample(),writes:0};
   const bin=async value=>{
