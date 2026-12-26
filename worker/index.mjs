@@ -21,16 +21,25 @@ function stub(env) {
 export default {
   async fetch(req,env) {
     const origin=req.headers.get('Origin');
-    if(req.method==='GET' && new URL(req.url).pathname==='/health'){
+    const path=new URL(req.url).pathname;
+    if((req.method==='GET'||req.method==='HEAD') && (path==='/health'||path==='/health/')){
       // No public bin reads on refresh. Only the initial check for each mode loads the pinned record.
+      let stage='service';
       try{
         const r=await stub(env).fetch('https://internal/health');
         if(r.ok)return reply({service:'Elites SACCO',mode:env.WRITE_ENABLED==='yes'?'active':'read-only',initialBackup:'verified'});
+        // Never forward a provider response, account name or ledger details to this public route.
+        const error=(await r.json()).error;
+        if(error==='Service configuration incomplete.')stage='configuration';
+        else if(error==='Configuration pending.')stage='pending';
+        else if(/^Storage returned /.test(error))stage='storage';
+        else if(error==='Private storage response required.')stage='privacy';
+        else if(r.status===409||r.status===422)stage='verification';
       }catch{}
-      return reply({service:'Elites SACCO',status:'Setup incomplete'},503);
+      return reply({service:'Elites SACCO',status:'Setup incomplete',stage},503);
     }
-    if (!env.APP_ORIGIN || origin!==env.APP_ORIGIN || new URL(req.url).pathname!=='/v1')
-      return reply({error:'Forbidden'},403);
+    if (!env.APP_ORIGIN || origin!==env.APP_ORIGIN || path!=='/v1')
+      return reply({error:'Portal access required.'},403);
     const headers={'Access-Control-Allow-Origin':origin,'Vary':'Origin','Cache-Control':'no-store',
       'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization'};
     if(req.method==='OPTIONS') return new Response(null,{status:204,headers});
@@ -264,6 +273,8 @@ export class Ledger {
       return this.response(actor,state,p.id);
     }
     check(env.WRITE_ENABLED==='yes','Read-only mode. No change saved.',403);
+    if(env.EXPECTED_IMPORT_HASH)check(await this.store.get('startup:active'),
+      'Initial backup verification is required before posting.',503);
     check(!intent,'A write awaits verification. Ask the chairperson to review it.',423);
     check(rev===p.revision,'Another change was saved first. Review the new records before re-entering.',409);
     let next=structuredClone(d),changes;
