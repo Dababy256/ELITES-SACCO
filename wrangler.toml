@@ -6,7 +6,7 @@ preview_urls = false
 
 [vars]
 APP_ORIGIN = "https://dababy256.github.io"
-WRITE_ENABLED = "no"
+WRITE_ENABLED = "yes"
 BIN_LIMIT_BYTES = "100000"
 BIN_COMPRESSION = "gzip"
 
