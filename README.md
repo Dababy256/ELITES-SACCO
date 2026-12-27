@@ -7,7 +7,7 @@ GitHub Pages serves the member portal. The Cloudflare Worker accesses JSONBin us
 Open the [Elites SACCO portal](https://dababy256.github.io/ELITES-SACCO/). Keep your credentials private. Old PINs no longer work.
 
 1. Choose **Use a code**. Existing users should enter their saved personal code. An invitation already redeemed to obtain a personal code cannot be reused. If there is an unconfirmed transaction in an old tab, finish checking it there before switching.
-2. Check the full member name shown, then choose and confirm your own password of 15–128 characters. Use a unique passphrase. Save it in a password manager. The code expires on successful setup.
+2. Check the full member name shown, then choose and confirm your own password of 8–128 characters. Use a unique passphrase. Save it in a password manager. The code expires on successful setup.
 3. Sign in with your registered name and password. **Remember my name** saves the name on this device. Leave it unchecked on shared devices. To replace a password, open **Settings → Change password**.
 4. For a forgotten password the chairperson verifies the member’s identity, then uses **Members → Reset password**. This invalidates the old sign-in and sessions immediately. Share the new single-use code privately. A member without access can be invited from the same screen. New member setup codes expire after 48 hours. Confirm the minutes permission deliberately.
 

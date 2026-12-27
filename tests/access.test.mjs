@@ -107,3 +107,24 @@ test('previously activated chair can use the saved personal code after the initi
   assert.equal((await f.call(undefined,(await sign(f,OWNER)).token)).owner,true);
   assert.equal(f.writes,0);
 });
+test('8–128 character passwords work for activation, changes and resets without altering the ledger',async()=>{
+  const f=await fixture(),key=await invite(f);
+  const enroll=(password,code=key)=>f.call({kind:'enroll',password},code);
+  const first='Oak!72rm',second='Kite!85q',max='Example for tests '.repeat(8).slice(0,128);
+  for(const p of [first.slice(1),' '+first.slice(1),'password','12345678',max+'z'])
+    assert.equal((await enroll(p)).status,422);
+  const s=await enroll(first);
+  assert.equal(s.status,200);
+  assert.equal((await sign(f,member,first)).status,200);
+  const change=password=>f.call({kind:'changePassword',current:first,password},s.token);
+  assert.equal((await change(second.slice(1))).status,422);
+  assert.equal((await change(second)).status,200);
+  assert.equal((await sign(f,member,second)).status,200);
+  const reset=await invite(f);
+  assert.equal((await enroll(first.slice(1),reset)).status,422);
+  assert.equal((await enroll(first,reset)).status,200);
+  assert.equal((await sign(f,member,first)).status,200);
+  assert.equal((await enroll(max,await invite(f))).status,200);
+  assert.equal((await sign(f,member,max)).status,200);
+  assert.equal(f.writes,0);
+});

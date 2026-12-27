@@ -20,8 +20,8 @@ function secretInput(id,title,placeholder,auto='new-password'){
     <input id="${id}" type="password" autocomplete="${auto}" spellcheck="false" autocapitalize="none" maxlength="256" placeholder="${placeholder}" required>
     <button type="button" class="reveal" aria-label="Show value" onclick="reveal('${id}',this)">${icon('Eye',19)}</button></div>`;
 }
-const newFields=()=>secretInput('newPass','New password','At least 15 characters')+
-  '<p class="small-hint">Try a phrase of several unrelated words. Use 15 to 128 characters.</p>'+
+const newFields=()=>secretInput('newPass','New password','At least 8 characters')+
+  '<p class="small-hint">Try a phrase of several unrelated words. Use 8 to 128 characters.</p>'+
   secretInput('repeatPass','Confirm password','Repeat your new password');
 function loginTab(mode){if(busy)return;setupToken=null;loginMode=mode;render();}
 function renderLogin(){
@@ -59,11 +59,11 @@ function renderLogin(){
 function newPassword(){
   const value=field('newPass');
   if(value!==field('repeatPass'))throw new Error('Passwords do not match. Check both entries.');
-  if([...value.normalize('NFC').trim()].length<15||[...value.normalize('NFC')].length>128)throw new Error('Use 15 to 128 characters for your new password.');
+  if([...value.normalize('NFC').trim()].length<8||[...value.normalize('NFC')].length>128)throw new Error('Use 8 to 128 characters for your new password.');
   return value;
 }
 function credentialError(e){
-  return e.status?e.message:e.message?.startsWith('Passwords do')||e.message?.startsWith('Use 15')?e.message:
+  return e.status?e.message:e.message?.startsWith('Passwords do')||e.message?.startsWith('Use 8')?e.message:
     'Connection interrupted. If you just saved a password, try signing in with it first.';
 }
 async function signIn(e){

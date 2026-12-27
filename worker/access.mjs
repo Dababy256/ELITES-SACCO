@@ -11,8 +11,8 @@ const bad='Check the member name and password, or use an activation code.';
 const invalid='This code has expired, was used or is invalid.';
 const validPassword=x=>typeof x==='string' && [...x.normalize('NFC')].length<=128;
 function policy(x,name){
-  check(validPassword(x) && [...x.normalize('NFC').trim()].length>=15,
-    'Use a passphrase of 15 to 128 characters. Try several unrelated words.');
+  check(validPassword(x) && [...x.normalize('NFC').trim()].length>=8,
+    'Use a passphrase of 8 to 128 characters. Try several unrelated words.');
   const compact=normal(x).replace(/[^\p{L}\p{N}]/gu,'');
   check(!/^(?:(?:password|qwerty|1234567890|letmein|elites|sacco|admin|welcome|abc|passw0rd|iloveyou|football|uganda)+\d*|\d+|abcdefghijklmnopqrstuvwxyz|(.{1,6})\1+)$/u.test(compact)
     && compact!==normal(name).replace(/\s/g,'') && !/^[a-fA-F0-9]{48}$/.test(x),
