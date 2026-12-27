@@ -47,7 +47,7 @@ test('edge health permits a direct status visit without opening the ledger API',
   for(const path of ['/health','/health/','/health?stage=verify']){
     const r=await status(path);
     assert.equal(r.status,200);
-    assert.deepEqual(await r.json(),{service:'Elites SACCO',mode:'read-only',initialBackup:'verified'});
+    assert.deepEqual(await r.json(),{service:'Elites SACCO',mode:'read-only',initialBackup:'verified',access:'password-v1'});
   }
   assert.equal((await status('/v1')).status,403);
   assert.equal((await status('/health','POST')).status,403);

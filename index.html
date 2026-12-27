@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Elites SACCO">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0d0d0d">
+<meta name="theme-color" content="#0b3934">
 <meta name="description" content="Elites SACCO Member Portal">
 <link id="manifest-link" rel="manifest">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -39,7 +39,7 @@ body{font-family:'DM Sans',sans-serif;background:#f0ebe0;color:#1a1a1a;min-heigh
 .sb-nav{flex:1;padding:8px 0;}
 .sb-section{font-size:9px;font-weight:700;color:#383838;text-transform:uppercase;letter-spacing:1.2px;padding:12px 18px 4px;}
 .sb-item{display:flex;align-items:center;gap:11px;padding:9px 18px;color:#666;font-size:12px;font-weight:600;cursor:pointer;border-left:3px solid transparent;transition:all 0.15s;user-select:none;}
-.sb-item:hover{background:#151515;color:#bbb;}
+.sb-item:hover{background:#151515;color:#61736f;}
 .sb-item.active{background:#1a1a1a;color:var(--gold);border-left-color:var(--gold);}
 .sb-item-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
 .sb-divider{border:none;border-top:1px solid #1e1e1e;margin:6px 0;}
@@ -50,7 +50,7 @@ body{font-family:'DM Sans',sans-serif;background:#f0ebe0;color:#1a1a1a;min-heigh
 .sb-username{color:#ccc;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .sb-role{color:#444;font-size:9px;}
 .sb-logout{background:none;border:1px solid #2a2a2a;color:#555;padding:4px 8px;font-size:10px;border-radius:5px;flex-shrink:0;}
-.sb-logout:hover{border-color:#444;color:#aaa;transform:none;}
+.sb-logout:hover{border-color:#444;color:#627770;transform:none;}
 
 /* ── MAIN CONTENT ── */
 #mainContent{margin-left:240px;min-height:100vh;display:flex;flex-direction:column;flex:1;min-width:0;width:calc(100% - 240px);}
@@ -92,7 +92,7 @@ body{font-family:'DM Sans',sans-serif;background:#f0ebe0;color:#1a1a1a;min-heigh
 .stat-box:hover{border-color:var(--gold);}
 .stat-label{font-size:9.5px;color:#999;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;}
 .stat-value{font-size:1rem;font-weight:700;color:#111;}
-.stat-sub{font-size:10px;color:#bbb;margin-top:2px;}
+.stat-sub{font-size:10px;color:#61736f;margin-top:2px;}
 .stat-box-dark{background:#111;border:1px solid #222;border-radius:var(--radius-sm);padding:14px;}
 
 /* ── PROGRESS ── */
@@ -126,7 +126,7 @@ button.edit-btn{background:#1976D2;color:#fff;padding:4px 8px;font-size:10px;bor
 button.sm{padding:6px 10px;font-size:11px;}
 button.full{width:100%;margin:3px 0;}
 button.ghost{background:transparent;color:#666;border:1.5px solid #e5e5e5;}
-button.ghost:hover{border-color:#aaa;color:#333;}
+button.ghost:hover{border-color:#627770;color:#333;}
 button.print-btn{background:#1B5E20;color:#fff;}
 button.print-btn:hover{background:#2E7D32;}
 button.danger{background:var(--red);color:#fff;}
@@ -228,9 +228,9 @@ button.danger{background:var(--red);color:#fff;}
   .print-stat .ps-label{font-size:7pt;color:#888;text-transform:uppercase;font-weight:700;margin-bottom:2px;}
   .print-stat .ps-value{font-size:10pt;font-weight:700;color:#111;}
   .print-net{background:#111;color:#fff;padding:10px 14px;border-radius:5px;margin-bottom:10px;}
-  .print-net .pn-label{font-size:7.5pt;color:#aaa;text-transform:uppercase;margin-bottom:2px;}
+  .print-net .pn-label{font-size:7.5pt;color:#627770;text-transform:uppercase;margin-bottom:2px;}
   .print-net .pn-value{font-size:16pt;font-weight:900;color:#B08D57;}
-  .print-formula{font-size:7pt;color:#aaa;margin-top:3px;}
+  .print-formula{font-size:7pt;color:#627770;margin-top:3px;}
   table{width:100%;border-collapse:collapse;font-size:8.5pt;margin-bottom:8px;}
   th{background:#111!important;color:#B08D57!important;padding:5px 7px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   td{padding:5px 7px;border:1px solid #ddd;}
@@ -239,7 +239,7 @@ button.danger{background:var(--red);color:#fff;}
   .badge-comp,.badge-paid{background:#C8E6C9!important;color:#2E7D32!important;}
   .badge-part,.badge-partial{background:#FFF3E0!important;color:#E65100!important;}
   .badge-pend,.badge-outstanding{background:#FFEBEE!important;color:#C62828!important;}
-  .print-footer{text-align:center;font-size:7pt;color:#aaa;border-top:1px solid #eee;padding-top:6px;margin-top:12px;}
+  .print-footer{text-align:center;font-size:7pt;color:#627770;border-top:1px solid #eee;padding-top:6px;margin-top:12px;}
   .print-member-stat{display:inline-block;border:1px solid #ddd;border-radius:4px;padding:6px 10px;margin:3px;background:#fafafa;min-width:120px;}
   .print-member-stat .ps-label{font-size:7pt;color:#888;text-transform:uppercase;font-weight:700;}
   .print-member-stat .ps-value{font-size:10pt;font-weight:700;}
@@ -287,6 +287,8 @@ button.danger{background:var(--red);color:#fff;}
 .login-card{max-width:420px}.login-sub{line-height:1.5;color:#585858}
 @media(max-width:600px){.member-mgmt-row{flex-wrap:wrap}.member-mgmt-row>div:last-child{width:100%}.sync-line{gap:6px;font-size:11px}}
 </style>
+<link rel="stylesheet" href="design.css?v=27a">
+<link rel="stylesheet" href="reports.css?v=27a">
 </head>
 <body>
 <div id="printArea" style="display:none"></div>
@@ -300,7 +302,13 @@ button.danger{background:var(--red);color:#fff;}
   <button onclick="dismissInstall()" style="background:none;color:#555;font-size:18px;padding:4px 8px;margin:0">✕</button>
 </div>
 <script src="config.js"></script>
-<script src="portal.js"></script>
+<script src="portal.js?v=27a"></script>
+<script src="report-data.js?v=27a"></script>
+<script src="icons.js?v=27a"></script>
+<script src="identity.js?v=27a"></script>
+<script src="zip.js?v=27a"></script>
+<script src="reports.js?v=27a"></script>
+<script src="design.js?v=27a"></script>
 <script>
 
 // ─── PWA ──────────────────────────────────────
@@ -332,11 +340,9 @@ function dismissInstall(){document.getElementById('installBanner').classList.rem
 
 // ─── STATE ────────────────────────────────────
 let user=null,data={},lastSelectedMember=null,currentInflowType="S",activeTab="dashboard",editModalData=null;
-let reportMode="single",reportMonth="",reportStart="",reportEnd="";
-let allMembersStart="",allMembersEnd="";
 let expandedMinutes={};
 let auditSearch="";
-let dividendYear=calendarDate().getFullYear();
+
 let requestType="S"; // member-side: S=savings claim, R=repayment claim, L=loan request
 let viewingScreenshot=null;
 let approveModal=null; // {requestIdx, amt, date, ...}
@@ -356,18 +362,11 @@ function getMembershipFee(){return(data.settings&&data.settings.membershipFee)?N
 function getMembershipFeesTotal(){return(data.membershipFees||[]).reduce((a,f)=>a+Number(f.amt),0);}
 
 // ─── CALCULATIONS ─────────────────────────────
-function getMonthlyTarget(ms){
-  // Per-month override takes first priority (admin can still manually override any single month)
-  if(data.settings&&data.settings.targetOverrides&&data.settings.targetOverrides[ms]) return Number(data.settings.targetOverrides[ms]);
-  const y=parseInt(ms.split('-')[0]),m=parseInt(ms.split('-')[1]);
-  // Period 1: Feb–Jul 2024 = UGX 80,000 (founding period, locked)
-  if(y===2024&&m>=2&&m<=7) return 80000;
-  // Period 2: Aug 2024–Jun 2026 = UGX 100,000 (locked, do not change — history must be preserved)
-  if((y===2024&&m>=8)||(y===2025)||(y===2026&&m<=6)) return 100000;
-  // Period 3: Jul 2026 onward = UGX 150,000 default (R-01, Q2 2026 meeting) or admin-configured amount
-  return(data.settings&&data.settings.monthlyTarget)?Number(data.settings.monthlyTarget):150000;
+function getMonthlyTarget(ms){return ReportData.target(data,ms);}
+function calcLoanBalance(loan,id,name,asOf=localDay()){
+  const d=asOf instanceof Date?[asOf.getFullYear(),String(asOf.getMonth()+1).padStart(2,'0'),String(asOf.getDate()).padStart(2,'0')].join('-'):asOf;
+  return ReportData.loanAt(loan,id,data[name],d);
 }
-
 function isMonthWaived(mName,ms){
   return(data.waivers||[]).some(w=>w.member===mName&&w.month===ms);
 }
@@ -375,401 +374,34 @@ function calcMonthPenalty(mName,ms){
   if(isMonthWaived(mName,ms))return 0; // penalty waived by admin
   const today=calendarDate(),curMs=localDay().slice(0,7);
   const target=getMonthlyTarget(ms);
-  const paid=data[mName].contributions.filter(c=>c.month===ms).reduce((a,b)=>a+Number(b.amt),0);
+  const paid=data[mName].contributions.filter(c=>c.month===ms&&c.date<=localDay()).reduce((a,b)=>a+Number(b.amt),0);
   if(paid>=target)return 0;
+  if(ms>curMs)return 0;
   if(ms!==curMs)return 15000;
   if(today.getDate()>=10)return Math.min((Math.floor((today.getDate()-10)/7)+1)*5000,15000);
   return 0;
 }
 
 function calcArrearsAndFines(mName){
-  let total=0;const today=calendarDate();let cy=2024,cm=2;
-  while(cy<today.getFullYear()||(cy===today.getFullYear()&&cm<=today.getMonth()+1)){
-    const ms=`${cy}-${String(cm).padStart(2,'0')}`;
-    const target=getMonthlyTarget(ms);
-    const paid=data[mName].contributions.filter(c=>c.month===ms).reduce((a,b)=>a+Number(b.amt),0);
-    if(paid<target)total+=(target-paid)+calcMonthPenalty(mName,ms);
-    cm++;if(cm>12){cm=1;cy++;}
-  }
-  return total;
-}
-
-function calcLoanBalance(loan,loanId,mName,asOf){
-  if(!loan||loan.type!=='LOAN')return null;
-  const principal=Number(loan.amt);
-  const issueDate=calendarDate(loan.date);
-  const today=asOf instanceof Date?new Date(asOf):calendarDate(asOf);today.setHours(23,59,59,999);
-  const repayments=(data[mName].loans||[])
-    .filter(r=>r.type==='REPAYMENT'&&String(r.loanId)===String(loanId))
-    .map(r=>({date:calendarDate(r.date),amt:Number(r.amt)}))
-    .sort((a,b)=>a.date-b.date);
-  const totalRepaid=repayments.reduce((a,r)=>a+r.amt,0);
-
-  // Admin override: loan marked complete by hand (fixes calculation or record errors)
-  if(loan.manualStatus==='COMPLETE'){
-    const pr0=Math.min(totalRepaid,principal);
-    return{principal,outstanding:0,totalRepaid,
-      interestCollected:Math.max(0,totalRepaid-pr0),
-      interestAccrued:Math.max(0,totalRepaid-principal),
-      isFullyPaid:true,isOverdue:false,monthsElapsed:0,loanStatus:'PAID',
-      isFrozen:!!loan.frozenTotal,
-      interestModel:loan.frozenTotal?'FROZEN':(loan.date>='2026-07-01'?'FLAT':'COMPOUND'),
-      manualOverride:true};
-  }
-  // ── FROZEN LOAN: interest stops, outstanding = frozenTotal − repaid ──
-  if(loan.frozenTotal&&Number(loan.frozenTotal)>0){
-    const frozen=Number(loan.frozenTotal);
-    const outstanding=Math.max(0,Math.round(frozen-totalRepaid));
-    const isFullyPaid=outstanding===0&&totalRepaid>0;
-    const pr=Math.min(totalRepaid,principal);
-    return{principal,outstanding,totalRepaid,
-      interestCollected:Math.max(0,totalRepaid-pr),
-      interestAccrued:Math.max(0,frozen-principal),
-      isFullyPaid,isOverdue:false,monthsElapsed:0,
-      loanStatus:isFullyPaid?'PAID':totalRepaid>0?'PARTIAL':'OUTSTANDING',
-      isFrozen:true,frozenTotal:frozen,interestModel:'FROZEN'};
-  }
-
-  // ── FLAT INTEREST: loans issued on or after 1 July 2026 (R-02, Q2 2026) ──
-  // Rule: month 1 interest applies immediately on issue date.
-  // Each subsequent month's interest applies the day AFTER the monthly anniversary.
-  // e.g. issued 17 Jul → month 2 from 18 Aug, month 3 from 18 Sep.
-  // Repayments reduce outstanding but never affect the fixed monthly interest additions.
-  if(loan.date>='2026-07-01'){
-    // Months of flat interest in force on a given date:
-    // month 1 from the issue day, then one more the day after each monthly anniversary.
-    const monthsAt=(d)=>{
-      let k=1,n=1;
-      while(true){
-        const anniv=new Date(issueDate);
-        anniv.setMonth(anniv.getMonth()+n);
-        if(anniv.getDate()!==issueDate.getDate())anniv.setDate(0);
-        const trigger=new Date(anniv);
-        trigger.setDate(trigger.getDate()+1);
-        trigger.setHours(0,0,0,0);
-        if(trigger>d)break;
-        k++;n++;
-      }
-      return k;
-    };
-    // Interest stops the day payments reach the amount owed on that day.
-    // After that, new months must not add anything to a cleared loan.
-    let cum=0,clearedMonths=null;
-    for(const r of repayments){
-      cum+=r.amt;
-      const mAt=monthsAt(r.date);
-      if(cum>=principal*(1+0.05*mAt)-0.5){clearedMonths=mAt;break;}
-    }
-    const monthsElapsed=clearedMonths!==null?clearedMonths:monthsAt(today);
-    const totalOwed=principal*(1+0.05*monthsElapsed);
-    const outstanding=Math.max(0,Math.round(totalOwed-totalRepaid));
-    const isFullyPaid=outstanding===0&&totalRepaid>0;
-    const isOverdue=!isFullyPaid&&monthsElapsed>1&&totalRepaid===0;
-    const pr=Math.min(totalRepaid,principal);
-    return{principal,outstanding,totalRepaid,
-      interestCollected:Math.max(0,totalRepaid-pr),
-      interestAccrued:Math.max(0,Math.round(principal*0.05*monthsElapsed)),
-      isFullyPaid,isOverdue,monthsElapsed,
-      loanStatus:isFullyPaid?'PAID':totalRepaid>0?'PARTIAL':'OUTSTANDING',
-      isFrozen:false,interestModel:'FLAT'};
-  }
-
-  // ── COMPOUND INTEREST: loans before 1 July 2026 (existing policy) ──
-  let balance=principal*1.05;
-  repayments.filter(r=>r.date<=issueDate).forEach(r=>{balance-=r.amt;});
-  if(balance<=0){
-    const ic=Math.max(0,totalRepaid-principal);
-    return{principal,outstanding:0,totalRepaid,interestCollected:ic,interestAccrued:ic,
-      isFullyPaid:true,isOverdue:false,monthsElapsed:0,
-      loanStatus:'PAID',isFrozen:false,interestModel:'COMPOUND'};
-  }
-  let aN=1;
-  while(true){
-    const anniv=new Date(issueDate);anniv.setMonth(anniv.getMonth()+aN);
-    if(anniv.getDate()!==issueDate.getDate())anniv.setDate(0);
-    if(anniv>today)break;
-    const pA=new Date(issueDate);pA.setMonth(pA.getMonth()+(aN-1));
-    if(pA.getDate()!==issueDate.getDate())pA.setDate(0);
-    repayments.filter(r=>r.date>pA&&r.date<=anniv).forEach(r=>{balance-=r.amt;});
-    if(balance<=0){balance=0;break;}
-    balance*=1.05;aN++;
-  }
-  const lA=new Date(issueDate);lA.setMonth(lA.getMonth()+(aN-1));
-  if(lA.getDate()!==issueDate.getDate())lA.setDate(0);
-  repayments.filter(r=>r.date>lA&&r.date<=today).forEach(r=>{balance-=r.amt;});
-  if(balance<0)balance=0;
-  const outstanding=Math.max(0,Math.round(balance));
-  const isFullyPaid=outstanding===0&&totalRepaid>0;
-  const monthsElapsed=aN-1;
-  const isOverdue=!isFullyPaid&&monthsElapsed>=1&&totalRepaid===0;
-  const pr=Math.min(totalRepaid,principal);
-  return{principal,outstanding,totalRepaid,
-    interestCollected:Math.max(0,totalRepaid-pr),
-    interestAccrued:Math.max(0,Math.round(outstanding+totalRepaid-principal)),
-    isFullyPaid,isOverdue,monthsElapsed,
-    loanStatus:isFullyPaid?'PAID':totalRepaid>0?'PARTIAL':'OUTSTANDING',
-    isFrozen:false,interestModel:'COMPOUND'};
+  const today=localDay();
+  const s=ReportData.build(data,today,today,today,mName).summary;
+  return s.arrears+s.penalty;
 }
 
 function getMemberLoanDebt(mName){return data[mName].loans.filter(l=>l.type==='LOAN').reduce((s,loan,idx)=>{const b=calcLoanBalance(loan,idx+1,mName);return s+(b?b.outstanding:0);},0);}
 
 function getGlobalStats(){return snapshot.totals;}
 
-function getMonthRange(s,e){
-  const ms=[];let[sy,sm]=[parseInt(s.split('-')[0]),parseInt(s.split('-')[1])-1];const[ey,em]=[parseInt(e.split('-')[0]),parseInt(e.split('-')[1])-1];
-  while(sy<ey||(sy===ey&&sm<=em)){ms.push(`${sy}-${String(sm+1).padStart(2,'0')}`);sm++;if(sm>11){sm=0;sy++;}}
-  return ms;
-}
-
 // ─── PRINT ENGINE ─────────────────────────────
-function buildReportData(months){
-  let savingsInRange=0;
-  const memberRows=data.members.map(m=>{
-    let paid=0,expected=0,shortfall=0;let mC=0,mP=0,mN=0;
-    months.forEach(ms=>{
-      const monthPaid=data[m].contributions.filter(c=>c.month===ms).reduce((x,y)=>x+Number(y.amt),0);
-      const monthTarget=getMonthlyTarget(ms);
-      paid+=monthPaid;expected+=monthTarget;
-      shortfall+=Math.max(0,monthTarget-monthPaid)+calcMonthPenalty(m,ms);
-      if(monthPaid>=monthTarget)mC++;else if(monthPaid>0)mP++;else mN++;
-    });
-    savingsInRange+=paid;
-    let status;
-    if(months.length===0)status='PENDING';
-    else if(mC===months.length)status='COMPLETE';
-    else if(mC===0&&mP===0)status='PENDING';
-    else status='PARTIAL';
-    return{name:m,paid,expected,trueShortfall:shortfall,status,monthsComplete:mC,monthsPartial:mP,monthsPending:mN};
-  });
-  const S=getGlobalStats();
-  const loanRows=[];
-  data.members.forEach(m=>{data[m].loans.filter(l=>l.type==='LOAN').forEach((loan,idx)=>{const bal=calcLoanBalance(loan,idx+1,m);if(bal&&!bal.isFullyPaid)loanRows.push({member:m,loanId:idx+1,date:loan.date,loanType:loan.loanType||'REGULAR',...bal});});});
-  return{S,memberRows,loanRows,savingsInRange,months};
-}
-
-function buildSaccoPrintHTML(title,subtitle,rd){
-  const{S,memberRows,loanRows,savingsInRange,months}=rd;
-  const gen=new Date().toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'full',timeStyle:'short'});
-  const completeC=memberRows.filter(r=>r.status==='COMPLETE').length;
-  const partialC=memberRows.filter(r=>r.status==='PARTIAL').length;
-  const pendingC=memberRows.filter(r=>r.status==='PENDING').length;
-  const totalShortfall=memberRows.reduce((a,r)=>a+r.trueShortfall,0);
-  const totalExpected=memberRows.reduce((a,r)=>a+r.expected,0);
-  const collectionRate=totalExpected>0?Math.round((savingsInRange/totalExpected)*100):0;
-
-  const mRows=memberRows.map((r,i)=>{
-    const bc=r.status==='COMPLETE'?'badge-comp':r.status==='PARTIAL'?'badge-part':'badge-pend';
-    const monthBreakdown=months.length>1?` <span style="font-size:7pt;color:#888">(${r.monthsComplete}/${months.length} met)</span>`:'';
-    return`<tr><td style="text-align:center">${i+1}</td><td>${r.name}${monthBreakdown}</td><td style="text-align:right">UGX ${r.paid.toLocaleString()}</td><td style="text-align:right">UGX ${r.expected.toLocaleString()}</td><td style="text-align:right;color:#C62828;font-weight:700">UGX ${r.trueShortfall.toLocaleString()}</td><td style="text-align:center"><span class="badge ${bc}">${r.status}</span></td></tr>`;
-  }).join('');
-
-  const lRows=loanRows.length?loanRows.map((r,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${r.member}${r.loanType==='DEVELOPMENTAL'?' 🏗️':''}</td><td>#${r.loanId}${r.isFrozen?' 🔒':''}</td><td>${r.date}</td><td style="text-align:right">UGX ${r.principal.toLocaleString()}</td><td style="text-align:right">UGX ${r.totalRepaid.toLocaleString()}</td><td style="text-align:right">UGX ${r.interestAccrued.toLocaleString()}</td><td style="text-align:right;font-weight:700;color:#C62828">UGX ${r.outstanding.toLocaleString()}</td><td style="text-align:center;font-size:8pt">${r.isFrozen?'FROZEN':r.interestModel}</td><td style="text-align:center">${r.isOverdue?'<span class="badge badge-pend">OVERDUE</span>':'<span class="badge badge-comp">'+r.loanStatus+'</span>'}</td></tr>`).join(''):'<tr><td colspan="10" style="text-align:center;color:#999">No active loans</td></tr>';
-
-  const eRows=data.expenses.length?data.expenses.map((e,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${e.date}</td><td>${e.reason}</td><td style="text-align:right">UGX ${Number(e.amt).toLocaleString()}</td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:#999">None recorded</td></tr>';
-  const iRows=data.investments.length?data.investments.map((i,idx)=>`<tr><td style="text-align:center">${idx+1}</td><td>${i.date}</td><td>${i.reason}</td><td style="text-align:right">UGX ${Number(i.amt).toLocaleString()}</td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:#999">None recorded</td></tr>';
-  const tE=data.expenses.reduce((a,b)=>a+Number(b.amt),0),tI=data.investments.reduce((a,b)=>a+Number(b.amt),0),tO=loanRows.reduce((a,r)=>a+r.outstanding,0);
-
-  return`
-  <!-- ════ PAGE 1: COVER ════ -->
-  <div class="print-page">
-    <div style="text-align:center;padding-top:30mm">
-      <div style="font-family:'Playfair Display',serif;font-size:36pt;color:#B08D57;font-weight:900;letter-spacing:3px">ELITES SACCO</div>
-      <div style="font-size:10pt;color:#888;letter-spacing:2px;text-transform:uppercase;margin-top:4px">Member Savings &amp; Credit Cooperative</div>
-      <div style="border-top:2px solid #B08D57;width:60mm;margin:20px auto"></div>
-      <div style="font-size:18pt;font-weight:700;color:#111;margin-top:12mm">${title}</div>
-      <div style="font-size:11pt;color:#666;margin-top:6px">${subtitle}</div>
-    </div>
-    <div style="margin-top:30mm;background:#fafafa;border:2px solid #B08D57;border-radius:8px;padding:14px 18px">
-      <div style="font-size:9pt;color:#888;text-transform:uppercase;font-weight:700;margin-bottom:8px;letter-spacing:1px">Report at a Glance</div>
-      <table style="width:100%;border:none">
-        <tr style="border:none"><td style="border:none;padding:4px 6px;font-size:10pt;color:#555">Reporting Period</td><td style="border:none;padding:4px 6px;font-size:10pt;font-weight:700;text-align:right">${months.length} month${months.length!==1?'s':''}</td></tr>
-        <tr style="border:none"><td style="border:none;padding:4px 6px;font-size:10pt;color:#555">Total Members</td><td style="border:none;padding:4px 6px;font-size:10pt;font-weight:700;text-align:right">${memberRows.length}</td></tr>
-        <tr style="border:none"><td style="border:none;padding:4px 6px;font-size:10pt;color:#555">Total Savings Collected (Period)</td><td style="border:none;padding:4px 6px;font-size:10pt;font-weight:700;text-align:right">UGX ${savingsInRange.toLocaleString()}</td></tr>
-        <tr style="border:none"><td style="border:none;padding:4px 6px;font-size:10pt;color:#555">Total Expected (Period)</td><td style="border:none;padding:4px 6px;font-size:10pt;font-weight:700;text-align:right">UGX ${totalExpected.toLocaleString()}</td></tr>
-        <tr style="border:none"><td style="border:none;padding:4px 6px;font-size:10pt;color:#555">Collection Rate</td><td style="border:none;padding:4px 6px;font-size:10pt;font-weight:700;text-align:right;color:${collectionRate>=80?'#2E7D32':collectionRate>=50?'#E65100':'#C62828'}">${collectionRate}%</td></tr>
-        <tr style="border:none"><td style="border:none;padding:4px 6px;font-size:10pt;color:#555">Total Outstanding Shortfall</td><td style="border:none;padding:4px 6px;font-size:10pt;font-weight:700;text-align:right;color:#C62828">UGX ${totalShortfall.toLocaleString()}</td></tr>
-        <tr style="border:none"><td style="border:none;padding:4px 6px;font-size:10pt;color:#555">Membership Fees Collected</td><td style="border:none;padding:4px 6px;font-size:10pt;font-weight:700;text-align:right;color:#F57F17">UGX ${S.membershipFees.toLocaleString()} <span style="font-size:8pt;color:#888">(${(data.membershipFees||[]).length}/${data.members.length})</span></td></tr>
-        <tr style="border:none"><td style="border:none;padding:4px 6px;font-size:10pt;color:#555">Active Loans Outstanding</td><td style="border:none;padding:4px 6px;font-size:10pt;font-weight:700;text-align:right">UGX ${tO.toLocaleString()}</td></tr>
-        <tr style="border:none"><td style="border:none;padding:4px 6px;font-size:10pt;color:#555">SACCO Net Cash Position</td><td style="border:none;padding:4px 6px;font-size:11pt;font-weight:900;text-align:right;color:#B08D57">UGX ${S.netCash.toLocaleString()}</td></tr>
-      </table>
-    </div>
-    <div style="margin-top:10mm">
-      <div style="font-size:9pt;color:#888;text-transform:uppercase;font-weight:700;margin-bottom:8px;letter-spacing:1px">Member Status Breakdown</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <div style="flex:1;min-width:30%;border:1px solid #C8E6C9;background:#f5fff7;padding:10px 12px;border-radius:6px"><div style="font-size:8pt;color:#2E7D32;font-weight:700;text-transform:uppercase">Complete</div><div style="font-size:18pt;font-weight:900;color:#2E7D32">${completeC}</div><div style="font-size:8pt;color:#888">members</div></div>
-        <div style="flex:1;min-width:30%;border:1px solid #FFE082;background:#fffdf5;padding:10px 12px;border-radius:6px"><div style="font-size:8pt;color:#E65100;font-weight:700;text-transform:uppercase">Partial</div><div style="font-size:18pt;font-weight:900;color:#E65100">${partialC}</div><div style="font-size:8pt;color:#888">members</div></div>
-        <div style="flex:1;min-width:30%;border:1px solid #FFCDD2;background:#fff8f8;padding:10px 12px;border-radius:6px"><div style="font-size:8pt;color:#C62828;font-weight:700;text-transform:uppercase">Pending</div><div style="font-size:18pt;font-weight:900;color:#C62828">${pendingC}</div><div style="font-size:8pt;color:#888">members</div></div>
-      </div>
-    </div>
-    <div style="margin-top:10mm;background:#f5f5f5;border-left:3px solid #888;padding:10px 14px;border-radius:0 4px 4px 0">
-      <div style="font-size:9pt;color:#555;font-weight:700;margin-bottom:5px">📖 Status Definitions</div>
-      <div style="font-size:8.5pt;color:#666;line-height:1.6">
-        <strong style="color:#2E7D32">COMPLETE</strong> — Every month in the selected period was paid in full.<br>
-        <strong style="color:#E65100">PARTIAL</strong> — At least one month received some payment, but not every month met its full target.<br>
-        <strong style="color:#C62828">PENDING</strong> — No payment was made in any month of the selected period.<br>
-        <strong>SHORTFALL</strong> — Sum of unpaid contribution gap plus any penalty charges (UGX 5,000 per week late, max 15,000 per month). Waived months excluded.
-      </div>
-    </div>
-    <div class="print-footer" style="position:absolute;bottom:14mm;left:14mm;right:14mm">ELITES SACCO — Confidential | Generated ${gen} | Page 1</div>
-  </div>
-
-  <!-- ════ PAGE 2: FINANCIAL POSITION ════ -->
-  <div class="print-page">
-    <div class="print-header"><h1>ELITES SACCO</h1><div class="ph-title">Section A — Financial Position (All-Time)</div><div class="ph-sub">${title}</div></div>
-    <div class="print-net"><div class="pn-label">Net Cash Position</div><div class="pn-value">UGX ${S.netCash.toLocaleString()}</div><div class="print-formula">= (Gross Savings + Membership Fees + Interest Earned + Cash In) − (Expenses + Active Loan Principal + Investments)</div></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
-      <div>
-        <div style="font-size:9pt;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">A.1 Inflows</div>
-        <div style="display:flex;align-items:center;gap:10px">
-          ${svgDonut([
-            {value:S.grossSavings,color:'#2E7D32',label:'Savings'},
-            {value:S.interestCollected,color:'#43A047',label:'Interest'},
-            {value:S.membershipFees,color:'#F57F17',label:'Fees'},
-            {value:S.cashIn,color:'#1565C0',label:'Cash In'},
-          ].filter(s=>s.value>0),55,55,43,14,'','')}
-          <div style="font-size:8pt;line-height:1.8">
-            <div><span style="color:#2E7D32">■</span> Savings: UGX ${S.grossSavings.toLocaleString()}</div>
-            <div><span style="color:#43A047">■</span> Interest: UGX ${S.interestCollected.toLocaleString()}</div>
-            <div><span style="color:#F57F17">■</span> Fees: UGX ${S.membershipFees.toLocaleString()}</div>
-            <div><span style="color:#1565C0">■</span> Cash In: UGX ${S.cashIn.toLocaleString()}</div>
-          </div>
-        </div>
-      </div>
-      <div>
-        <div style="font-size:9pt;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">A.2 Outflows</div>
-        <div style="display:flex;align-items:center;gap:10px">
-          ${svgDonut([
-            {value:S.expenses,color:'#C62828',label:'Expenses'},
-            {value:S.activeLoanPrincipal,color:'#B08D57',label:'Loans'},
-            {value:S.investments,color:'#6A1B9A',label:'Invest'},
-          ].filter(s=>s.value>0),55,55,43,14,'','')}
-          <div style="font-size:8pt;line-height:1.8">
-            <div><span style="color:#C62828">■</span> Expenses: UGX ${S.expenses.toLocaleString()}</div>
-            <div><span style="color:#B08D57">■</span> Loans Out: UGX ${S.activeLoanPrincipal.toLocaleString()}</div>
-            <div><span style="color:#6A1B9A">■</span> Investments: UGX ${S.investments.toLocaleString()}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="print-section">
-      <h2>A.3 Detailed Breakdown</h2>
-      <div class="print-grid">
-        <div class="print-stat"><div class="ps-label">Gross Savings</div><div class="ps-value">UGX ${S.grossSavings.toLocaleString()}</div></div>
-        <div class="print-stat"><div class="ps-label">Membership Fees</div><div class="ps-value" style="color:#F57F17">UGX ${S.membershipFees.toLocaleString()}</div></div>
-        <div class="print-stat"><div class="ps-label">Interest Earned</div><div class="ps-value" style="color:#2E7D32">UGX ${S.interestCollected.toLocaleString()}</div></div>
-        <div class="print-stat"><div class="ps-label">Cash In / Donations</div><div class="ps-value" style="color:#1565C0">UGX ${S.cashIn.toLocaleString()}</div></div>
-        <div class="print-stat"><div class="ps-label">Total Expenses</div><div class="ps-value" style="color:#C62828">UGX ${S.expenses.toLocaleString()}</div></div>
-        <div class="print-stat"><div class="ps-label">Active Loan Principal</div><div class="ps-value" style="color:#B08D57">UGX ${S.activeLoanPrincipal.toLocaleString()}</div></div>
-        <div class="print-stat"><div class="ps-label">Investments</div><div class="ps-value" style="color:#6A1B9A">UGX ${S.investments.toLocaleString()}</div></div>
-      </div>
-    </div>
-    <div class="print-footer">ELITES SACCO — Confidential | Page 2</div>
-  </div>
-
-  <!-- ════ PAGE 2b: COLLECTION TREND ════ -->
-  <div class="print-page">
-    <div class="print-header"><h1>ELITES SACCO</h1><div class="ph-title">Section A.3 — Monthly Collection Trend</div><div class="ph-sub">${title}</div></div>
-    <p style="font-size:9pt;color:#666;margin-bottom:10px">Total savings collected by all members each month since February 2024.</p>
-    ${(()=>{
-      const trendPoints=[];
-      const now=calendarDate();
-      let cy=2024,cm=2;
-      while(cy<now.getFullYear()||(cy===now.getFullYear()&&cm<=now.getMonth()+1)){
-        const ms=`${cy}-${String(cm).padStart(2,'0')}`;
-        const total=data.members.reduce((a,m)=>a+data[m].contributions.filter(c=>c.month===ms).reduce((x,y)=>x+Number(y.amt),0),0);
-        trendPoints.push({label:ms,value:total});
-        cm++;if(cm>12){cm=1;cy++;}
-      }
-      return trendPoints.length>=2?`<div>${svgLine(trendPoints,480,200,'Monthly Savings Collected (UGX)','#B08D57')}</div>`:'<p style="color:#999;font-size:9pt">Not enough data yet.</p>';
-    })()}
-    <p style="font-size:8.5pt;color:#888;margin-top:12px">Note: Target line not shown. Member count and target amount have changed over the period (80K → 100K → 150K). See Section B for period-specific breakdown.</p>
-    <div class="print-footer">ELITES SACCO — Confidential | Page 2b</div>
-  </div>
-
-  <!-- ════ PAGE 3: MEMBER SAVINGS ════ -->
-  <div class="print-page">
-    <div class="print-header"><h1>ELITES SACCO</h1><div class="ph-title">Section B — Member Savings Status</div><div class="ph-sub">${title}</div></div>
-    <p style="font-size:9pt;color:#666;margin-bottom:8px">Status reflects the SELECTED PERIOD only. A member is COMPLETE only if every month in the period was fully paid.</p>
-    <!-- Status bar visual -->
-    <div style="margin-bottom:10px">
-      <div style="display:flex;border-radius:5px;overflow:hidden;height:18px;margin-bottom:5px">
-        ${completeC?`<div style="flex:${completeC};background:#2E7D32;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8pt;font-weight:700">${completeC}</div>`:''}
-        ${partialC?`<div style="flex:${partialC};background:#E65100;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8pt;font-weight:700">${partialC}</div>`:''}
-        ${pendingC?`<div style="flex:${pendingC};background:#C62828;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8pt;font-weight:700">${pendingC}</div>`:''}
-      </div>
-      <div style="font-size:8pt;color:#555;display:flex;gap:12px">
-        <span><span style="color:#2E7D32">■</span> Complete: ${completeC}</span>
-        <span><span style="color:#E65100">■</span> Partial: ${partialC}</span>
-        <span><span style="color:#C62828">■</span> Pending: ${pendingC}</span>
-        <span style="margin-left:auto">Collection rate: <strong>${collectionRate}%</strong></span>
-      </div>
-    </div>
-    <!-- Member bar chart -->
-    <div style="margin-bottom:10px;overflow:hidden">
-      ${svgBar(memberRows.map(r=>({
-        label:r.name.split(' ')[0]+' '+r.name.split(' ').slice(-1)[0],
-        value:r.paid,
-        color:r.status==='COMPLETE'?'#2E7D32':r.status==='PARTIAL'?'#E65100':'#C62828'
-      })),480,memberRows.length*22+40,'Member Contributions (Period)')}
-    </div>
-    <table>
-      <tr><th style="width:6%">#</th><th>Member Name</th><th style="text-align:right">Amount Paid</th><th style="text-align:right">Expected</th><th style="text-align:right">Shortfall (incl. penalty)</th><th style="text-align:center">Status</th></tr>
-      ${mRows}
-      <tr style="background:#f0f0f0!important;font-weight:700"><td colspan="2" style="text-align:right">TOTALS</td><td style="text-align:right">UGX ${savingsInRange.toLocaleString()}</td><td style="text-align:right">UGX ${totalExpected.toLocaleString()}</td><td style="text-align:right;color:#C62828">UGX ${totalShortfall.toLocaleString()}</td><td style="text-align:center">${completeC}/${memberRows.length}</td></tr>
-    </table>
-    <div class="print-footer">ELITES SACCO — Confidential | Page 3</div>
-  </div>
-
-  <!-- ════ PAGE 4: LOANS ════ -->
-  <div class="print-page">
-    <div class="print-header"><h1>ELITES SACCO</h1><div class="ph-title">Section C — Active Loan Portfolio</div><div class="ph-sub">${title}</div></div>
-    <p style="font-size:9pt;color:#666;margin-bottom:8px">Total outstanding: <strong>UGX ${tO.toLocaleString()}</strong>. Interest: 5% applied immediately on issue, then compounds on each exact monthly anniversary.</p>
-    <p style="font-size:8.5pt;color:#777;margin-bottom:8px"><strong>Status key:</strong> OUTSTANDING — no repayments yet · PARTIAL — some repayments made, balance remains · PAID — fully cleared · OVERDUE — flagged additionally when 1+ anniversary passed with no payments.</p>
-    <table>
-      <tr><th style="width:5%">#</th><th>Member</th><th>Loan</th><th>Issued</th><th style="text-align:right">Principal</th><th style="text-align:right">Repaid</th><th style="text-align:right">Interest</th><th style="text-align:right">Outstanding</th><th style="text-align:center">Interest Model</th><th style="text-align:center">Status</th></tr>
-      ${lRows}
-    </table>
-    <div class="print-footer">ELITES SACCO — Confidential | Page 4</div>
-  </div>
-
-  ${printLoanImpact(title)}${printOutlook(title)}
-  <!-- ════ PAGE 5: EXPENSES & INVESTMENTS ════ -->
-  <div class="print-page">
-    <div class="print-header"><h1>ELITES SACCO</h1><div class="ph-title">Section D — Expenses &amp; Investments</div><div class="ph-sub">${title}</div></div>
-    <div class="print-section">
-      <h2>D.1 Expenses</h2>
-      <p style="font-size:9pt;color:#666;margin-bottom:6px">Total: <strong>UGX ${tE.toLocaleString()}</strong></p>
-      <table><tr><th style="width:6%">#</th><th style="width:18%">Date</th><th>Description</th><th style="text-align:right;width:22%">Amount</th></tr>${eRows}</table>
-    </div>
-    <div class="print-section">
-      <h2>D.2 Investments</h2>
-      <p style="font-size:9pt;color:#666;margin-bottom:6px">Total: <strong>UGX ${tI.toLocaleString()}</strong></p>
-      <table><tr><th style="width:6%">#</th><th style="width:18%">Date</th><th>Description</th><th style="text-align:right;width:22%">Amount</th></tr>${iRows}</table>
-    </div>
-    <div class="print-section">
-      <h2>D.3 Membership Fees Collected</h2>
-      <p style="font-size:9pt;color:#666;margin-bottom:6px">Total: <strong>UGX ${S.membershipFees.toLocaleString()}</strong> · ${(data.membershipFees||[]).length}/${data.members.length} members paid · Fixed fee: UGX ${getMembershipFee().toLocaleString()}</p>
-      ${(data.membershipFees||[]).length?`<table><tr><th style="width:6%">#</th><th style="width:18%">Date</th><th>Member</th><th style="text-align:right;width:22%">Amount</th></tr>${(data.membershipFees||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map((f,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${f.date}</td><td>${f.member}</td><td style="text-align:right">UGX ${Number(f.amt).toLocaleString()}</td></tr>`).join('')}</table>`:'<p style="color:#999;font-size:9pt">No membership fees recorded yet.</p>'}
-    </div>
-    <div style="margin-top:8mm;background:#fafafa;border:1px solid #ddd;border-radius:4px;padding:14px 18px">
-      <div style="font-size:9pt;color:#555;font-weight:700;margin-bottom:10px">Authorisation</div>
-      <div style="display:flex;gap:18px;margin-top:14px">
-        <div style="flex:1"><div style="border-top:1px solid #888;margin-top:30px;padding-top:4px;font-size:8pt;color:#666">Treasurer Signature &amp; Date</div></div>
-        <div style="flex:1"><div style="border-top:1px solid #888;margin-top:30px;padding-top:4px;font-size:8pt;color:#666">Chairperson Signature &amp; Date</div></div>
-      </div>
-    </div>
-    <div class="print-footer" style="margin-top:8mm"><strong>END OF REPORT</strong> · ELITES SACCO · Generated ${gen}</div>
-  </div>`;
-}
-
 function buildMemberPrintHTML(mName){
   const gen=new Date().toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'full',timeStyle:'short'});
-  const mySavings=data[mName].contributions.reduce((a,b)=>a+Number(b.amt),0);
+  const mySavings=data[mName].contributions.filter(c=>c.date<=localDay()).reduce((a,b)=>a+Number(b.amt),0);
   const myDebt=getMemberLoanDebt(mName),myArrears=calcArrearsAndFines(mName);
   const now=calendarDate();let tRows='';let cy=2024,cm=2;
   while(cy<now.getFullYear()||(cy===now.getFullYear()&&cm<=now.getMonth()+1)){
     const ms=`${cy}-${String(cm).padStart(2,'0')}`;
-    const paid=data[mName].contributions.filter(c=>c.month===ms).reduce((a,b)=>a+Number(b.amt),0);
+    if(data[mName].joinedOn?.slice(0,7)>ms){cm++;if(cm>12){cm=1;cy++;}continue;}
+    const paid=data[mName].contributions.filter(c=>c.month===ms&&c.date<=localDay()).reduce((a,b)=>a+Number(b.amt),0);
     const target=getMonthlyTarget(ms),gap=Math.max(0,target-paid),penalty=calcMonthPenalty(mName,ms),shortfall=gap+penalty;
     const badge=paid>=target?'<span class="badge badge-comp">COMPLETE</span>':paid>0?'<span class="badge badge-part">PARTIAL</span>':'<span class="badge badge-pend">PENDING</span>';
     tRows+=`<tr><td>${ms}</td><td>UGX ${paid.toLocaleString()}</td><td>UGX ${target.toLocaleString()}</td><td>${badge}</td><td style="${shortfall>0?'color:#C62828;font-weight:700':'color:#2E7D32'}">UGX ${shortfall.toLocaleString()}</td></tr>`;
@@ -798,287 +430,15 @@ function buildMemberPrintHTML(mName){
 }
 
 // ── ALL MEMBERS LEDGER PDF ──
-function buildAllMembersLedgerHTML(startMs,endMs){
-  const months=getMonthRange(startMs,endMs);
-  const gen=new Date().toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'full',timeStyle:'short'});
-  let html='';
-  data.members.forEach(mName=>{
-    const totalPaid=months.reduce((a,ms)=>a+data[mName].contributions.filter(c=>c.month===ms).reduce((x,y)=>x+Number(y.amt),0),0);
-    const totalExpected=months.reduce((a,ms)=>a+getMonthlyTarget(ms),0);
-    const myArrears=calcArrearsAndFines(mName),myDebt=getMemberLoanDebt(mName);
-    let tRows='';
-    months.forEach(ms=>{
-      const paid=data[mName].contributions.filter(c=>c.month===ms).reduce((a,b)=>a+Number(b.amt),0);
-      const target=getMonthlyTarget(ms),gap=Math.max(0,target-paid),penalty=calcMonthPenalty(mName,ms),shortfall=gap+penalty;
-      const status=paid>=target?'COMPLETE':paid>0?'PARTIAL':'PENDING';
-      const bc=status==='COMPLETE'?'badge-comp':status==='PARTIAL'?'badge-part':'badge-pend';
-      tRows+=`<tr><td>${ms}</td><td>UGX ${paid.toLocaleString()}</td><td>UGX ${target.toLocaleString()}</td><td><span class="badge ${bc}">${status}</span></td><td style="${shortfall>0?'color:#C62828;font-weight:700':'color:#2E7D32'}">UGX ${shortfall.toLocaleString()}</td></tr>`;
-    });
-    const loans=data[mName].loans.filter(l=>l.type==='LOAN');
-    let loanRows=loans.map((loan,idx)=>{
-      const lid=idx+1,bal=calcLoanBalance(loan,lid,mName);if(!bal)return'';
-      const sc=bal.loanStatus==='PAID'?'badge-comp':bal.loanStatus==='PARTIAL'?'badge-part':'badge-pend';
-      return`<tr><td>Loan #${lid}</td><td>${loan.date}</td><td>UGX ${bal.principal.toLocaleString()}</td><td>UGX ${bal.totalRepaid.toLocaleString()}</td><td>UGX ${bal.interestAccrued.toLocaleString()}</td><td style="font-weight:700;color:${bal.isFullyPaid?'#2E7D32':'#C62828'}">UGX ${bal.outstanding.toLocaleString()}</td><td><span class="badge ${sc}">${bal.loanStatus}${bal.isOverdue?' ⚠':''}  </span></td></tr>`;
-    }).join('');
-    html+=`<div class="print-page">
-      <div class="print-header"><h1>ELITES SACCO</h1><div class="ph-title">Member Ledger — ${mName}</div><div class="ph-sub">Period: ${startMs} to ${endMs} (${months.length} months) | Generated: ${gen}</div></div>
-      <div class="print-section"><h2>Summary</h2><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px">
-        <div class="print-member-stat"><div class="ps-label">Period Paid</div><div class="ps-value">UGX ${totalPaid.toLocaleString()}</div></div>
-        <div class="print-member-stat"><div class="ps-label">Period Expected</div><div class="ps-value">UGX ${totalExpected.toLocaleString()}</div></div>
-        <div class="print-member-stat"><div class="ps-label">Total Arrears+Fines</div><div class="ps-value" style="color:#C62828">UGX ${myArrears.toLocaleString()}</div></div>
-        <div class="print-member-stat"><div class="ps-label">Loan Balance</div><div class="ps-value" style="color:#C62828">UGX ${myDebt.toLocaleString()}</div></div>
-      </div></div>
-      <div class="print-section"><h2>Savings — ${startMs} to ${endMs}</h2>
-        <table><tr><th>Month</th><th>Paid</th><th>Target</th><th>Status</th><th>Shortfall (incl. penalty)</th></tr>${tRows}</table>
-      </div>
-      ${loans.length?`<div class="print-section"><h2>Loans</h2><table><tr><th>Loan</th><th>Issued</th><th>Principal</th><th>Repaid</th><th>Interest</th><th>Outstanding</th><th>Status</th></tr>${loanRows}</table></div>`:''}
-      <div class="print-footer">ELITES SACCO — ${mName} | Combined Ledger | Page generated: ${gen}</div>
-    </div>`;
-  });
-  return html;
-}
-
-function triggerSaccoPrint(t,s,months){const rd=buildReportData(months);document.getElementById('printArea').innerHTML=buildSaccoPrintHTML(t,s,rd);document.getElementById('appContainer').style.display='none';setTimeout(()=>{window.print();setTimeout(()=>{document.getElementById('printArea').innerHTML='';document.getElementById('appContainer').style.display='block';},1500);},300);}
 function triggerMemberPrint(mName){document.getElementById('printArea').innerHTML=buildMemberPrintHTML(mName);document.getElementById('appContainer').style.display='none';setTimeout(()=>{window.print();setTimeout(()=>{document.getElementById('printArea').innerHTML='';document.getElementById('appContainer').style.display='block';},1500);},300);}
-function triggerAllMembersPrint(){
-  if(!allMembersStart||!allMembersEnd){showToast("⚠️ Select both months","warn");return;}
-  if(allMembersStart>allMembersEnd){showToast("⚠️ Start must be before end","warn");return;}
-  document.getElementById('printArea').innerHTML=buildAllMembersLedgerHTML(allMembersStart,allMembersEnd);
-  document.getElementById('appContainer').style.display='none';
-  setTimeout(()=>{window.print();setTimeout(()=>{document.getElementById('printArea').innerHTML='';document.getElementById('appContainer').style.display='block';},1500);},300);
-}
-function printSingleMonth(){if(!reportMonth){showToast("⚠️ Select a month","warn");return;}const label=calendarDate(reportMonth+'-01').toLocaleString('en-UG',{month:'long',year:'numeric'});triggerSaccoPrint(`Monthly Report — ${label}`,`Single month: ${reportMonth}`,[reportMonth]);}
-function printRange(){if(!reportStart||!reportEnd){showToast("⚠️ Select both months","warn");return;}if(reportStart>reportEnd){showToast("⚠️ Start before end","warn");return;}const months=getMonthRange(reportStart,reportEnd);triggerSaccoPrint(`Report: ${calendarDate(reportStart+'-01').toLocaleString('en-UG',{month:'long',year:'numeric'})} to ${calendarDate(reportEnd+'-01').toLocaleString('en-UG',{month:'long',year:'numeric'})}`,`${reportStart} → ${reportEnd}`,months);}
-function printOverall(){const now=calendarDate();const endMs=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;triggerSaccoPrint("Overall SACCO Report",`All-time: Feb 2024 to present`,getMonthRange("2024-02",endMs));}
-
-// ─── RENDER ───────────────────────────────────
 function renderPostEntries(m){
   const seg=`<div class="seg"><button class="${postMode==='single'?'on':''}" onclick="postMode='single';render()">One entry</button><button class="${postMode==='bulk'?'on':''}" onclick="postMode='bulk';render()">Whole month, everyone</button></div>`;
   return seg+(postMode==='bulk'?renderBulkEntry():renderAdmin(m));
 }
-function render(){
-  const root=document.getElementById("root");
-  if(!user){root.innerHTML=renderLogin();setTimeout(drawLoginIcon,80);return;}
-  const isAdmin=snapshot.admin;
-  const activeMember=(isAdmin&&lastSelectedMember)?lastSelectedMember:user.name;
-  const ph=getPhoto(user.name);
-
-  const pendingCount=(data.requests||[]).filter(r=>r.status==='PENDING').length;
-  const adminNav=isAdmin?`
-    <div class="sb-section">Admin</div>
-    <div class="sb-item ${activeTab==='approvals'?'active':''}" onclick="switchTab('approvals')"><span class="sb-item-icon">✅</span>Approvals${pendingCount?` <span style="background:#FF1744;color:#fff;border-radius:10px;padding:1px 6px;font-size:9px;font-weight:800;margin-left:4px">${pendingCount}</span>`:''}</div>
-    <div class="sb-item ${activeTab==='admin'?'active':''}" onclick="switchTab('admin')"><span class="sb-item-icon">⚙️</span>Admin Hub</div>
-    <div class="sb-item ${activeTab==='bulk'?'active':''}" onclick="switchTab('bulk')"><span class="sb-item-icon">📋</span>Bulk Entry</div>
-    <div class="sb-item ${activeTab==='members'?'active':''}" onclick="switchTab('members')"><span class="sb-item-icon">👥</span>Members</div>
-    <div class="sb-item ${activeTab==='audit'?'active':''}" onclick="switchTab('audit')"><span class="sb-item-icon">🔍</span>Audit</div>
-    <div class="sb-item ${activeTab==='monthly'?'active':''}" onclick="switchTab('monthly')"><span class="sb-item-icon">📅</span>Reports</div>`:'';
-
-  let content='';
-  if      (activeTab==='dashboard')          content=renderDashboard(isAdmin,activeMember);
-  else if (activeTab==='ledger')             content=renderLedger(isAdmin,activeMember);
-  else if (activeTab==='requests')           content=renderRequests(isAdmin);
-  else if (activeTab==='activity')           content=renderActivity();
-  else if (activeTab==='minutes')            content=renderMinutes(isAdmin||snapshot.minutesEditor);
-  else if (activeTab==='approvals'&&isAdmin) content=renderApprovals();
-  else if ((activeTab==='admin'||activeTab==='bulk')&&isAdmin){if(activeTab==='bulk'){postMode='bulk';activeTab='admin';}content=renderPostEntries(activeMember);}
-  else if (activeTab==='members'  &&isAdmin) content=renderMemberMgmt();
-  else if (activeTab==='audit'    &&isAdmin) content=renderAudit();
-  else if (activeTab==='monthly'  &&isAdmin) content=renderMonthlyReport();
-  else if (activeTab==='settings')           content=renderSettings();
-
-  const myPending=(data.requests||[]).filter(r=>r.member===user.name&&r.status==='PENDING').length;
-  const bdg=(n,c)=>n?` <span style="background:${c};color:#fff;border-radius:10px;padding:1px 7px;font-size:9px;font-weight:800;margin-left:6px">${n}</span>`:'';
-  const nav=(id,icon,label,badge='')=>`<div class="sb-item ${activeTab===id?'active':''}" onclick="switchTab('${id}')"><span class="sb-item-icon">${icon}</span>${label}${badge}</div>`;
-  const adminGroup=isAdmin?`<div class="sb-section">Admin tools</div>${nav('approvals','✅','Approvals',bdg(pendingCount,'#FF1744'))}${nav('admin','✍️','Post Entries')}${nav('members','👥','Members')}${nav('audit','🔍','Records &amp; Audit')}${nav('monthly','📅','Reports')}`:'';
-  const navHTML=adminGroup+`<div class="sb-section">My account</div>${nav('dashboard','🏠','Home')}${nav('requests','💳','Pay &amp; Requests',bdg(myPending,'#B08D57'))}${nav('ledger','📒','My Records')}<div class="sb-section">SACCO</div>${nav('activity','🏦','Overview')}${nav('minutes','📋','Minutes')}<div class="sb-section">&nbsp;</div>${nav('settings','⚙️','Settings')}`;
-  const bn=(id,icon,label,badge)=>`<div class="${activeTab===id?'on':''}" onclick="switchTab('${id}')"><span class="i">${icon}</span>${label}${badge?`<span class="bn-badge">${badge}</span>`:''}</div>`;
-  const bottomNav=`<div id="bottomNav">${isAdmin?bn('dashboard','🏠','Home')+bn('approvals','✅','Approvals',pendingCount)+bn('admin','✍️','Post'):bn('dashboard','🏠','Home')+bn('requests','💳','Pay',myPending)+bn('ledger','📒','Records')}<div onclick="toggleSidebar()"><span class="i">☰</span>More</div></div>`;
-  const info={dashboard:['Home','Where you stand: savings, loans and what is due.'],requests:['Pay &amp; Requests','Already paid? Upload your proof here. You can also ask for a loan.'],ledger:['My Records','Every contribution and loan, with a printable copy.'],activity:['SACCO Overview','How the whole SACCO is doing: cash, loans and fees.'],minutes:['Minutes','Notes from past meetings.'],settings:['Settings',isAdmin?'Your photo and SACCO settings.':'Manage your photo.'],approvals:['Approvals','Check the payment proof, then approve or reject each request.'],admin:['Post Entries','Record savings, repayments, loans and expenses yourself, one by one or for everyone at once.'],members:['Members','Add members, photos, fee status and access.'],audit:['Records &amp; Audit','Every transaction, edit, waiver and arrear in one place.'],monthly:['Reports','Pick a period, preview it, then print or save as PDF.']};
-  const inf=info[activeTab];
-  const pageHead=inf?`<div class="page-head"><h1>${inf[0]}</h1><p>${inf[1]}</p></div>`:'';
-  let homeStrip='';
-  if(activeTab==='dashboard'){
-    const owe=calcArrearsAndFines(activeMember),debt=getMemberLoanDebt(activeMember);
-    homeStrip=`<div class="home-strip"><div class="hs-item"><div class="hs-l">Owed on savings</div><div class="hs-v" style="color:${owe>0?'var(--red)':'var(--green)'}">UGX ${owe.toLocaleString()}</div></div><div class="hs-item"><div class="hs-l">Loan balance</div><div class="hs-v" style="color:${debt>0?'var(--red)':'var(--green)'}">UGX ${debt.toLocaleString()}</div></div>${isAdmin?`<div class="hs-item" style="cursor:pointer" onclick="switchTab('approvals')"><div class="hs-l">Waiting for approval</div><div class="hs-v">${pendingCount}</div></div>`:''}<button class="gold" onclick="switchTab('requests')">Submit a payment</button></div>`;
-  }
-  content=`<div id="sync" role="status">${syncContent()}</div>`+pageHead+homeStrip+content;
-
-  const tabLabels={dashboard:'Dashboard',ledger:'Ledger',activity:'SACCO Activity',minutes:'Minutes',admin:'Admin Hub',members:'Members',audit:'Audit',monthly:'Reports',settings:'Settings'};
-
-  root.innerHTML=`
-  <div id="appShell">
-    <div id="sidebar">
-      <div class="sb-brand">
-        <canvas class="sb-brand-icon" id="sbIcon" width="36" height="36"></canvas>
-        <div><div class="sb-brand-text">ELITES SACCO</div><div class="sb-brand-sub">Member Portal</div></div>
-      </div>
-      <div class="sb-nav">${navHTML}</div>
-      <div class="sb-footer">
-        <div class="sb-avatar">${ph?`<img src="${ph}" alt="">`:'👤'}</div>
-        <div class="sb-user"><div class="sb-username">${user.name.split(' ')[0]} ${user.name.split(' ').slice(-1)[0]}</div><div class="sb-role">${snapshot.owner?'Chairperson':isAdmin?'Finance':snapshot.minutesEditor?'Secretary':'Member'}</div></div>
-        <button class="sb-logout" onclick="logout()">Out</button>
-      </div>
-    </div>
-    <div id="sbOverlay" onclick="closeSidebar()"></div>
-    <div id="mainContent">
-      <div id="mobileHeader">
-        <button class="hamburger" onclick="toggleSidebar()">☰</button>
-        <div class="mob-hdr-title">ELITES SACCO</div>
-        <div class="mob-hdr-right">
-          <div class="sb-avatar" style="width:30px;height:30px;font-size:12px">${ph?`<img src="${ph}" alt="">`:'👤'}</div>
-        </div>
-      </div>
-      <div class="container">${content}</div>
-      ${bottomNav}
-    </div>
-  </div>
-  ${editModalData?renderEditModal():''}`;
-
-  // draw sidebar icon
-  setTimeout(()=>{
-    const c=document.getElementById('sbIcon');if(!c)return;
-    const ctx=c.getContext('2d');ctx.fillStyle='#1a1a1a';ctx.fillRect(0,0,36,36);
-    ctx.beginPath();ctx.arc(18,18,15,0,2*Math.PI);ctx.strokeStyle='#B08D57';ctx.lineWidth=2;ctx.stroke();
-    ctx.fillStyle='#B08D57';ctx.font='900 18px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('E',18,19);
-  },30);
-}
-
 function switchTab(t){_rqShot=_nmp=editModalData=approveModal=viewingScreenshot=null;activeTab=t;closeSidebar();render();window.scrollTo(0,0);const mc=document.getElementById('mainContent');if(mc)mc.scrollTop=0;}
 
 
 // ─── LOGIN ────────────────────────────────────
-function renderLogin(){
-  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
-  const iosHint=isIOS&&!isStandalone?`<div class="alert alert-info" style="margin-top:12px;font-size:12px"><span>📱</span><span><strong>iOS:</strong> Tap Share → "Add to Home Screen" to install as an app.</span></div>`:'';
-  return`<div class="login-wrap"><div class="login-card">
-    <div style="text-align:center;margin-bottom:18px">
-      <canvas id="loginIcon" width="68" height="68" style="border-radius:15px;display:block;margin:0 auto 12px"></canvas>
-      <div class="login-title">ELITES SACCO</div>
-      <div class="login-sub">Private member portal</div>
-    </div>
-    <form onsubmit="signIn(event)">
-      <label for="accessCode">Personal access code</label>
-      <input id="accessCode" type="password" autocomplete="current-password" spellcheck="false" required placeholder="Paste your access code" ${apiURL?'':'disabled'}>
-      <button class="gold full" type="submit" ${apiURL?'':'disabled'}>Sign in</button>
-      <div id="loginError" role="alert">${apiURL?'':'The secure service is not connected yet. Sign-in is disabled.'}</div>
-      <p class="login-sub" style="margin-top:14px">Use the code issued by the chairperson. Old PINs no longer work.</p>
-    </form>
-    ${iosHint}
-  </div></div>`;
-}
-function drawLoginIcon(){
-  const c=document.getElementById('loginIcon');if(!c)return;
-  const ctx=c.getContext('2d'),s=68;
-  const r=s*0.13;ctx.beginPath();ctx.moveTo(r,0);ctx.lineTo(s-r,0);ctx.quadraticCurveTo(s,0,s,r);ctx.lineTo(s,s-r);ctx.quadraticCurveTo(s,s,s-r,s);ctx.lineTo(r,s);ctx.quadraticCurveTo(0,s,0,s-r);ctx.lineTo(0,r);ctx.quadraticCurveTo(0,0,r,0);ctx.closePath();ctx.fillStyle='#0d0d0d';ctx.fill();
-  ctx.beginPath();ctx.arc(s/2,s/2,s*0.42,0,2*Math.PI);ctx.strokeStyle='#B08D57';ctx.lineWidth=3;ctx.stroke();
-  ctx.fillStyle='#B08D57';ctx.font=`900 ${Math.round(s*0.48)}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('E',s/2,s*0.53);
-}
-
-
-// ─── DASHBOARD ────────────────────────────────
-function renderDashboard(isAdmin,activeMember){
-  const S=getGlobalStats();
-  const mySavings=data[activeMember].contributions.reduce((a,b)=>a+Number(b.amt),0);
-  const myDebt=getMemberLoanDebt(activeMember),myArrears=calcArrearsAndFines(activeMember);
-  let alerts='';
-  if(myArrears>0)alerts+=`<div class="alert alert-warn"><span>⚠️</span><span>Arrears &amp; fines: <strong>UGX ${myArrears.toLocaleString()}</strong></span></div>`;
-  if(myDebt>0)alerts+=`<div class="alert alert-danger"><span>🔴</span><span>Loan balance: <strong>UGX ${myDebt.toLocaleString()}</strong> (incl. interest)</span></div>`;
-  // Membership fee alert
-  if(!hasMembershipFeePaid(activeMember)){
-    alerts+=`<div class="alert alert-warn"><span>💳</span><span>Membership fee outstanding: <strong>UGX ${getMembershipFee().toLocaleString()}</strong> — pay via My Requests tab</span></div>`;
-  }
-  if(!myArrears&&!myDebt&&hasMembershipFeePaid(activeMember))alerts+=`<div class="alert alert-success"><span>✅</span><span>Fully up to date — no arrears, outstanding loans, or unpaid fees.</span></div>`;
-  // Countdown banner: days to 10th, only if this month not fully paid
-  const _today=calendarDate(),_curMs=`${_today.getFullYear()}-${String(_today.getMonth()+1).padStart(2,'0')}`;
-  const _curPaid=data[activeMember].contributions.filter(c=>c.month===_curMs).reduce((a,b)=>a+Number(b.amt),0);
-  const _curTarget=getMonthlyTarget(_curMs);
-  if(_curPaid<_curTarget&&_today.getDate()<10){
-    const _daysLeft=10-_today.getDate();
-    alerts+=`<div class="alert alert-info"><span>⏰</span><span><strong>${_daysLeft} day${_daysLeft!==1?'s':''} until the 10th.</strong> Pay UGX ${(_curTarget-_curPaid).toLocaleString()} now to avoid the late penalty for ${_curMs}.</span></div>`;
-  }
-  const now=calendarDate(),thisMonth=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-  const thisTarget=getMonthlyTarget(thisMonth),thisPaid=data[activeMember].contributions.filter(c=>c.month===thisMonth).reduce((a,b)=>a+Number(b.amt),0);
-  const pct=Math.min(100,Math.round((thisPaid/thisTarget)*100));
-  let tRows='';let cy=2024,cm=2;
-  while(cy<now.getFullYear()||(cy===now.getFullYear()&&cm<=now.getMonth()+1)){
-    const ms=`${cy}-${String(cm).padStart(2,'0')}`;
-    const paid=data[activeMember].contributions.filter(c=>c.month===ms).reduce((a,b)=>a+Number(b.amt),0);
-    const target=getMonthlyTarget(ms);
-    const badge=paid>=target?'<span class="badge badge-comp">COMPLETE</span>':paid>0?'<span class="badge badge-part">PARTIAL</span>':'<span class="badge badge-pend">PENDING</span>';
-    tRows+=`<tr><td>${ms}</td><td>UGX ${paid.toLocaleString()}</td><td>UGX ${target.toLocaleString()}</td><td>${badge}</td></tr>`;
-    cm++;if(cm>12){cm=1;cy++;}
-  }
-  return`
-    ${alerts}
-    <!-- SACCO Hero -->
-    <div class="hero">
-      <div class="hero-eyebrow">SACCO Net Cash Position</div>
-      <div class="hero-amount">UGX ${S.netCash.toLocaleString()}</div>
-      <div class="hero-formula">
-        <span style="color:#333;font-size:9px;font-weight:700;margin-right:4px">HOW:</span>
-        <span class="f-pill" style="background:#1B4332;color:#81C784">Savings ${S.grossSavings.toLocaleString()}</span>
-        <span class="f-op">+</span><span class="f-pill" style="background:#1A3A1A;color:#A5D6A7">Interest ${S.interestCollected.toLocaleString()}</span>
-        <span class="f-op">+</span><span class="f-pill" style="background:#1A3A1A;color:#90CAF9">Cash In ${S.cashIn.toLocaleString()}</span>
-        <span class="f-op">+</span><span class="f-pill" style="background:#2A2A1A;color:#FFD54F">Member Fees ${S.membershipFees.toLocaleString()}</span>
-        <span class="f-op" style="color:#555">−</span><span class="f-pill" style="background:#3B1A1A;color:#EF9A9A">Expenses ${S.expenses.toLocaleString()}</span>
-        <span class="f-op" style="color:#555">−</span><span class="f-pill" style="background:#3B1A1A;color:#FFCC80">Loans ${S.activeLoanPrincipal.toLocaleString()}</span>
-        <span class="f-op" style="color:#555">−</span><span class="f-pill" style="background:#2A1A3B;color:#CE93D8">Invest ${S.investments.toLocaleString()}</span>
-      </div>
-    </div>
-    <!-- SACCO Stats -->
-    <div class="stat-grid">
-      <div class="stat-box"><div class="stat-label">Gross Savings</div><div class="stat-value">UGX ${S.grossSavings.toLocaleString()}</div><div class="stat-sub">All contributions</div></div>
-      <div class="stat-box" style="border-color:#FFD54F"><div class="stat-label">Membership Fees</div><div class="stat-value" style="color:#F57F17">UGX ${S.membershipFees.toLocaleString()}</div><div class="stat-sub">${snapshot.paid}/${snapshot.members} paid</div></div>
-      <div class="stat-box" style="border-color:#C8E6C9"><div class="stat-label">Interest Earned</div><div class="stat-value" style="color:var(--green)">UGX ${S.interestCollected.toLocaleString()}</div><div class="stat-sub">Cash collected above principal</div></div>
-      <div class="stat-box" style="border-color:#BBDEFB"><div class="stat-label">Cash In / Donations</div><div class="stat-value" style="color:var(--blue)">UGX ${S.cashIn.toLocaleString()}</div><div class="stat-sub">External funds</div></div>
-      <div class="stat-box" style="border-color:#FFCDD2"><div class="stat-label">Expenses</div><div class="stat-value" style="color:var(--red)">UGX ${S.expenses.toLocaleString()}</div><div class="stat-sub">Total outgoing</div></div>
-      <div class="stat-box" style="border-color:#FFE082"><div class="stat-label">Loan Principal Out</div><div class="stat-value" style="color:var(--yellow)">UGX ${S.activeLoanPrincipal.toLocaleString()}</div><div class="stat-sub">Not yet repaid</div></div>
-      <div class="stat-box" style="border-color:#E1BEE7"><div class="stat-label">Investments</div><div class="stat-value" style="color:#6A1B9A">UGX ${S.investments.toLocaleString()}</div><div class="stat-sub">Total invested</div></div>
-    </div>
-
-    <!-- Social Fund Coming Soon -->
-    <div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);border:1px solid #2a2a5e;border-radius:var(--radius);padding:14px 18px;margin-bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-      <div style="font-size:22px">🤝</div>
-      <div style="flex:1">
-        <div style="color:#90CAF9;font-weight:700;font-size:13px">Social Fund — Coming Soon</div>
-        <div style="color:#666;font-size:11.5px;margin-top:3px">Resolved at Q2 2026 meeting: UGX 15,000/member/month from July 2026. Full policy (payout rules, eligible events, claims process) to be finalised at Q3 2026 meeting.</div>
-      </div>
-      <div style="text-align:right;flex-shrink:0">
-        <div style="font-size:9px;color:#555;text-transform:uppercase;font-weight:700;margin-bottom:2px">Estimated pool so far</div>
-        <div style="font-weight:800;font-size:1.1rem;color:#90CAF9">${(()=>{
-          const now=calendarDate();
-          const startJul2026=calendarDate('2026-07-01');
-          if(now<startJul2026)return'UGX 0 — starts Jul 2026';
-          const monthsElapsed=(now.getFullYear()-2026)*12+(now.getMonth()-6);
-          const pool=Math.max(0,monthsElapsed)*snapshot.members*15000;
-          return'UGX '+pool.toLocaleString();
-        })()}</div>
-        <div style="font-size:9px;color:#444;margin-top:1px">UGX 15,000 × ${snapshot.members} members × months</div>
-      </div>
-    </div>
-
-    <!-- Personal Summary -->
-    <div class="card">
-      <div class="card-title">👤 My Summary — ${activeMember}</div>
-      <div class="stat-grid">
-        <div class="stat-box"><div class="stat-label">Total Savings</div><div class="stat-value">UGX ${mySavings.toLocaleString()}</div></div>
-        <div class="stat-box" style="background:#FFF8E1;border-color:#FFE082"><div class="stat-label">Arrears + Fines</div><div class="stat-value" style="color:var(--yellow)">UGX ${myArrears.toLocaleString()}</div></div>
-        <div class="stat-box" style="background:#FFEBEE;border-color:#FFCDD2"><div class="stat-label">Loan Balance (incl. interest)</div><div class="stat-value" style="color:var(--red)">UGX ${myDebt.toLocaleString()}</div></div>
-      </div>
-      <div style="margin-top:14px">
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:#999;margin-bottom:4px"><span style="font-weight:600;color:#555">This Month — ${thisMonth}</span><span>UGX ${thisPaid.toLocaleString()} / UGX ${thisTarget.toLocaleString()} &nbsp;·&nbsp; ${pct}%</span></div>
-        <div class="progress-wrap"><div class="progress-bar progress-gold" style="width:${pct}%"></div></div>
-      </div>
-    </div>
-
-    <!-- Savings Timeline -->
-    <div class="card">
-      <div class="card-title">📅 My Savings Timeline</div>
-      <div class="table-wrap"><table><tr><th>Month</th><th>Paid</th><th>Target</th><th>Status</th></tr>${tRows}</table></div>
-    </div>
-    ${renderLoanCards(activeMember)}`;
-}
-
 function renderLoanCards(mName){
   const loans=data[mName].loans.filter(l=>l.type==='LOAN');
   if(!loans.length)return'';
@@ -1124,7 +484,8 @@ function renderLedger(isAdmin,activeMember){
   const now=calendarDate();let rows='';let cy=2024,cm=2;
   while(cy<now.getFullYear()||(cy===now.getFullYear()&&cm<=now.getMonth()+1)){
     const ms=`${cy}-${String(cm).padStart(2,'0')}`;
-    const paid=data[activeMember].contributions.filter(c=>c.month===ms).reduce((a,b)=>a+Number(b.amt),0);
+    if(data[activeMember].joinedOn?.slice(0,7)>ms){cm++;if(cm>12){cm=1;cy++;}continue;}
+    const paid=data[activeMember].contributions.filter(c=>c.month===ms&&c.date<=localDay()).reduce((a,b)=>a+Number(b.amt),0);
     const target=getMonthlyTarget(ms),gap=Math.max(0,target-paid),penalty=calcMonthPenalty(activeMember,ms),shortfall=gap+penalty;
     const badge=paid>=target?'<span class="badge badge-comp">COMPLETE</span>':paid>0?'<span class="badge badge-part">PARTIAL</span>':'<span class="badge badge-pend">PENDING</span>';
     rows+=`<tr><td>${ms}</td><td>UGX ${paid.toLocaleString()}</td><td>UGX ${target.toLocaleString()}</td><td>${badge}</td><td style="${shortfall>0?'color:var(--red);font-weight:700':'color:var(--green)'}">UGX ${shortfall.toLocaleString()}</td></tr>`;
@@ -1133,7 +494,7 @@ function renderLedger(isAdmin,activeMember){
   const loans=data[activeMember].loans.filter(l=>l.type==='LOAN');
   let picker='';
   if(isAdmin)picker=`<div class="card" style="border:2px solid var(--gold);padding:14px;margin-bottom:14px">
-    <label>👤 Admin: View Any Member's Ledger</label>
+    <label>👤 Choose a member</label>
     <select style="margin-top:5px" onchange="lastSelectedMember=this.value;render()">
       ${data.members.map(m=>`<option value="${m}" ${m===activeMember?'selected':''}>${m}</option>`).join('')}
     </select></div>`;
@@ -1142,15 +503,16 @@ function renderLedger(isAdmin,activeMember){
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px">
         <div class="card-title" style="margin:0;border:none;padding:0">📒 Savings Timeline — ${activeMember}</div>
         <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="secondary sm" onclick="memberReport(data.members.indexOf('${activeMember}'))">Period statement</button>
           <button class="ghost sm" onclick="exportMemberCSV('${activeMember}')">📥 CSV</button>
           <button class="print-btn sm" onclick="triggerMemberPrint('${activeMember}')">🖨️ Print My Ledger</button>
         </div>
       </div>
-      <p style="font-size:11px;color:#aaa;margin-bottom:10px">Shortfall = unpaid gap + penalty. Partial payments do not exempt from penalty.</p>
+      <p style="font-size:11px;color:#627770;margin-bottom:10px">Shortfall = unpaid gap + penalty. Partial payments do not exempt from penalty.</p>
       <div class="table-wrap"><table><tr><th>Month</th><th>Paid</th><th>Target</th><th>Status</th><th>Shortfall (incl. penalty)</th></tr>${rows}</table></div>
     </div>
     <div class="card"><div class="card-title">💳 Loan History — ${activeMember}</div>
-      ${!loans.length?'<p style="color:#aaa;font-size:13px">No loan records.</p>':''}
+      ${!loans.length?'<p style="color:#627770;font-size:13px">No loan records.</p>':''}
       ${loans.length?`<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th>Ref</th><th>Amount</th><th>Outstanding</th></tr>
         ${loans.map((l,i)=>{const lid=i+1,bal=calcLoanBalance(l,lid,activeMember);if(!bal)return'';
           return`<tr style="background:#EFF7FF;font-weight:600"><td>${l.date}</td><td>LOAN #${lid} ${l.loanType==='DEVELOPMENTAL'?'🏗️':''} <span style="font-size:9px;font-weight:400;color:#888;background:#e8eaff;border-radius:3px;padding:1px 5px">${bal.isFrozen?'🔒FROZEN':bal.interestModel}</span></td><td>${l.purpose||'—'}</td><td>UGX ${Number(l.amt).toLocaleString()}</td><td style="color:${bal.isFullyPaid?'var(--green)':'var(--red)'};">${bal.isFullyPaid?'✅ CLEARED':'UGX '+bal.outstanding.toLocaleString()}</td></tr>`+
@@ -1162,7 +524,7 @@ function renderLedger(isAdmin,activeMember){
       const myLog=(data.editLog||[]).filter(e=>e.member===activeMember).slice().reverse().slice(0,15);
       if(!myLog.length)return '';
       return`<div class="card"><div class="card-title">🔍 Recent Changes to My Records</div>
-        <p style="font-size:11px;color:#aaa;margin-bottom:10px">Last 15 edits or deletions affecting your records, for full transparency.</p>
+        <p style="font-size:11px;color:#627770;margin-bottom:10px">Last 15 edits or deletions affecting your records, for full transparency.</p>
         <div class="table-wrap"><table><tr><th>When</th><th>Admin</th><th>Action</th><th>Category</th><th>What Changed</th></tr>
           ${myLog.map(e=>{
             const w=new Date(e.when).toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'short',timeStyle:'short'});
@@ -1188,13 +550,13 @@ function renderActivity(){
       <div class="stat-box" style="border-color:#FFE082"><div class="stat-label">Active Loan Principal</div><div class="stat-value" style="color:var(--yellow)">UGX ${S.activeLoanPrincipal.toLocaleString()}</div></div>
     </div>
   </div>
-  ${snapshot.admin?`<div class="card"><div class="card-title">📥 Cash In / Donations</div>${!data.cashIn.length?'<p style="color:#aaa;font-size:13px">No records.</p>':''}
+  ${snapshot.admin?`<div class="card"><div class="card-title">📥 Cash In / Donations</div>${!data.cashIn.length?'<p style="color:#627770;font-size:13px">No records.</p>':''}
     ${data.cashIn.length?`<div class="table-wrap"><table><tr><th>Date</th><th>Source</th><th>Amount</th></tr>${data.cashIn.map(c=>`<tr><td>${c.date}</td><td>${c.source}</td><td style="color:var(--green);font-weight:600">UGX ${Number(c.amt).toLocaleString()}</td></tr>`).join('')}</table></div>`:''}
   </div>
-  <div class="card"><div class="card-title">💸 Expenses</div>${!data.expenses.length?'<p style="color:#aaa;font-size:13px">None.</p>':''}
+  <div class="card"><div class="card-title">💸 Expenses</div>${!data.expenses.length?'<p style="color:#627770;font-size:13px">None.</p>':''}
     ${data.expenses.length?`<div class="table-wrap"><table><tr><th>Date</th><th>Description</th><th>Amount</th></tr>${data.expenses.map(e=>`<tr><td>${e.date}</td><td>${e.reason}</td><td style="color:var(--red);font-weight:600">UGX ${Number(e.amt).toLocaleString()}</td></tr>`).join('')}</table></div>`:''}
   </div>
-  <div class="card"><div class="card-title">📈 Investments</div>${!data.investments.length?'<p style="color:#aaa;font-size:13px">None.</p>':''}
+  <div class="card"><div class="card-title">📈 Investments</div>${!data.investments.length?'<p style="color:#627770;font-size:13px">None.</p>':''}
     ${data.investments.length?`<div class="table-wrap"><table><tr><th>Date</th><th>Description</th><th>Amount</th></tr>${data.investments.map(i=>`<tr><td>${i.date}</td><td>${i.reason}</td><td style="color:#6A1B9A;font-weight:600">UGX ${Number(i.amt).toLocaleString()}</td></tr>`).join('')}</table></div>`:''}
   </div>`:''}
   <div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);border:1px solid #2a2a5e;border-radius:var(--radius);padding:18px 20px;margin-bottom:14px">
@@ -1234,8 +596,8 @@ function renderMinutes(isAdmin){
   const mins=(data.minutes||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
   let html=`<div class="card" style="border:2px solid var(--gold)"><div class="card-title">📋 Meeting Minutes</div>`;
   if(isAdmin)html+=`<details style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600;font-size:13px;padding:6px 0;color:var(--gold)">➕ Add New Minutes Entry</summary><div style="margin-top:10px"><label>Meeting Title</label><input type="text" id="minTitle" placeholder="e.g. Monthly General Meeting — January 2026"><label>Meeting Date</label><input type="date" id="minDate" value="${localDay()}"><label>Minutes Text</label><textarea id="minBody" placeholder="Type or paste the full minutes here..."></textarea><button class="gold full" onclick="addMinutes()">💾 Save Minutes</button></div></details>`;
-  if(!mins.length)html+=`<p style="color:#aaa;font-size:13px;padding:8px 0">No meeting minutes recorded yet.</p>`;
-  else mins.forEach((m,i)=>{const key=`min_${i}`,isOpen=expandedMinutes[key];html+=`<div class="minutes-card"><div class="minutes-header" onclick="toggleMinutes('${key}')"><div><div style="font-size:13px;font-weight:700">${m.title}</div><div style="font-size:11px;color:#aaa;margin-top:2px">📅 ${m.date}</div></div><div style="display:flex;align-items:center;gap:7px">${isAdmin?`<button class="del" onclick="event.stopPropagation();delMinutes(${data.minutes.indexOf(m)})">✕</button>`:''}<span style="color:#ccc">${isOpen?'▲':'▼'}</span></div></div><div class="minutes-body ${isOpen?'open':''}">${escapeHTML(m.body)}</div></div>`;});
+  if(!mins.length)html+=`<p style="color:#627770;font-size:13px;padding:8px 0">No meeting minutes recorded yet.</p>`;
+  else mins.forEach((m,i)=>{const key=`min_${i}`,isOpen=expandedMinutes[key];html+=`<div class="minutes-card"><div class="minutes-header" onclick="toggleMinutes('${key}')"><div><div style="font-size:13px;font-weight:700">${m.title}</div><div style="font-size:11px;color:#627770;margin-top:2px">📅 ${m.date}</div></div><div style="display:flex;align-items:center;gap:7px">${isAdmin?`<button class="del" onclick="event.stopPropagation();delMinutes(${data.minutes.indexOf(m)})">✕</button>`:''}<span style="color:#ccc">${isOpen?'▲':'▼'}</span></div></div><div class="minutes-body ${isOpen?'open':''}">${escapeHTML(m.body)}</div></div>`;});
   return html+`</div>`;
 }
 function toggleMinutes(k){expandedMinutes[k]=!expandedMinutes[k];render();}
@@ -1331,7 +693,7 @@ function renderRequests(isAdmin){
       ${r.status==='APPROVED'?`<div style="font-size:11px;color:var(--green);margin-top:6px">✅ Approved by ${r.approvedBy||'Admin'} on ${r.approvedAt||''}${r.adjustedNote?' · '+r.adjustedNote:''}</div>`:''}
       ${r.status==='PENDING'?`<div style="margin-top:6px"><button class="del sm" onclick="cancelMyRequest(${realIdx})">Cancel Request</button></div>`:''}
     </div>`;
-  }).join(''):'<p style="color:#aaa;font-size:13px;padding:8px 0">You have not submitted any requests yet.</p>';
+  }).join(''):'<p style="color:#627770;font-size:13px;padding:8px 0">You have not submitted any requests yet.</p>';
 
   const payInfo=(data.settings&&data.settings.paymentInfo)||'';
   return`
@@ -1445,13 +807,13 @@ function renderApprovals(){
         </div>
       </div>
       ${r.note?`<div style="font-size:12px;color:#555;font-style:italic;background:#fff;padding:7px 10px;border-radius:5px;border:1px solid #f0f0f0;margin-bottom:8px">"${r.note}"</div>`:''}
-      ${r.screenshot?`<button class="ghost sm" onclick="viewScreenshot(${r._idx})">📷 View Screenshot</button>`:'<span style="font-size:11px;color:#aaa;font-style:italic">No screenshot (loan request)</span>'}
+      ${r.screenshot?`<button class="ghost sm" onclick="viewScreenshot(${r._idx})">📷 View Screenshot</button>`:'<span style="font-size:11px;color:#627770;font-style:italic">No screenshot (loan request)</span>'}
       <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
         <button class="gold sm" onclick="openApproveModal(${r._idx})">✅ Approve</button>
         <button class="del sm" onclick="rejectRequest(${r._idx})" style="padding:7px 12px;font-size:11px">❌ Reject</button>
       </div>
     </div>`;
-  }).join(''):'<p style="color:#aaa;font-size:13px;padding:8px 0">No pending requests.</p>';
+  }).join(''):'<p style="color:#627770;font-size:13px;padding:8px 0">No pending requests.</p>';
 
   const recentRows=recent.length?recent.map(r=>{
     const typeLbl=r.type==='M'?'Member Fee':r.type==='S'?'Savings':r.type==='R'?'Repayment':'Loan';
@@ -1474,7 +836,7 @@ function renderApprovals(){
     </div>
     <div class="card">
       <div class="card-title">📜 Recent Approvals / Rejections</div>
-      ${recent.length?`<div class="table-wrap"><table><tr><th>Submitted</th><th>Member</th><th>Type</th><th>Amount</th><th>Status</th><th>By/Reason</th><th></th></tr>${recentRows}</table></div>`:'<p style="color:#aaa;font-size:13px">No history yet.</p>'}
+      ${recent.length?`<div class="table-wrap"><table><tr><th>Submitted</th><th>Member</th><th>Type</th><th>Amount</th><th>Status</th><th>By/Reason</th><th></th></tr>${recentRows}</table></div>`:'<p style="color:#627770;font-size:13px">No history yet.</p>'}
     </div>
     ${viewingScreenshot!==null?renderScreenshotModal():''}
     ${approveModal!==null?renderApproveModal():''}
@@ -1530,7 +892,7 @@ function renderBulkEntry(){
     const existing=data[m].contributions.filter(c=>c.month===bulkMonth);
     const existingTotal=existing.reduce((a,b)=>a+Number(b.amt),0);
     return`<tr>
-      <td style="text-align:center;color:#aaa;font-size:11px">${i+1}</td>
+      <td style="text-align:center;color:#627770;font-size:11px">${i+1}</td>
       <td style="font-weight:600">${m}</td>
       <td><input type="number" id="bulk_${i}" placeholder="0" style="margin:0;text-align:right;font-size:13px" min="0"></td>
       <td style="font-size:11px;color:${existingTotal>0?'#888':'#ccc'};text-align:right">${existingTotal>0?'UGX '+existingTotal.toLocaleString():'—'}</td>
@@ -1566,38 +928,41 @@ function postBulkEntries(){
 
 // ─── MEMBER MANAGEMENT ────────────────────────
 function renderMemberMgmt(){
-  return`<div class="card"><div class="card-title">👥 Members (${data.members.length})</div>
-    ${data.members.map(m=>{
-      const ph=getPhoto(m);
-      const feePaid=hasMembershipFeePaid(m);
-      const feeRec=(data.membershipFees||[]).find(f=>f.member===m);
-      const feeBadge=feePaid?`<span class="badge badge-comp" style="font-size:9.5px">💳 Fee: ✅ ${feeRec.date}</span>`:`<span class="badge badge-pend" style="font-size:9.5px">💳 Fee: ⚠️ Unpaid</span>`;
-      return`<div class="member-mgmt-row">
-      <div class="member-mgmt-avatar">${ph?`<img src="${ph}" alt="${m}">`:'👤'}</div>
-      <div style="flex:1">
-        <div style="font-weight:700;font-size:13px">${m}</div>
-        <div style="font-size:11px;color:#aaa;margin-top:1px">Savings: UGX ${data[m].contributions.reduce((a,b)=>a+Number(b.amt),0).toLocaleString()} ${feeBadge}</div>
-      </div>
-      <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">
-        ${!feePaid?`<button class="edit-btn" onclick="markFeePaid('${m}')" style="background:#F57F17">💳 Mark Fee Paid</button>`:`<button class="ghost sm" onclick="unmarkFeePaid('${m}')" style="font-size:10px;padding:4px 8px">↺ Unpaid</button>`}
-        <label style="cursor:pointer"><span class="edit-btn" style="padding:4px 8px;font-size:10px;border-radius:5px;background:#1976D2;color:#fff;font-weight:600;display:inline-block">📷</span><input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="uploadMemberPhoto(event,'${m}')"></label>
-        ${snapshot.owner && m!==user.name?`<button class="edit-btn" onclick="codeFor('${m}')">${snapshot.active.includes(m)?'Replace code':'Issue code'}${snapshot.minutesEditors.includes(m)?' · Secretary':''}</button>
-        ${snapshot.active.includes(m)?`<button class="del" onclick="codeFor('${m}',true)">Disable access</button>`:''}`:''}
-      </div>
-    </div>`;}).join('')}
-  </div>
-  ${snapshot.owner?`<div class="card" style="border:2px solid var(--gold)"><div class="card-title">Add a member</div>
-    <p>Issue a personal access code after the new member has been saved.</p>
-    <div class="grid-2">
-      <div><label>Full name</label><input type="text" id="newMName"></div>
-      <div style="text-align:center"><div id="newMPhotoPreview" class="photo-preview">📷</div><label style="cursor:pointer;display:inline-block;margin-top:6px"><span style="padding:7px 14px;background:var(--gold);color:#111;border-radius:8px;font-weight:600;font-size:11px;display:inline-block">Upload Photo (optional)</span><input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="previewNewMemberPhoto(event)"></label></div>
-    </div>
-    <button class="gold full" onclick="addMember()" style="margin-top:8px">✅ Add Member</button>
-  </div>`:''}`;
+  const records=ReportData.build(data,localDay(),localDay(),localDay());
+  return `<section class="surface roster">
+    <div class="surface-head"><h2>Member directory · ${data.members.length}</h2>
+      ${snapshot.owner?`<button class="secondary" onclick="byId('joinForm').open=true;byId('newMName').focus()">${icon('Plus',16)}Add member</button>`:''}</div>
+    ${records.members.map(({name:m,endSavings,balance,fee})=>{
+      const i=data.members.indexOf(m),mode=snapshot.owner?snapshot.accessModes[m]:'';
+      const role=m===snapshot.finance?'Finance officer':m===snapshot.chair?'Chairperson':snapshot.minutesEditors?.includes(m)?'Secretary':'Member';
+      return `<article class="directory-person">
+        <div class="directory-who">
+        <button class="directory-photo" onclick="byId('photo_${i}').click()" aria-label="Change photo for ${attr(m)}">${avatar(m,46)}${icon('Camera',17)}</button>
+        <input id="photo_${i}" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadMemberPhoto(event,'${m}')">
+        <div><b>${attr(m)}</b><small>${role} ${mode?`· ${mode==='Code'?'Personal code':mode==='Password'?'Password set':mode}`:''}</small></div></div>
+        <div class="directory-amount"><small>Savings</small>${money(endSavings)}</div>
+        <div class="directory-amount"><small>Loan balance</small>${money(balance)}</div>
+        <div class="directory-options">
+          <button class="secondary" onclick="memberReport(${i})">${icon('FileText',15)}Statement</button>
+          <button class="secondary" onclick="${fee?'unmarkFeePaid':'markFeePaid'}('${m}')">${icon(fee?'CircleCheck':'CreditCard',15)} ${fee?'Reverse fee':'Record fee'}</button>
+          ${snapshot.owner&&m!==user.name?`<button class="primary" onclick="codeFor('${m}')">${icon('KeyRound',15)}${mode==='Disabled'?'Invite':mode==='Expired'||mode==='Invited'?'Replace code':mode==='Code'?'New setup code':'Reset password'}</button>
+          ${snapshot.active.includes(m)?`<button class="secondary danger-link" onclick="codeFor('${m}',true)">Disable access</button>`:''}`:''}
+        </div>
+      </article>`;}).join('')}
+    </section>
+    ${snapshot.owner?`<details id="joinForm" class="surface"><summary>Add a member</summary>
+    <p>After saving, choose Invite and share the setup code privately. Savings targets start in the joining month.</p>
+    <div class="grid-2"><label>Full name<input type="text" id="newMName" maxlength="80"></label>
+    <div><div id="newMPhotoPreview" class="photo-preview">${icon('Camera',23)}</div><label>Optional photo<input type="file" accept="image/png,image/jpeg,image/webp" onchange="previewNewMemberPhoto(event)"></label></div></div>
+    <button class="primary" onclick="addMember()">${icon('UserRoundPlus')} Add member</button></details>`:''}`;
+}
+function memberReport(i){
+  if(!snapshot.admin&&data.members[i]!==user.name)return;
+  resetReport();periodChoice.person=data.members[i];switchTab('monthly');
 }
 let _nmp=null;
 function previewNewMemberPhoto(e){
-  _nmp=null;byId('newMPhotoPreview').textContent='📷';
+  _nmp=null;byId('newMPhotoPreview').innerHTML=icon('Camera',23);
   const el=e.target,f=el.files[0];if(!f)return;
   fitImage(el,false,b64=>{if(!el.isConnected||el.files[0]!==f)return;_nmp=b64;byId('newMPhotoPreview').innerHTML=`<img src="${b64}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;});
 }
@@ -1645,7 +1010,7 @@ function unmarkFeePaid(m){del('M',m,data.membershipFees.findIndex(f=>f.member===
 // ─── ADMIN HUB ────────────────────────────────
 function renderAdmin(activeMember){
   const nextLoanId=data[activeMember].loans.filter(l=>l.type==='LOAN').length+1;
-  return`<div class="card" style="border:2px solid var(--gold)"><div class="card-title">⚙️ Admin Hub</div>
+  return`<div class="card" style="border:2px solid var(--gold)"><div class="card-title">⚙️ Record a transaction</div>
     <div class="grid-2">
       <div><div style="font-weight:700;font-size:13px;margin-bottom:10px;color:var(--green)">📥 Post Inflow</div>
         <label>Member</label><select id="mI" onchange="lastSelectedMember=this.value;render()">${data.members.map(m=>`<option value="${m}" ${m===activeMember?'selected':''}>${m}</option>`).join('')}</select>
@@ -1740,21 +1105,21 @@ function renderAudit(){
   <div class="card"><div class="card-title">Member Arrears Overview</div><div class="table-wrap"><table><tr><th>Member</th><th>Total Savings</th><th>Arrears + Fines</th><th>Loan Debt</th></tr>${arrRows}</table></div></div>
   <div class="card"><div class="card-title">Full Transaction Log</div><div class="table-wrap"><table><tr><th>Member</th><th>Type</th><th>Ref</th><th>Amount</th><th>Actions</th></tr>${txRows}${sysRows}</table></div></div>
   <div class="card" style="border:2px solid #2a2a2a"><div class="card-title">🚫 Penalty Waiver Log</div>
-    <p style="font-size:11px;color:#aaa;margin-bottom:12px">Waivers remove penalty charges for a specific member's month. Savings gap still applies.</p>
+    <p style="font-size:11px;color:#627770;margin-bottom:12px">Waivers remove penalty charges for a specific member's month. Savings gap still applies.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px">
       <div style="flex:1;min-width:160px"><label>Member</label><select id="wvMember">${data.members.map(m=>`<option value="${m}">${m}</option>`).join('')}</select></div>
       <div style="flex:1;min-width:130px"><label>Month</label><input type="month" id="wvMonth" value="${localDay().slice(0,7)}" style="margin:0"></div>
       <div style="flex:2;min-width:200px"><label>Reason</label><input type="text" id="wvReason" placeholder="e.g. Illness, agreed by committee" style="margin:0"></div>
       <button class="gold" onclick="addWaiver()" style="margin:0;margin-top:20px">Grant Waiver</button>
     </div>
-    ${waiverRows?`<div class="table-wrap"><table><tr><th>Member</th><th>Month</th><th>Reason</th><th>Date Granted</th><th>By</th><th></th></tr>${waiverRows}</table></div>`:'<p style="color:#aaa;font-size:13px">No waivers granted.</p>'}
+    ${waiverRows?`<div class="table-wrap"><table><tr><th>Member</th><th>Month</th><th>Reason</th><th>Date Granted</th><th>By</th><th></th></tr>${waiverRows}</table></div>`:'<p style="color:#627770;font-size:13px">No waivers granted.</p>'}
   </div>
   <div class="card"><div class="card-title">📜 Edit History Log (last 500 changes)</div>
-    <p style="font-size:11px;color:#aaa;margin-bottom:10px">Every posted change is recorded for transparency. Members can also view their own changes on their Ledger page.</p>
+    <p style="font-size:11px;color:#627770;margin-bottom:10px">Every posted change is recorded for transparency. Members can also view their own changes on their Ledger page.</p>
     ${(()=>{
       const log=(data.editLog||[]).slice().reverse();
       const filtered=log.filter(e=>!sq||(e.member||'').toLowerCase().includes(sq)||(e.action||'').toLowerCase().includes(sq)||(e.by||'').toLowerCase().includes(sq));
-      if(!filtered.length)return '<p style="color:#aaa;font-size:13px">No changes recorded.</p>';
+      if(!filtered.length)return '<p style="color:#627770;font-size:13px">No changes recorded.</p>';
       return`<div class="table-wrap"><table><tr><th>When</th><th>Admin</th><th>Action</th><th>Member</th><th>Category</th><th>Before → After</th></tr>${filtered.slice(0,80).map(e=>{
         const w=new Date(e.when).toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'short',timeStyle:'short'});
         const ba=e.action==='DELETE'?`<span style="color:#C62828;font-size:10.5px">DELETED: ${escapeHTML(e.before||'').slice(0,80)}</span>`:`<span style="font-size:10.5px;color:#888">${escapeHTML(e.before||'').slice(0,60)}</span><br><span style="font-size:10.5px;color:#1565C0">→ ${escapeHTML(e.after||'').slice(0,60)}</span>`;
@@ -1769,77 +1134,7 @@ function renderAudit(){
 // CHART ENGINE — pure SVG, no dependencies, prints cleanly
 // ════════════════════════════════════════════════════════
 
-function svgDonut(slices,cx,cy,r,strokeW,title,subtitle){
-  // slices: [{value, color, label}]
-  const total=slices.reduce((a,s)=>a+s.value,0);
-  if(!total)return`<svg width="${cx*2}" height="${cy*2+40}" xmlns="http://www.w3.org/2000/svg"><text x="${cx}" y="${cy}" text-anchor="middle" fill="#aaa" font-size="12">No data</text></svg>`;
-  let startAngle=-Math.PI/2;
-  const paths=slices.map(s=>{
-    const pct=s.value/total;
-    const endAngle=startAngle+pct*2*Math.PI;
-    const x1=cx+r*Math.cos(startAngle),y1=cy+r*Math.sin(startAngle);
-    const x2=cx+r*Math.cos(endAngle),y2=cy+r*Math.sin(endAngle);
-    const large=pct>0.5?1:0;
-    const d=`M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`;
-    const path=`<path d="${d}" fill="${s.color}" stroke="#fff" stroke-width="2"/>`;
-    startAngle=endAngle;
-    return path;
-  }).join('');
-  // inner circle (donut hole)
-  const hole=`<circle cx="${cx}" cy="${cy}" r="${r*0.58}" fill="#fff"/>`;
-  // centre text
-  const cTitle=`<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="11" font-weight="700" fill="#111">${title}</text>`;
-  const cSub=subtitle?`<text x="${cx}" y="${cy+10}" text-anchor="middle" font-size="9" fill="#888">${subtitle}</text>`:'';
-  return`<svg width="${cx*2}" height="${cy*2}" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">${paths}${hole}${cTitle}${cSub}</svg>`;
-}
-
 function fmtShort(v){const a=Math.abs(v);if(a>=1e6)return(v/1e6).toFixed(a>=1e7?1:2).replace(/\.?0+$/,'')+'M';if(a>=1e3)return Math.round(v/1e3)+'K';return String(Math.round(v));}
-function svgBar(items,w,h,title,barColor){
-  if(!items.length)return'';
-  const maxVal=Math.max(...items.map(i=>i.value),1);
-  const padL=10,padR=84,padT=24,padB=8,labW=96;
-  const barH=Math.max(14,Math.floor((h-padT-padB)/items.length)-4);
-  const totalH=padT+items.length*(barH+4)+padB,trackW=w-padL-labW-padR,x0=padL+labW;
-  const bars=items.map((item,idx)=>{
-    const y=padT+idx*(barH+4),bw=Math.round(((item.value||0)/maxVal)*trackW),col=item.color||barColor||'#B08D57';
-    return`<rect x="${x0}" y="${y}" width="${trackW}" height="${barH}" rx="3" fill="#f0f0f0"/>${bw>0?`<rect x="${x0}" y="${y}" width="${bw}" height="${barH}" rx="3" fill="${col}"/>`:''}<text x="${x0-5}" y="${y+barH/2+4}" text-anchor="end" font-size="9.5" fill="#555">${(item.label||'').slice(0,16)}</text><text x="${x0+bw+4}" y="${y+barH/2+4}" font-size="9" fill="#333">${(item.value||0).toLocaleString()}</text>`;
-  }).join('');
-  return`<svg viewBox="0 0 ${w} ${totalH}" width="100%" style="max-width:${w}px" xmlns="http://www.w3.org/2000/svg"><text x="${w/2}" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#111">${title}</text>${bars}</svg>`;
-}
-function svgLine(points,w,h,title,lineColor){
-  // points: [{label, value}]  — label=month string
-  if(!points||points.length<2)return'';
-  const padL=46,padR=16,padT=24,padB=28;
-  const vals=points.map(p=>p.value);
-  const maxV=Math.max(...vals,1);
-  const minV=0;
-  const range=maxV-minV||1;
-  const toX=(i)=>padL+(i/(points.length-1))*(w-padL-padR);
-  const toY=(v)=>padT+(1-(v-minV)/range)*(h-padT-padB);
-  // gridlines
-  const grids=[0,0.25,0.5,0.75,1].map(pct=>{
-    const yg=padT+pct*(h-padT-padB);
-    const vg=Math.round(maxV*(1-pct));
-    return`<line x1="${padL}" y1="${yg}" x2="${w-padR}" y2="${yg}" stroke="#f0f0f0" stroke-width="1"/>
-    <text x="${padL-4}" y="${yg+4}" text-anchor="end" font-size="8" fill="#aaa">${fmtShort(vg)}</text>`;
-  }).join('');
-  // line path
-  const pts=points.map((p,i)=>`${i===0?'M':'L'} ${toX(i).toFixed(1)} ${toY(p.value).toFixed(1)}`).join(' ');
-  const fillPts=`${pts} L ${toX(points.length-1).toFixed(1)} ${(h-padB).toFixed(1)} L ${toX(0).toFixed(1)} ${(h-padB).toFixed(1)} Z`;
-  const fill=`<path d="${fillPts}" fill="${lineColor||'#B08D57'}" opacity="0.1"/>`;
-  const line=`<path d="${pts}" fill="none" stroke="${lineColor||'#B08D57'}" stroke-width="2.5" stroke-linejoin="round"/>`;
-  // dots + labels (only show every Nth label if dense)
-  const step=points.length>18?3:points.length>10?2:1;
-  const dots=points.map((p,i)=>{
-    const x=toX(i),y=toY(p.value);
-    const dot=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${lineColor||'#B08D57'}"/>`;
-    const lbl=i%step===0?`<text x="${x.toFixed(1)}" y="${h-padB+14}" text-anchor="middle" font-size="7.5" fill="#888" transform="rotate(-40,${x.toFixed(1)},${h-padB+14})">${p.label.slice(5)}</text>`:'';
-    return dot+lbl;
-  }).join('');
-  const titleEl=`<text x="${w/2}" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#111">${title}</text>`;
-  return`<svg width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${titleEl}${grids}${fill}${line}${dots}</svg>`;
-}
-
 function svgLegend(items){
   // items: [{color, label, value}]
   return items.map(i=>`
@@ -1851,69 +1146,6 @@ function svgLegend(items){
 }
 
 // Build all chart data for the selected period
-function buildChartData(pm){
-  const now=calendarDate();
-  const S=getGlobalStats();
-
-  // Chart 1: Member savings bar (period)
-  const memberBars=data.members.map(m=>{
-    const paid=pm.reduce((a,ms)=>a+data[m].contributions.filter(c=>c.month===ms).reduce((x,y)=>x+Number(y.amt),0),0);
-    const expected=pm.reduce((a,ms)=>a+getMonthlyTarget(ms),0);
-    let color='#C62828';
-    if(paid>=expected)color='#2E7D32';
-    else if(paid>0)color='#E65100';
-    return{label:m.split(' ')[0]+' '+m.split(' ').slice(-1)[0],value:paid,expected,color};
-  });
-
-  // Chart 2: Financial donut slices
-  const donutInflows=[
-    {value:S.grossSavings,color:'#2E7D32',label:'Savings'},
-    {value:S.interestCollected,color:'#43A047',label:'Interest'},
-    {value:S.membershipFees,color:'#F57F17',label:'Membership Fees'},
-    {value:S.cashIn,color:'#1565C0',label:'Cash In'},
-  ].filter(s=>s.value>0);
-
-  const donutOutflows=[
-    {value:S.expenses,color:'#C62828',label:'Expenses'},
-    {value:S.activeLoanPrincipal,color:'#B08D57',label:'Loans Out'},
-    {value:S.investments,color:'#6A1B9A',label:'Investments'},
-  ].filter(s=>s.value>0);
-
-  // Chart 3: Monthly collection trend (all-time)
-  const trendPoints=[];
-  let cy=2024,cm=2;
-  while(cy<now.getFullYear()||(cy===now.getFullYear()&&cm<=now.getMonth()+1)){
-    const ms=`${cy}-${String(cm).padStart(2,'0')}`;
-    const total=data.members.reduce((a,m)=>a+data[m].contributions.filter(c=>c.month===ms).reduce((x,y)=>x+Number(y.amt),0),0);
-    trendPoints.push({label:ms,value:total});
-    cm++;if(cm>12){cm=1;cy++;}
-  }
-
-  // Chart 4: Status counts
-  const statusCounts={COMPLETE:0,PARTIAL:0,PENDING:0};
-  if(pm.length){
-    data.members.forEach(m=>{
-      let mC=0;
-      pm.forEach(ms=>{
-        const paid=data[m].contributions.filter(c=>c.month===ms).reduce((x,y)=>x+Number(y.amt),0);
-        if(paid>=getMonthlyTarget(ms))mC++;
-      });
-      if(mC===pm.length)statusCounts.COMPLETE++;
-      else if(mC===0)statusCounts.PENDING++;
-      else statusCounts.PARTIAL++;
-    });
-  }
-
-  return{memberBars,donutInflows,donutOutflows,trendPoints,statusCounts,S};
-}
-
-// ─── MONTHLY REPORT ───────────────────────────
-let reportSection='overview';
-function reportSwitch(){
-  const t=[['overview','📌 Overview'],['savings','👥 Savings'],['loans','🏦 Loans'],['money','💵 Money'],['outlook','🔮 Outlook'],['tools','🧰 Tools']];
-  return`<div class="seg scroll">${t.map(([k,l])=>`<button class="${reportSection===k?'on':''}" onclick="reportSection='${k}';render()">${l}</button>`).join('')}</div>`;
-}
-function rs(k){return`style="display:${reportSection===k?'block':'none'}"`;}
 function svgMulti(series,labels,w,h){
   const padL=58,padR=28,padT=14,padB=26,n=labels.length;
   const all=series.flatMap(s=>s.values),mx=Math.max(...all,1),mn=Math.min(...all,0),rng=(mx-mn)||1;
@@ -1978,167 +1210,6 @@ function outlookParts(){
 }
 function repOutlook(){const p=outlookParts();return`<div class="card"><div class="card-title">🔮 Outlook: the next 6 months</div>${p.say}${p.chart}</div><div class="card"><div class="card-title">Month by month</div>${p.table}</div>`;}
 function repLoans(){const p=loanReportParts();return`<div class="card"><div class="card-title">🏦 What the loans mean for the SACCO</div>${p.say}</div><div class="card"><div class="card-title">Loan by loan</div>${p.chart}${p.table}</div><div class="card">${p.explain}</div>`;}
-function printLoanImpact(title){const p=loanReportParts();return`<div class="print-page"><div class="print-header"><h1>ELITES SACCO</h1><div class="ph-title">Section C.2 — What the loans mean for the SACCO</div><div class="ph-sub">${title}</div></div>${p.say}${p.chart}${p.table}${p.explain}<div class="print-footer">ELITES SACCO — Confidential | Page 4b</div></div>`;}
-function printOutlook(title){const p=outlookParts();return`<div class="print-page"><div class="print-header"><h1>ELITES SACCO</h1><div class="ph-title">Section E — Outlook: the next 6 months</div><div class="ph-sub">${title}</div></div>${p.say}${p.chart}${p.table}<div class="print-footer">ELITES SACCO — Confidential | Page 4c</div></div>`;}
-function repOverview(pm,pt){
-  const rd=buildReportData(pm),S=rd.S,L=loanSummary(),R=rd.memberRows;
-  const c=R.filter(r=>r.status==='COMPLETE').length,p=R.filter(r=>r.status==='PARTIAL').length,n=R.filter(r=>r.status==='PENDING').length;
-  const exp=R.reduce((a,r)=>a+r.expected,0),rate=exp?Math.round(rd.savingsInRange/exp*100):0,over=L.rows.filter(r=>r.b.isOverdue).length,f=v=>Math.round(v).toLocaleString();
-  const k=(l,v,s,col)=>`<div class="kpi"><div class="hs-l">${l}</div><div class="hs-v" style="color:${col||'#111'}">${v}</div><div class="kpi-s">${s}</div></div>`;
-  const bar=`<div style="display:flex;height:22px;border-radius:6px;overflow:hidden;margin:6px 0 4px">${[[c,'#2E7D32'],[p,'#E65100'],[n,'#C62828']].map(([v,col])=>v?`<div style="flex:${v};background:${col};color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">${v}</div>`:'').join('')}</div><div style="font-size:11px;color:#666">Green: paid in full · Orange: paid part · Red: paid nothing</div>`;
-  return`<div class="say"><strong>${pt}</strong><br>• ${c} of ${R.length} members paid in full${p?`, ${p} paid part`:''}${n?`, ${n} paid nothing`:''}.<br>• Collected UGX ${f(rd.savingsInRange)} of UGX ${f(exp)} expected (${rate}%).<br>• ${L.rows.length?`${L.rows.length} loan${L.rows.length>1?'s are':' is'} still open. Members owe UGX ${f(L.out)}, of which UGX ${f(L.intOwed)} is interest not yet paid.${over?` ${over} of them overdue with nothing repaid.`:''}`:'No loans are open right now.'}<br>• The SACCO's net cash position is UGX ${f(S.netCash)}.</div>
-  <div class="kpi-row">${k('Net cash','UGX '+f(S.netCash),'All-time')}${k('Collected',rate+'%','of what was expected',rate>=80?'#2E7D32':rate>=50?'#E65100':'#C62828')}${k('Loans still owed','UGX '+f(L.out),L.rows.length+' open loan(s)','#B08D57')}${k('Paid in full',c+' / '+R.length,'members')}</div>
-  <div class="card"><div class="card-title">Who paid in this period</div>${bar}</div>`;
-}
-function repSavingsCharts(pm){
-  const cd=buildChartData(pm);
-  const bars=svgBar(cd.memberBars,560,cd.memberBars.length*22+40,'Paid by each member in this period');
-  const trend=cd.trendPoints.length>1?svgLine(cd.trendPoints,Math.max(560,cd.trendPoints.length*30),210,'Total saved each month, all members','#B08D57'):'';
-  return`<div class="card"><div class="card-title">📊 Savings picture</div><p class="rnote">Green bars: paid in full. Orange: paid part. Red: paid nothing.</p><div style="overflow-x:auto">${bars}</div><div style="overflow-x:auto;margin-top:14px">${trend}</div></div>`;
-}
-function repMoneyCharts(){
-  const cd=buildChartData([]),S=cd.S;
-  const tIn=S.grossSavings+S.interestCollected+S.membershipFees+S.cashIn,tOut=S.expenses+S.activeLoanPrincipal+S.investments;
-  const blk=(t,sl,tot)=>`<div style="flex:1;min-width:240px"><div class="hs-l">${t}: UGX ${tot.toLocaleString()}</div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px">${svgDonut(sl,70,70,56,16,'','')}<div style="flex:1;min-width:130px">${svgLegend(sl)}</div></div></div>`;
-  return`<div class="card"><div class="card-title">💵 Where the money comes from and where it sits</div><p class="rnote">Left: money that came in. Right: money paid out or lent out (loans are still owed to the SACCO).</p><div style="display:flex;gap:20px;flex-wrap:wrap">${blk('Money in',cd.donutInflows,tIn)}${blk('Money out or lent',cd.donutOutflows,tOut)}</div></div>`;
-}
-function renderMonthlyReport(){
-  const now=calendarDate(),curMs=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-  let pm=[],pt='';
-  if(reportMode==='single'){pm=[reportMonth];pt=`Month: ${reportMonth}`;}
-  else if(reportMode==='range'){pm=reportStart&&reportEnd&&reportStart<=reportEnd?getMonthRange(reportStart,reportEnd):[];pt=`Range: ${reportStart} → ${reportEnd}`;}
-  else{pm=getMonthRange("2024-02",curMs);pt=`All-time`;}
-  let total=0;
-  // Per-month status check: a member is COMPLETE only if EVERY month in pm meets its target
-  function memberPeriodStatus(m){
-    if(!pm.length)return{paid:0,expected:0,shortfall:0,status:'PENDING',monthsComplete:0,monthsPartial:0,monthsPending:0};
-    let paid=0,expected=0,shortfall=0;
-    let mC=0,mP=0,mN=0;
-    pm.forEach(ms=>{
-      const monthPaid=data[m].contributions.filter(c=>c.month===ms).reduce((x,y)=>x+Number(y.amt),0);
-      const monthTarget=getMonthlyTarget(ms);
-      paid+=monthPaid;expected+=monthTarget;
-      const monthGap=Math.max(0,monthTarget-monthPaid);
-      const monthPenalty=calcMonthPenalty(m,ms);
-      shortfall+=monthGap+monthPenalty;
-      if(monthPaid>=monthTarget)mC++;else if(monthPaid>0)mP++;else mN++;
-    });
-    let status;
-    if(mC===pm.length)status='COMPLETE';
-    else if(mC===0&&mP===0)status='PENDING';
-    else status='PARTIAL';
-    return{paid,expected,shortfall,status,monthsComplete:mC,monthsPartial:mP,monthsPending:mN};
-  }
-  const rows=data.members.map(m=>{
-    const r=memberPeriodStatus(m);total+=r.paid;
-    const badge=r.status==='COMPLETE'?'<span class="badge badge-comp">COMPLETE</span>':r.status==='PARTIAL'?'<span class="badge badge-part">PARTIAL</span>':'<span class="badge badge-pend">PENDING</span>';
-    const monthBreakdown=pm.length>1?`<div style="font-size:10px;color:#888;margin-top:2px">${r.monthsComplete}/${pm.length} months met</div>`:'';
-    return`<tr><td>${m}${monthBreakdown}</td><td>UGX ${r.paid.toLocaleString()}</td><td>UGX ${r.expected.toLocaleString()}</td><td style="color:var(--red);font-weight:700">UGX ${r.shortfall.toLocaleString()}</td><td>${badge}</td></tr>`;
-  }).join('');
-  const paidCount=pm.length?data.members.filter(m=>memberPeriodStatus(m).status==='COMPLETE').length:0;
-  const partialCount=pm.length?data.members.filter(m=>memberPeriodStatus(m).status==='PARTIAL').length:0;
-  const pendingCountM=pm.length?data.members.filter(m=>memberPeriodStatus(m).status==='PENDING').length:0;
-  const S=getGlobalStats();
-  return`
-  <!-- SACCO Reports -->
-  <div class="card" style="border:2px solid var(--gold)"><div class="card-title">📅 SACCO Reports & Print Centre</div>
-    <label style="font-size:11px;font-weight:700;margin-bottom:8px;display:block">Report Type</label>
-    <div class="mode-bar">
-      <button class="mode-btn ${reportMode==='single'?'active':''}" onclick="reportMode='single';render()">📆 Single Month</button>
-      <button class="mode-btn ${reportMode==='range'?'active':''}" onclick="reportMode='range';render()">📅 Date Range</button>
-      <button class="mode-btn ${reportMode==='overall'?'active':''}" onclick="reportMode='overall';render()">🗂️ All-Time</button>
-    </div>
-    ${reportMode==='single'?`<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1;min-width:170px"><label>Month</label><input type="month" style="margin:0" value="${reportMonth}" onchange="reportMonth=this.value;render()"></div><button class="print-btn" onclick="printSingleMonth()">🖨️ Print / PDF</button></div>`
-    :reportMode==='range'?`<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1;min-width:140px"><label>Start</label><input type="month" style="margin:0" value="${reportStart}" onchange="reportStart=this.value;render()"></div><div style="flex:1;min-width:140px"><label>End</label><input type="month" style="margin:0" value="${reportEnd}" onchange="reportEnd=this.value;render()"></div><button class="print-btn" onclick="printRange()">🖨️ Print / PDF</button></div>`
-    :`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><p style="font-size:13px;color:#888;flex:1">Feb 2024 to present (${pm.length} months).</p><button class="print-btn" onclick="printOverall()">🖨️ Print / PDF</button></div>`}
-    <div style="background:#fafafa;border:1px solid #f0f0f0;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:12px;color:#888">
-      <strong style="color:#555">${pt}</strong> — ${pm.length} month(s) | Period savings: <strong>UGX ${total.toLocaleString()}</strong> | <span style="color:var(--green)">Complete: ${paidCount}</span> · <span style="color:var(--yellow)">Partial: ${partialCount}</span> · <span style="color:var(--red)">Pending: ${pendingCountM}</span>
-    </div>
-  </div>
-
-  ${reportSwitch()}
-  <div class="rsec" ${rs('overview')}>${repOverview(pm,pt)}</div>
-  <div class="rsec" ${rs('loans')}>${repLoans()}</div>
-  <div class="rsec" ${rs('outlook')}>${repOutlook()}</div>
-  <div class="rsec" ${rs('money')}>${repMoneyCharts()}
-  <!-- Financial Summary -->
-  <div class="card"><div class="card-title">Financial Summary (All-Time)</div>
-    <div class="stat-grid">
-      <div class="stat-box"><div class="stat-label">Net Cash</div><div class="stat-value">UGX ${S.netCash.toLocaleString()}</div></div>
-      <div class="stat-box"><div class="stat-label">Gross Savings</div><div class="stat-value">UGX ${S.grossSavings.toLocaleString()}</div></div>
-      <div class="stat-box" style="border-color:#C8E6C9"><div class="stat-label">Interest Earned</div><div class="stat-value" style="color:var(--green)">UGX ${S.interestCollected.toLocaleString()}</div></div>
-      <div class="stat-box" style="border-color:#BBDEFB"><div class="stat-label">Cash In</div><div class="stat-value" style="color:var(--blue)">UGX ${S.cashIn.toLocaleString()}</div></div>
-      <div class="stat-box" style="border-color:#FFCDD2"><div class="stat-label">Expenses</div><div class="stat-value" style="color:var(--red)">UGX ${S.expenses.toLocaleString()}</div></div>
-      <div class="stat-box" style="border-color:#E1BEE7"><div class="stat-label">Investments</div><div class="stat-value" style="color:#6A1B9A">UGX ${S.investments.toLocaleString()}</div></div>
-      <div class="stat-box" style="border-color:#FFE082"><div class="stat-label">Active Loan Principal</div><div class="stat-value" style="color:var(--yellow)">UGX ${S.activeLoanPrincipal.toLocaleString()}</div></div>
-    </div>
-  </div>
-
-  </div>
-  <div class="rsec" ${rs('savings')}>${repSavingsCharts(pm)}
-  <!-- Member Savings Preview -->
-  <div class="card"><div class="card-title">Member Savings — ${pt}</div>
-    <p style="font-size:11px;color:#aaa;margin-bottom:10px">Status &amp; shortfall reflect the SELECTED PERIOD only. A member is COMPLETE only if every month in the period was fully paid. Shortfall = period gap + period penalties.</p>
-    ${pm.length?`<div class="table-wrap"><table><tr><th>Member</th><th>Paid</th><th>Expected</th><th>Total Shortfall (incl. penalties)</th><th>Status</th></tr>${rows}</table></div>`:'<p style="color:#aaa;font-size:13px">Select a valid period above.</p>'}
-  </div>
-
-  </div>
-  <div class="rsec" ${rs('tools')}>
-  <!-- Dividend Calculator -->
-  <div class="card" style="border:2px solid #1B5E20"><div class="card-title">💰 Year-End Dividend Calculator</div>
-    <p style="font-size:12px;color:#888;margin-bottom:12px">Calculates each member's share of interest collected in a given year, proportional to their savings that year. Interest collected = loan repayments received above the original principal.</p>
-    <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px">
-      <div style="flex:1;min-width:140px"><label>Select Year</label><select onchange="dividendYear=parseInt(this.value);render()">${[2024,2025,2026,2027].map(y=>`<option value="${y}" ${y===dividendYear?'selected':''}>${y}</option>`).join('')}</select></div>
-    </div>
-    ${(()=>{
-      // Total interest collected this year = sum of (repayments above principal) for loans repaid in this year
-      let totalInterestYear=0;
-      const memberSavingsYear={};
-      let totalSavingsYear=0;
-      data.members.forEach(m=>{
-        const ySavings=data[m].contributions.filter(c=>c.month&&c.month.startsWith(String(dividendYear))).reduce((a,b)=>a+Number(b.amt),0);
-        memberSavingsYear[m]=ySavings;totalSavingsYear+=ySavings;
-        // Interest collected this year from this member's loans
-        data[m].loans.filter(l=>l.type==='LOAN').forEach((loan,idx)=>{
-          const principal=Number(loan.amt);
-          const repInYear=data[m].loans.filter(r=>r.type==='REPAYMENT'&&String(r.loanId)===String(idx+1)&&r.date&&r.date.startsWith(String(dividendYear))).reduce((a,r)=>a+Number(r.amt),0);
-          const repAllTime=data[m].loans.filter(r=>r.type==='REPAYMENT'&&String(r.loanId)===String(idx+1)).reduce((a,r)=>a+Number(r.amt),0);
-          // Only count interest portion of repayments in this year
-          const repBefore=repAllTime-repInYear;
-          const interestInYear=Math.max(0,Math.min(repInYear,Math.max(0,repAllTime-principal))-Math.max(0,repBefore-principal));
-          totalInterestYear+=Math.max(0,interestInYear);
-        });
-      });
-      if(totalSavingsYear===0) return `<div class="alert alert-info"><span>ℹ️</span><span>No savings recorded for ${dividendYear}.</span></div>`;
-      const rows=data.members.map(m=>{
-        const share=totalSavingsYear>0?memberSavingsYear[m]/totalSavingsYear:0;
-        const dividend=Math.round(totalInterestYear*share);
-        const pct=(share*100).toFixed(1);
-        return`<tr><td>${m}</td><td>UGX ${memberSavingsYear[m].toLocaleString()}</td><td>${pct}%</td><td style="font-weight:700;color:#2E7D32">UGX ${dividend.toLocaleString()}</td></tr>`;
-      }).join('');
-      return`<div style="background:#f5fff7;border:1px solid #C8E6C9;border-radius:8px;padding:12px 16px;margin-bottom:12px;display:flex;gap:20px;flex-wrap:wrap">
-        <div><div class="stat-label">Total Interest Collected ${dividendYear}</div><div style="font-weight:700;font-size:1.1rem;color:#2E7D32">UGX ${totalInterestYear.toLocaleString()}</div></div>
-        <div><div class="stat-label">Total Savings (Base) ${dividendYear}</div><div style="font-weight:700;font-size:1.1rem">UGX ${totalSavingsYear.toLocaleString()}</div></div>
-      </div>
-      <div class="table-wrap"><table><tr><th>Member</th><th>Savings in ${dividendYear}</th><th>Share %</th><th>Dividend Entitlement</th></tr>${rows}</table></div>
-      <p style="font-size:10.5px;color:#aaa;margin-top:8px">ℹ️ This is a calculation guide. Record actual dividend payments as expenses in Admin Hub.</p>`;
-    })()}
-  </div>
-
-  <!-- All Members Ledger PDF -->
-  <div class="card" style="border:2px solid #333"><div class="card-title">📥 All Members Combined Ledger (PDF)</div>
-    <p style="font-size:12px;color:#888;margin-bottom:12px">Downloads a combined PDF with every member's individual savings timeline and loan summary — each member on their own page(s). Choose a date range to scope the savings data.</p>
-    <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
-      <div style="flex:1;min-width:140px"><label>Start Month</label><input type="month" style="margin:0" value="${allMembersStart}" onchange="allMembersStart=this.value"></div>
-      <div style="flex:1;min-width:140px"><label>End Month</label><input type="month" style="margin:0" value="${allMembersEnd}" onchange="allMembersEnd=this.value"></div>
-      <button class="print-btn" onclick="triggerAllMembersPrint()">📥 Download All Members PDF</button>
-    </div>
-    <p style="font-size:10.5px;color:#aaa;margin-top:8px">ℹ️ Each member's page shows their savings for the selected period. Loan data shown is all-time (current position).</p>
-  </div>
-  </div>`;
-}
-
-// ─── SETTINGS ─────────────────────────────────
 function renderSettings(){
   const ph=getPhoto(user.name);
   const isAdmin=snapshot.admin;
@@ -2152,14 +1223,14 @@ function renderSettings(){
       <input type="number" id="newTarget" value="${curTarget||150000}" style="margin:0;flex:1" min="80000">
       <button class="gold" onclick="saveMonthlyTarget()" style="margin:0;white-space:nowrap">Save Target</button>
     </div>
-    <p style="font-size:10.5px;color:#aaa;margin-bottom:14px">ℹ️ Only applies from <strong>July 2026 onward</strong>. Locked history: Feb–Jul 2024 = UGX 80,000 · Aug 2024–Jun 2026 = UGX 100,000. Current rate set by Q2 2026 meeting: <strong>UGX 150,000</strong>.</p>
+    <p style="font-size:10.5px;color:#627770;margin-bottom:14px">ℹ️ Only applies from <strong>July 2026 onward</strong>. Locked history: Feb–Jul 2024 = UGX 80,000 · Aug 2024–Jun 2026 = UGX 100,000. Current rate set by Q2 2026 meeting: <strong>UGX 150,000</strong>.</p>
 
     <label>Membership Fee (UGX, one-time)</label>
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
       <input type="number" id="newFee" value="${(data.settings&&data.settings.membershipFee)||50000}" style="margin:0;flex:1">
       <button class="gold" onclick="saveMembershipFee()" style="margin:0;white-space:nowrap">Save Fee</button>
     </div>
-    <p style="font-size:10.5px;color:#aaa;margin-bottom:14px">ℹ️ Existing fee records are not affected — only new payments use the new amount.</p>
+    <p style="font-size:10.5px;color:#627770;margin-bottom:14px">ℹ️ Existing fee records are not affected — only new payments use the new amount.</p>
 
     <label>SACCO Payment Details (shown to all members on My Requests page)</label>
     <textarea id="newPayInfo" placeholder="e.g.\nMTN MoMo: 0700-XXX-XXX (Treasurer Name)\nAirtel Money: 0750-XXX-XXX\nBank: Stanbic Bank, Acc 9030012345678\n\nUse your full name as reference." style="min-height:100px;margin-bottom:6px">${(data.settings&&data.settings.paymentInfo)||''}</textarea>
@@ -2168,15 +1239,15 @@ function renderSettings(){
     <div class="divider"></div>
     ${healthPanel()}
   `:'';
-  return`<div class="card" style="max-width:520px"><div class="card-title">🔐 My Settings</div>
+  return`<div class="card" style="max-width:820px;margin-inline:auto"><div class="card-title">🔐 My Settings</div>
     <div style="text-align:center;margin-bottom:18px">
-      <div class="photo-preview">${ph?`<img src="${ph}" alt="${user.name}">`:'👤'}</div>
+      <div style="margin:8px auto">${avatar(user.name,78)}</div>
       <div style="font-weight:700;margin-bottom:8px">${user.name}</div>
-      <label style="cursor:pointer;display:inline-block"><span style="padding:8px 16px;background:var(--gold);color:#111;border-radius:8px;font-weight:600;font-size:12px;display:inline-block">📷 ${ph?'Change':'Upload'} My Photo</span><input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="uploadMyPhoto(event)"></label>
+      <label style="cursor:pointer;display:inline-block"><span class="textlink">${icon('Camera',16)} ${ph?'Change':'Upload'} my photo</span><input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="uploadMyPhoto(event)"></label>
       ${ph?`<br><button class="del" style="margin-top:8px" onclick="removeMyPhoto()">Remove Photo</button>`:''}
     </div>
     <div class="divider"></div>
-    <p>Your personal code is private. Contact the chairperson to replace it or disable access.</p>
+    ${passwordPanel()}
     ${adminSection}
   </div>`;
 }
@@ -2198,7 +1269,7 @@ function renderEditModal(){
   else if(cat==='C')fields=`<label>Amount</label><input type="number" id="eAmt" value="${entry.amt}"><label>Date</label><input type="date" id="eDate" value="${entry.date}"><label>Source</label><input type="text" id="eDesc" value="${attr(entry.source)}">`;
   else fields=`<label>Amount</label><input type="number" id="eAmt" value="${entry.amt}"><label>Date</label><input type="date" id="eDate" value="${entry.date}"><label>Description</label><input type="text" id="eDesc" value="${attr(entry.reason)}">`;
   const loanBox=(cat==='L'&&entry.type==='LOAN')?`<div style="border:1px solid #e6e6e6;background:#fafafa;border-radius:8px;padding:10px 12px;margin:10px 0"><div style="font-size:12px;font-weight:700;margin-bottom:4px">Loan status</div><div style="font-size:11.5px;color:#666;margin-bottom:8px">${entry.manualStatus==='COMPLETE'?'Marked complete by hand. The system is ignoring its own balance for this loan.':'The system works out the balance by itself. If it is wrong, mark the loan complete.'}</div>${entry.manualStatus==='COMPLETE'?`<button class="ghost full" onclick="reopenLoan('${mem}',${idx})">Reopen (back to automatic)</button>`:`<button class="full" style="background:var(--green)" onclick="setLoanComplete('${mem}',${idx})">Mark loan as complete</button>`}</div>`:'';
-  return`<div class="modal-overlay" onclick="closeEdit(event)"><div class="modal"><button class="modal-close" onclick="editModalData=null;render()">✕</button><div style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:4px">Edit Entry</div><p style="font-size:12px;color:#aaa;margin-bottom:14px">${labels[cat]}${mem?' — '+mem:''}</p>${fields}${loanBox}<button class="gold full" onclick="saveEdit()" style="margin-top:6px">💾 Save Changes</button></div></div>`;
+  return`<div class="modal-overlay" onclick="closeEdit(event)"><div class="modal"><button class="modal-close" onclick="editModalData=null;render()">✕</button><div style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:4px">Edit Entry</div><p style="font-size:12px;color:#627770;margin-bottom:14px">${labels[cat]}${mem?' — '+mem:''}</p>${fields}${loanBox}<button class="gold full" onclick="saveEdit()" style="margin-top:6px">💾 Save Changes</button></div></div>`;
 }
 function closeEdit(e){if(e.target.classList.contains('modal-overlay')){editModalData=null;render();}}
 function saveEdit(){

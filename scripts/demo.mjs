@@ -7,23 +7,26 @@ import edge from '../worker/index.mjs';
 
 export async function demo(port=0) {
   const f=await fixture();
-  const memberCode=(await f.call({kind:'issue',member})).code;
+  const memberCode='b'.repeat(48);
+  const {digest}=await import('../worker/index.mjs');
+  await f.storage.put('keys',{[member]:await digest(memberCode)});
   f.env.LEDGER={get:()=>f.worker,idFromName:n=>n};
   const server=createServer(async(req,res)=>{
     try{
       if(req.headers.host!==new URL(f.env.APP_ORIGIN).host) {res.writeHead(403).end();return;}
+      req.url=req.url.split('?')[0];
       if(req.url==='/v1'){
         const chunks=[];for await (const c of req)chunks.push(c);
         const request=new Request(f.env.APP_ORIGIN+'/v1',{method:req.method,headers:req.headers,body:Buffer.concat(chunks)});
         const reply=await edge.fetch(request,f.env);
         res.writeHead(reply.status,Object.fromEntries(reply.headers));res.end(await reply.text());return;
       }
-      if(!['/','/index.html','/portal.js','/config.js'].includes(req.url)) {res.writeHead(404).end();return;}
+      if(!['/','/index.html','/portal.js','/config.js','/identity.js','/reports.js','/report-data.js','/design.js','/design.css','/reports.css','/icons.js','/zip.js'].includes(req.url)) {res.writeHead(404).end();return;}
       const js=req.url.endsWith('.js');
       let file=await readFile(new URL('..'+(req.url==='/'?'/index.html':req.url),import.meta.url),'utf8');
       if(req.url==='/config.js')file='const WORKER_ORIGIN="";';
       if(!js)file=file.replace(/<link href="https:.*?>/g,'').replace('Private member portal','Practice mode · synthetic records only');
-      res.writeHead(200,{'Content-Type':(js?'text/javascript':'text/html')+'; charset=utf-8','Cache-Control':'no-store'});res.end(file);
+      res.writeHead(200,{'Content-Type':(js?'text/javascript':req.url.endsWith('.css')?'text/css':'text/html')+'; charset=utf-8','Cache-Control':'no-store'});res.end(file);
     }catch {res.writeHead(500).end();}
   });
   await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve));

@@ -16,8 +16,9 @@ const assert=require('node:assert/strict');
       return p;
     };
     const login=async(p,key)=>{
+      await p.evaluate(()=>loginTab('legacy'));
       await p.fill('#accessCode',key);
-      await p.click('form button');
+      await p.click('#enterForm button[type=submit]');
       await p.waitForSelector('#appShell');
       await p.waitForFunction(()=>!busy);
     };
@@ -28,6 +29,25 @@ const assert=require('node:assert/strict');
     for(const t of ['requests','minutes','settings','members','ledger','monthly','audit','activity','approvals','admin']){
       await tab(p,t);assert(await p.locator('.page-head').count(),t);
     }
+    await tab(p,'monthly');
+    await p.selectOption('#rPreset',{label:'2025'});
+    assert.match(await p.innerText('.r-banner'),/Annual report · 2025/);
+    await p.fill('#rFrom','2026-07-17');
+    await p.fill('#rTo','2026-08-16');
+    assert.equal(await p.locator('#reportContent').isVisible(),false);
+    await p.click('#rApply');
+    await p.evaluate(()=>{repOutlook();repLoans();});
+    assert.equal(await p.evaluate(()=>getStatement().summary.balance),105000);
+    for(const title of ['Savings','Loans','Operations','Governance','Transactions','Review']){
+      await p.locator('.r-tabs').getByText(title,{exact:true}).click();
+      assert(await p.locator('.r-sheet').count());
+    }
+    await p.selectOption('#rMember','Example Member');
+    await p.click('#rApply');
+    assert.equal(await p.locator('.r-future').count(),0);
+    assert.equal(await p.evaluate(()=>getStatement().person),'Example Member');
+    assert(!await p.evaluate(()=>JSON.stringify(reportSheets(getStatement())).includes(data.members[0])));
+    await tab(p,'admin');
     assert.equal(await p.evaluate(()=>getMonthlyTarget('2026-08')),100000);
     assert.equal(await p.evaluate(()=>getMemberLoanDebt('Example Member')),0);
     await p.evaluate(()=>{postMode='bulk';render();});
@@ -76,10 +96,21 @@ const assert=require('node:assert/strict');
     await login(m,memberCode);
     assert.equal(await m.evaluate(()=>data.members.length),1);
     assert.equal(await m.locator('.sb-item:has-text("Post Entries")').count(),0);
-    for(const t of ['dashboard','activity','minutes','settings','ledger','requests']) {
+    for(const t of ['dashboard','monthly','activity','minutes','settings','ledger','requests']) {
       await tab(m,t);
       assert.equal(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,t);
     }
+    await tab(m,'monthly');
+    assert.equal(await m.locator('#rMember').count(),0);
+    assert.equal(await m.evaluate(()=>getStatement().person),'Example Member');
+    await m.evaluate(()=>{window.print=()=>{};printReport()});
+    assert.match(await m.textContent('#printArea'),/Member statement/);
+    assert(!(await m.textContent('#printArea')).includes('Admin only'));
+    assert(!(await m.textContent('#printArea')).includes(f.record.members[0]));
+    await m.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+    const dl=m.waitForEvent('download');await m.click('#excelReport');
+    assert.match((await dl).suggestedFilename(),/^Elites_statement_.*[.]xlsx$/);
+    await tab(m,'requests');
     const png=Buffer.from(await m.evaluate(()=>{
       const c=document.createElement('canvas');c.width=600;c.height=1000;
       c.getContext('2d').fillText('Payment proof',60,60);
@@ -136,19 +167,31 @@ const assert=require('node:assert/strict');
     const invite='c'.repeat(48);
     f.env.OWNER_HASH='invite-v1:'+(Date.now()+60000)+':'+await digest('elites-invite-v1:'+invite);
     const fresh=await make(390);
-    await fresh.fill('#accessCode',invite);await fresh.click('form button');
-    await fresh.waitForSelector('#codeDialog');
-    const personal=await fresh.getByLabel('New personal code').inputValue();
-    assert.equal(personal.length,48);
-    await fresh.fill('#confirmCode',invite);await fresh.click('button:has-text("Activate and sign in")');
-    assert.match(await fresh.innerText('#codeDialog [role=alert]'),/differ/);
-    await fresh.fill('#confirmCode',personal);await fresh.click('button:has-text("Activate and sign in")');
+    const submit=async()=>{await fresh.click('#enterForm button[type=submit]');await fresh.waitForFunction(()=>!busy);};
+    await fresh.getByRole('button',{name:'Use a code',exact:true}).click();
+    await fresh.fill('#accessCode',invite);await submit();
+    const account=await fresh.inputValue('#setupName');
+    const pass='Example for local testing only';
+    await fresh.fill('#newPass',pass);await fresh.fill('#repeatPass','does not match');await submit();
+    assert.match(await fresh.innerText('#loginError'),/do not match/);
+    await fresh.fill('#repeatPass',pass);await submit();
     await fresh.waitForSelector('#appShell');
-    assert(await fresh.evaluate(()=>snapshot.owner));
+    assert(await fresh.evaluate(()=>snapshot.owner&&session.password));
     await fresh.evaluate(()=>logout());
-    await login(fresh,personal);
+    await fresh.fill('#memberName',account.toLowerCase());await fresh.fill('#password',pass);await submit();
+    await fresh.waitForSelector('#appShell');
+    await tab(fresh,'settings');
+    await fresh.click('.pass-panel summary');
+    await fresh.fill('#currentPass',pass);
+    for(const key of ['#newPass','#repeatPass'])await fresh.fill(key,pass+' again');
+    await fresh.click('.pass-panel button[type=submit]');
+    await fresh.waitForFunction(()=>!busy);
+    assert.equal(await fresh.evaluate(()=>!!user&&!!session?.password),true);
     assert.equal((await f.call(undefined,invite)).status,401);
+    await fresh.evaluate(()=>logout());
+    await fresh.fill('#memberName',account);await fresh.fill('#password',pass+' again');await submit();
+    await fresh.waitForSelector('#appShell');
     assert.deepEqual(errors,[]);
-    console.log('PASS desktop & mobile, roles, targets, loans, cancel bulk, stale write, minutes, recovery preview, reconciliation, offline retry, duplicate, request/approval, sign out');
+    console.log('PASS desktop & mobile, passwords, reports, exports, roles, targets, loans, cancel bulk, stale write, minutes, recovery preview, reconciliation, offline retry, duplicate, request/approval, sign out');
   }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

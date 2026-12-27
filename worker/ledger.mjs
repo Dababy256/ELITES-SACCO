@@ -127,7 +127,7 @@ export function view(d, actor) {
   if (isAdmin(actor)) return d;
   const mine = r => r.member === actor;
   const {monthlyTarget,membershipFee,targetOverrides,paymentInfo,closedThrough}=d.settings;
-  return {members:[actor], [actor]:{loans:d[actor].loans,contributions:d[actor].contributions},
+  return {members:[actor], [actor]:{loans:d[actor].loans,contributions:d[actor].contributions,...(d[actor].joinedOn?{joinedOn:d[actor].joinedOn}:{})},
     requests:d.requests.filter(mine),membershipFees:d.membershipFees.filter(mine),waivers:d.waivers.filter(mine),
     editLog:d.editLog.filter(mine),photos:{[actor]:d.photos[actor]||null},minutes:d.minutes,
     settings:{monthlyTarget,membershipFee,targetOverrides,paymentInfo,closedThrough},
@@ -262,8 +262,8 @@ export function apply(d,actor,cmd,minutesEditor=false) {
         switch(a.mode) {
           case 'complete': updated.manualStatus='COMPLETE';updated.manualAt=today;updated.manualBy=actor;break;
           case 'reopen': delete updated.manualStatus;delete updated.manualAt;delete updated.manualBy;break;
-          case 'freeze': updated.frozenTotal=amount(a.frozenTotal);break;
-          case 'unfreeze': delete updated.frozenTotal;break;
+          case 'freeze': updated.frozenTotal=amount(a.frozenTotal);updated.frozenAt=today;break;
+          case 'unfreeze': delete updated.frozenTotal;delete updated.frozenAt;break;
           default:check(false);
         }
       }
@@ -318,8 +318,8 @@ export function apply(d,actor,cmd,minutesEditor=false) {
     case 'addMember': {
       allow(actor===OWNER);
       const m=name(a.member);
-      check(!Object.hasOwn(d,m) && !d.members.some(x=>x.toLowerCase()===m.toLowerCase()),'Member already exists.');
-      d.members.push(m);d[m]={contributions:[],loans:[]};
+      check(!Object.hasOwn(d,m) && !d.members.some(x=>x.normalize('NFC').replace(/\s+/gu,' ').toLowerCase()===m.normalize('NFC').replace(/\s+/gu,' ').toLowerCase()),'Member already exists.');
+      d.members.push(m);d[m]={contributions:[],loans:[],joinedOn:today};
       if(a.photo) d.photos[m]=image(a.photo,85000);
       log('ADD','member',m,null,{name:m});break;
     }

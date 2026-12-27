@@ -42,6 +42,12 @@ export async function fixture(){
       headers:{Authorization:'Bearer '+key},body:JSON.stringify(p)}));
     return {status:r.status,...await r.json()};
   };
+  f.issue=async (name,minutesEditor=false)=>{
+    const {code}=await f.call({kind:'issue',member:name,minutesEditor});
+    const result=await f.call({kind:'enroll',password:'Sample suite river glass pencil'},code);
+    if(result.status!==200)throw Error(result.error);
+    return result.token;
+  };
   f.command=async (kind,args,key=code)=>({kind,args,revision:(await f.call(undefined,key)).revision,id:crypto.randomUUID()});
   f.submit=async (kind,args,key=code)=>f.call(await f.command(kind,args,key),key);
   return f;

@@ -1,3 +1,4 @@
+import {Access} from './access.mjs';
 import {apply,validate,totals,view,isAdmin,OWNER,Problem,check,allow,object,day} from './ledger.mjs';
 import {bytes,pack,unpack,isPacked,MAX_RAW,canonical as stable} from './packing.mjs';
 
@@ -27,7 +28,7 @@ export default {
       let stage='service';
       try{
         const r=await stub(env).fetch('https://internal/health');
-        if(r.ok)return reply({service:'Elites SACCO',mode:env.WRITE_ENABLED==='yes'?'active':'read-only',initialBackup:'verified'});
+        if(r.ok)return reply({service:'Elites SACCO',mode:env.WRITE_ENABLED==='yes'?'active':'read-only',initialBackup:'verified',access:'password-v1'});
         // Never forward a provider response, account name or ledger details to this public route.
         const error=(await r.json()).error;
         if(error==='Service configuration incomplete.')stage='configuration';
@@ -85,7 +86,7 @@ export async function jsonbin(env,record) {
 
 export class Ledger {
   constructor(ctx,env) {
-    this.store=ctx.storage;this.env=env;
+    this.store=ctx.storage;this.env=env;this.access=new Access(ctx.storage,env);
     // Requests can interleave across network awaits in a Durable Object.
     this.tail=Promise.resolve();
     this.bin=record=>jsonbin(env,record);
@@ -98,27 +99,31 @@ export class Ledger {
       if(path==='/health')payload={kind:'systemHealth'};
       else if(!daily) {
         code=req.headers.get('Authorization')?.match(/^Bearer ([a-f0-9]{48})$/)?.[1];
-        check(code,'Check your access code.',401);
+
         const raw=await req.text();
         check(enc.encode(raw).length<=320000,'Request too large.',413);
         payload=JSON.parse(raw);check(object(payload),'Invalid request.',400);
+        check(code || payload.kind==='login','Check your sign-in details.',401);
       }
     } catch(e) {return failure(e instanceof SyntaxError?new Problem(400,'Invalid JSON.'):e);}
-    const op=this.tail.then(()=>this.run(payload,code,daily));
+    const op=this.tail.then(()=>this.run(payload,code,daily,req.headers.get("CF-Connecting-IP")||"local"));
     this.tail=op.then(()=>{},()=>{});
     try{return reply(await op);}catch(e){return failure(e);}
   }
   async identify(code) {
     const h=await digest(code);
     const invite=invitation(this.env);
-    if(!invite && h===this.env.OWNER_HASH) return OWNER;
+    if(!invite && h===this.env.OWNER_HASH){
+      check((await this.access.accounts())[OWNER]?.seed!==this.access.seed(OWNER),'Code already used.',401);
+      return OWNER;
+    }
     if(invite){
       const owner=await this.store.get('owner');
       if(owner?.invitation===invite[2] && owner.hash===h)return OWNER;
     }
     const keys=await this.store.get('keys')||{};
     const member=Object.keys(keys).find(m=>keys[m]===h);
-    check(member && member!==OWNER,'Access code invalid or revoked.',401);
+    check(member && member!==OWNER,'Sign in again or check your code.',401);
     return member;
   }
   async activation(p,code,invite){
@@ -158,13 +163,10 @@ export class Ledger {
     const {d}=await this.current();
     allow(d.members.includes(m));
     const keys=await this.store.get('keys')||{};
-    const code=p.kind==='issue'?hex(crypto.getRandomValues(new Uint8Array(24))):null;
-    if(code) keys[m]=await digest(code);else delete keys[m];
-    const minutesEditors=new Set(await this.store.get('minutesEditors')||[]);
-    if(code && p.minutesEditor===true && !isAdmin(m)) minutesEditors.add(m);else minutesEditors.delete(m);
-    const event={when:now(),by:actor,member:m,action:p.kind,minutesEditor:minutesEditors.has(m)};
-    await this.store.put({keys,minutesEditors:[...minutesEditors],['access:'+event.when+':'+crypto.randomUUID()]:event});
-    return {code,minutesEditors:[...minutesEditors]};
+    const issue=p.kind==='issue';
+    const editors=new Set(await this.store.get('minutesEditors')||[]);
+    if(issue && p.minutesEditor===true && !isAdmin(m))editors.add(m);else editors.delete(m);
+    return this.access.replace(m,issue,keys,[...editors]);
   }
   async snapshot(d,rev,type) {
     const time=now(),date=day(),key=type+':'+(type==='daily'?date:time+':'+crypto.randomUUID());
@@ -217,6 +219,8 @@ export class Ledger {
       paused:!!intent,readOnly:this.env.WRITE_ENABLED!=='yes',
       imageBudget:Math.max(0,Math.min(120000,Math.floor((this.limit-storedBytes-reserve-4000)/1000)*1000))};
     if(isAdmin(actor)) {
+      result.finance=d.members.find(m=>m!==OWNER && isAdmin(m));
+      result.chair=OWNER;
       const snapshots=await this.store.get('snapshots')||[];
       result.health={bytes:storedBytes,plainBytes:bytes(d),compressed,limit:this.limit,lastBackup:snapshots[0]?.time,
         daily:snapshots.find(s=>s.key.startsWith('daily:'))?.time,
@@ -225,13 +229,13 @@ export class Ledger {
         result.minutesEditors=minutesEditors;
         result.snapshots=snapshots;
         result.pending=intent && {id:intent.id,when:intent.when,actor:intent.actor,changes:intent.changes};
-        result.finance=d.members.find(m=>m!==OWNER && isAdmin(m));
-        result.active=Object.keys(await this.store.get('keys')||{});
+        result.accessModes=await this.access.modes(d.members);
+        result.active=d.members.filter(m=>m!==OWNER&&result.accessModes[m]!=='Disabled');
       }
     }
     return result;
   }
-  async run(p,code,daily) {
+  async run(p,code,daily,ip) {
     const env=this.env;
     this.limit=Number(env.BIN_LIMIT_BYTES||100000);
     check(/^[a-f0-9]{24}$/i.test(env.JSONBIN_ID) && env.JSONBIN_ACCESS_KEY &&
@@ -249,9 +253,19 @@ export class Ledger {
         return {ok:true};
       } catch (e) {await this.store.put('job',{ok:false,time:now()});throw e;}
     }
+    if(p.kind==='login')return this.access.login(p,ip);
     const invite=invitation(env);
+    if(['setupInfo','enroll'].includes(p.kind))
+      return this.access.setup(p,code,invite,()=>this.identify(code),()=>this.current());
     if(invite && await digest('elites-invite-v1:'+code)===invite[2])return this.activation(p,code,invite);
-    const actor=await this.identify(code);
+    const signed=await this.access.session(code,p.kind==='logout');
+    if(p.kind==='logout')return {ok:true};
+    if(p.kind==='keepAlive'){check(!!signed,'Session ended. Please sign in again.',401);return {ok:true};}
+    const actor=signed||await this.identify(code);
+    if(p.kind==='changePassword'){
+      allow(!!signed);
+      return this.access.change(actor,p,ip);
+    }
     if(!priorBin) await this.store.put('bin',env.JSONBIN_ID);
     if(['issue','revoke'].includes(p.kind)) return this.manage(actor,p);
     // Remains usable by the owner during a JSONBin outage.

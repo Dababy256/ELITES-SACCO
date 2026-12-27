@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');
   f.record.minutes.push({date:'2026-02-01',title:'Test records',body:'Minutes. '.repeat(9000)});
   f.env.EXPECTED_IMPORT_HASH=(await import('../scripts/prepare.mjs')).prepare(f.record).summary.revision;
   const mf=new Miniflare(convertV4MiniflareOptions({
-    modules:true,scriptPath:'dist/index.js',compatibilityDate:'2025-09-01',
+    modules:true,compatibilityFlags:['nodejs_compat'],scriptPath:'dist/index.js',compatibilityDate:'2025-09-01',
     bindings:f.env,durableObjects:{LEDGER:{className:'Ledger',useSQLite:true}},
     outboundService:async req=>{
       assert.equal(new URL(req.url).hostname,'api.jsonbin.io');
@@ -24,19 +24,23 @@ const assert=require('node:assert/strict');
   try{
     const call=async(body={kind:'read'},key=code)=>{
       const r=await mf.dispatchFetch('https://example.org/v1',{method:'POST',headers:{
-        Origin:f.env.APP_ORIGIN,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+        Origin:f.env.APP_ORIGIN,...(key?{Authorization:'Bearer '+key}:{}),'Content-Type':'application/json'},body:JSON.stringify(body)});
       assert.equal(r.headers.get('Access-Control-Allow-Origin'),f.env.APP_ORIGIN);
       return {status:r.status,...await r.json()};
     };
     const health=await mf.dispatchFetch('https://example.org/health');
-    assert.deepEqual(await health.json(),{service:'Elites SACCO',mode:'active',initialBackup:'verified'});
+    assert.deepEqual(await health.json(),{service:'Elites SACCO',mode:'active',initialBackup:'verified',access:'password-v1'});
     const r=await call();
     assert.equal(r.status,200,r.error);
     const a={kind:'post',revision:r.revision,args:{member,type:'S',date:'2026-11-01',month:'2026-11',amt:150000}};
     const responses=await Promise.all([1,2].map(()=>call({...a,id:crypto.randomUUID()})));
     assert.deepEqual(responses.map(x=>x.status).sort(),[200,409],responses.map(x=>x.error).join(','));
     const m=await call({kind:'issue',member});
-    assert.equal((await call(undefined,m.code)).data.members.length,1);
+    const setup=await call({kind:'enroll',password:'Test proof of saving entries'},m.code);
+    assert.equal(setup.status,200,setup.error);
+    assert.equal((await call(undefined,setup.token)).data.members.length,1);
+    const auth=await call({kind:'login',name:member,password:'Test proof of saving entries'},null);
+    assert.equal(auth.status,200,auth.error);
     const worker=await mf.getWorker();
     await worker.scheduled({cron:'15 21 * * *'});
     const saved=await call();

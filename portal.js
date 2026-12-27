@@ -20,12 +20,15 @@ const codec=new TextEncoder();
 let session=null, snapshot=null, draft=null, busy=false, retryTimer, lastActivity=Date.now();
 let statusNote='',canRetry=false,attempt=0;
 
-async function api(payload,token=session?.token) {
-  if(!apiURL || !token) throw Error('The secure service has not been configured.');
+async function api(payload,token=session?.token,keepalive=false) {
+  if(!apiURL || (!token&&payload.kind!=='login')) throw Error('The secure service has not been configured.');
   const response=await fetch(apiURL,{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
-    redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+    redirect:'error',keepalive,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
     body:JSON.stringify(payload),signal:AbortSignal.timeout(36000)});
   const result=await response.json();
+  if(response.status===401&&session?.token===token&&!['changePassword','logout'].includes(payload.kind)){
+    logout(true);byId('loginError').textContent='Session ended. Sign in again on this tab to check any unconfirmed entry.';
+  }
   if(!response.ok) throw Object.assign(Error(result.error||'Service error.'),{status:response.status});
   return result;
 }
@@ -44,81 +47,33 @@ function setBusy(value) {
   if(value) showToast('Please wait…','info');
   else if(byId('toast')?.textContent==='Please wait…') byId('toast').remove();
 }
-async function signIn(e) {
-  e.preventDefault();if(busy)return;
-  const token=field('accessCode').trim();
-  if(!/^[a-f0-9]{48}$/.test(token)) return byId('loginError').textContent='Paste your personal 48-character access code.';
-  setBusy(true);
-  try {
+async function draftSlot(keyMaterial){
+    const slot=await crypto.subtle.digest('SHA-256',codec.encode('slot-v1:'+apiURL+':'+keyMaterial));
+    return 'elites:'+location.pathname+':'+Array.from(new Uint8Array(slot).slice(0,12)).join('.');
+}
+async function enterPortal(auth) {
+    const token=auth.token,keyMaterial=auth.draftKey||token;
     const r=await api({kind:'read'},token);
-    const raw=await crypto.subtle.digest('SHA-256',codec.encode('draft-v1:'+token));
+    const raw=await crypto.subtle.digest('SHA-256',codec.encode('draft-v1:'+keyMaterial));
     const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
-    const slot=await crypto.subtle.digest('SHA-256',codec.encode('slot-v1:'+apiURL+':'+token));
-    const id='elites:'+location.pathname+':'+Array.from(new Uint8Array(slot).slice(0,12)).join('.');
-    session={token,key,id};adopt(r);
-    reportMonth=localDay().slice(0,7);reportStart=allMembersStart='2024-02';reportEnd=allMembersEnd=reportMonth;
+    const id=await draftSlot(keyMaterial);
+    session={token,key,id,password:!!auth.draftKey};adopt(r);
     activeTab='dashboard';lastActivity=Date.now();
     let stored;
     try{stored=sessionStorage.getItem(id);}catch{}
-    if(stored) {
+    if(stored)try {
       const box=JSON.parse(stored);
       const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(box.iv)},key,new Uint8Array(box.body));
       draft=JSON.parse(new TextDecoder().decode(plain));
       canRetry=true;statusNote='Recovered an unconfirmed change. Verify it before retrying.';
-    }
-    render();
-  } catch(err) {
-    if(err.status===428){beginActivation(token);return;}
-    const message=err.status?err.message:'Unable to load verified records. Check the connection or contact the chairperson.';
-    logout(true);byId('loginError').textContent=message;
-  } finally {setBusy(false);}
-}
-function beginActivation(invite) {
-  // Only the digest is submitted during activation. Save the personal code before approving.
-  const hex=a=>Array.from(a,n=>n.toString(16).padStart(2,'0')).join('');
-  const personal=hex(crypto.getRandomValues(new Uint8Array(24)));
-  byId('accessCode').value='';
-  const dialog=document.createElement('dialog');
-  dialog.id='codeDialog';
-  dialog.innerHTML=`<h3>Activate chairperson access</h3>
-    <p>Save this new code in your password manager. You will need it at every sign-in.</p>
-    <input aria-label="New personal code" readonly spellcheck="false" autocomplete="off">
-    <button class="ghost" type="button">Copy code</button>
-    <form><label for="confirmCode">Paste your saved code to confirm</label>
-    <input id="confirmCode" type="password" autocomplete="off" required>
-    <p role="alert"></p><button class="gold full" type="submit">Activate and sign in</button>
-    <button class="ghost full" type="button">Cancel</button></form>`;
-  const input=dialog.querySelector('input'),copy=dialog.querySelector('button'),
-    form=dialog.querySelector('form'),alert=form.querySelector('[role=alert]');
-  input.value=personal;
-  copy.onclick=async()=>{
-    input.select();
-    try{await navigator.clipboard.writeText(personal);copy.textContent='Copied';}
-    catch{copy.textContent='Select and copy the code manually';}
-  };
-  dialog.oncancel=e=>{if(busy)e.preventDefault();};
-  dialog.onclose=()=>dialog.remove();
-  form.lastElementChild.onclick=()=>{if(!busy)dialog.close();};
-  form.onsubmit=async e=>{
-    e.preventDefault();
-    if(busy)return;
-    if(byId('confirmCode').value.trim()!==personal){alert.textContent='The two codes differ. Copy the new code again.';return;}
-    setBusy(true);dialog.inert=true;
-    try{
-      const newHash=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',codec.encode(personal))));
-      const result=await api({kind:'activate',newHash},invite);
-      if(!result.activated)throw Error();
-    }catch{
-      alert.textContent='Activation could not be confirmed. Keep your new code. Cancel and try signing in with it first.';
-      return;
-    }finally{setBusy(false);dialog.inert=false;}
-    dialog.close();byId('accessCode').value=personal;
-    await signIn(e);
-  };
-  document.body.append(dialog);dialog.showModal();
+    }catch{statusNote='An unreadable draft remains in this tab. Verify the ledger before posting.';draft={args:{},kind:'unreadable',id:'unknown'};canRetry=false;}
+    resetReport();render();
 }
 function logout(force=false) {
   if(busy&&!force)return;
+  if(session?.password)api({kind:'logout'},session.token,true).catch(()=>{});
+  resetReport();loginMode='password';setupToken=null;
+  document.querySelectorAll('dialog').forEach(d=>d.remove());
   clearTimeout(retryTimer);
   session=user=snapshot=draft=lastSelectedMember=approveModal=editModalData=viewingScreenshot=_rqShot=_nmp=null;
   data={};statusNote=auditSearch='';attempt=0;canRetry=false;expandedMinutes={};requestType='S';activeTab='dashboard';
@@ -127,6 +82,11 @@ function logout(force=false) {
 }
 for(const evt of ['pointerdown','keydown','touchstart']) window.addEventListener(evt,()=>lastActivity=Date.now(),{passive:true});
 setInterval(()=>{if(user && !busy && Date.now()-lastActivity>15*60000)logout();},15000);
+// Keep an active form alive without using the JSONBin request quota.
+setInterval(()=>{
+  if(user&&session?.password&&!busy&&navigator.onLine&&Date.now()-lastActivity<4*60000&&document.visibilityState==='visible')
+    api({kind:'keepAlive'}).catch(()=>{});
+},4*60000);
 window.addEventListener('pagehide',()=>{if(!busy)logout(true);});
 window.addEventListener('pageshow',e=>{if(e.persisted)logout(true);});
 window.addEventListener('beforeunload',e=>{if(draft || busy){e.preventDefault();e.returnValue='';}});
@@ -161,6 +121,7 @@ async function retry(first=false) {
     adopt(r);forget();ok=true;
     render();showToast('Confirmed · '+ref.slice(0,8));
   } catch(err) {
+    if(!session)return;
     if(ok){showToast('Saved. Reload to display the update.','warn');return;}
     if([400,403,413,422].includes(err.status)) {
       forget();showToast(err.message,'danger');return;
@@ -180,7 +141,7 @@ async function task(fn) {
   if(!session||busy)return;
   setBusy(true);
   try {await fn();}
-  catch(e){showToast(e.status?e.message:'Connection interrupted. Verify before repeating.','danger');}
+  catch(e){if(session)showToast(e.status?e.message:'Connection interrupted. Verify before repeating.','danger');}
   finally{setBusy(false);}
 }
 function refresh() {
@@ -228,17 +189,18 @@ function exportJournal(){
 }
 function codeFor(member,revoke=false) {
   const minutesEditor=!revoke && member!==snapshot.finance && confirm('Should '+member+' also manage meeting minutes? OK grants minutes access. Cancel gives standard member access.');
-  if(!confirm((revoke?'Disable access for ':'Replace all previous access codes for ')+member+'? Financial history will stay intact.'))return;
+  if(!confirm((revoke?'Disable access for ':'Invalidate existing sign-ins and issue a 48-hour setup code for ')+member+'? Financial history will stay intact.'))return;
   return task(async()=>{
     const result=await api({kind:revoke?'revoke':'issue',member,minutesEditor});
     snapshot.minutesEditors=result.minutesEditors;
+    snapshot.accessModes[member]=revoke?'Disabled':'Invited';
     snapshot.active=snapshot.active.filter(m=>m!==member);
     if(!revoke)snapshot.active.push(member);
     render();
     if(revoke) return showToast('Access disabled.');
     const dialog=document.createElement('dialog');dialog.id='codeDialog';
-    dialog.innerHTML='<h3>New personal access code</h3><p></p><input readonly aria-label="New access code"><button class="gold">Copy</button> <button class="ghost">Close</button>';
-    dialog.querySelector('p').textContent=member+' · Shown once. Share privately with this member only.';
+    dialog.innerHTML='<h3>Single-use setup code</h3><p></p><input readonly aria-label="New access code"><button class="gold">Copy</button> <button class="ghost">Close</button>';
+    dialog.querySelector('p').textContent=member+' · Expires '+localTime(result.until)+' EAT. Share privately with this member only.';
     dialog.querySelector('input').value=result.code;
     dialog.querySelector('button').onclick=async()=>{
       dialog.querySelector('input').select();

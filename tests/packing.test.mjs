@@ -39,7 +39,7 @@ test('read, submit, retry, restart, and download stay consistent with a compress
 });
 test('images cannot consume the remaining posting reserve',async()=>{
   const f=await fixture();f.env.BIN_LIMIT_BYTES='15000';
-  const key=(await f.call({kind:'issue',member})).code;
+  const key=await f.issue(member);
   const r=await f.call(undefined,key);assert(r.imageBudget<3000);assert.equal(r.health,undefined);
   const screenshot='data:image/png;base64,'+'a'.repeat(8000);
   const entry={type:'S',amt:1,month:'2026-08',date:'2026-08-01'};

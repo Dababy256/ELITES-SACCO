@@ -6,7 +6,7 @@ import {OWNER,FINANCE,totals,validate,day} from '../worker/ledger.mjs';
 
 const post={type:'S',member,amt:150000,date:'2026-08-01',month:'2026-08'};
 const jpeg='data:image/jpeg;base64,AA==';
-const issue=async(f,m=member)=>(await f.call({kind:'issue',member:m})).code;
+const issue=async(f,m=member)=>f.issue(m);
 
 test('preserve selected target and reconcile cash from posted entries',async()=>{
   const f=await fixture(),before=await f.call();
@@ -174,13 +174,13 @@ test('chair assigns and revokes minutes-only access independently of finance',as
   const f=await fixture(),key=await issue(f);
   const args={title:'Minutes',body:'Test',date:'2026-10-01'};
   assert.equal((await f.submit('minutes',args,key)).status,403);
-  const chair=await f.call({kind:'issue',member,minutesEditor:true});
+  const chair={code:await f.issue(member,true)};
   assert.equal((await f.call(undefined,key)).status,401);
   assert.equal((await f.submit('minutes',args,chair.code)).data.minutes.length,3);
   assert.equal((await f.submit('post',post,chair.code)).status,403);
   assert.equal((await f.call({kind:'accessLog'},chair.code)).status,403);
   const events=(await f.call({kind:'accessLog'})).events;
-  assert.equal(events.length,2);assert(!JSON.stringify(events).includes(chair.code));
+  assert.equal(events.length,4);assert(!JSON.stringify(events).includes(chair.code));
 });
 test('fee requests, repayment, loan status, member setup, photo, waiver and indexed cancellation',async()=>{
   const f=await fixture(),key=await issue(f);
