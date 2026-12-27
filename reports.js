@@ -44,38 +44,51 @@ function reportInsights(r){
 function reportSheets(r){
   const {open:o,flow:f,close:c,summary:s,person,compare,loans,months,members,rows}=r;
   const sheets=[];
-  const add=(group,title,headers,values,note='')=>sheets.push({group,title,headers,values,note});
+  const column=kind=>label=>({label,kind});
+  const num=column('num'),count=column('count'),date=column('date'),name=column('name'),
+    state=column('state'),noteText=column('note'),reference=column('reference'),details=column('details');
+  function add(group,title,columns,values,note=''){
+    const headers=columns.map(c=>c.label||c),kinds=columns.map(c=>c.kind||'text');
+    const sheet={group,title,headers,kinds,values,note};
+    sheets.push(sheet);
+    return sheet;
+  }
   const h='Highlights',sav='Savings',loan='Loans',ops='Operations',control=person?'Requests':'Governance',book='Transactions',notes='Review';
   const events=[['S','Savings receipts'],['M','Membership fees'],['R','Loan repayments'],['L','Loans issued']];
   if(!person)events.push(['C','Other income'],['E','Expenses'],['I','Investments']);
   events.push(['inflow',person?'Paid to SACCO':'All receipts'],['outflow',person?'Received from SACCO':'All payments'],['net',person?'Net paid to SACCO':'Net cash movement']);
-  add(h,person?'Account activity':'Cash movement',['Category','Before period','In period','To closing date'],
+  add(h,person?'Account activity':'Cash movement',['Category',num('Before period'),num('In period'),num('To closing date')],
     events.map(([k,n])=>[n,o[k],f[k],c[k]]),person?'Member activity only. Net payments include loan movements and fees. See Savings for the savings balance.':
       'Cumulative amounts before and through the period. Net cash equals receipts less payments. Compare closing cash with independent account balances.');
-  if(compare)add(h,'Period comparison',['Category','Earlier period','This period','Change','Change %'],events.map(([k,n])=>{
+  if(compare)add(h,'Period comparison',['Category',num('Earlier period'),num('This period'),num('Change'),num('Change %')],events.map(([k,n])=>{
     const old=compare.flow[k],now=f[k];return [n,old,now,rptMoney(now-old),pct(now-old,Math.abs(old))];
   }),`Earlier period from ${displayDate(compare.start)} to ${displayDate(compare.end)}. Change uses the absolute earlier amount as its base.`);
   let cash=o.net;
-  add(h,'Monthly movement',['Month','Savings','Fees','Loans issued','Repaid',...(person?[]:['Other in','Expenses','Invested']),'Net',person?'Cumulative net':'Cash at close'],
+  const monthly=add(h,'Monthly movement',[date('Month'),num('Savings'),num('Fees'),num('Loans issued'),num('Repaid'),...(person?[]:[num('Other in'),num('Expenses'),num('Invested')]),num('Net'),person?num('Cumulative net'):num('Cash at close')],
     months.map(x=>[monthName(x.month),x.S,x.M,x.L,x.R,...(person?[]:[x.C,x.E,x.I]),x.net,cash=rptMoney(cash+x.net)]),
     'By posting date. First and last months include only dates within the range.');
-  add(sav,'Savings balances',['Member','Opening','Received','Closing','Fees received','Fee recorded'],
+  // Keep the ten-column society report readable on A4 without shrinking the type.
+  if(!person)monthly.printGroups=[
+    ['Receipts by month',[0,1,2,4,5]],
+    ['Payments and closing cash by month',[0,3,6,7,8,9]]
+  ];
+  add(sav,'Savings balances',[name('Member'),num('Opening'),num('Received'),num('Closing'),num('Fees received'),state('Fee recorded')],
     members.map(x=>[x.name,x.startSavings,x.S,x.endSavings,x.M,x.fee?'Yes':'No']),
     'Balances reflect actual receipts. Fee status includes earlier periods.');
-  add(sav,'Savings performance',['Member','Target','Credited','Shortfall','Met','Due','Coverage'],
+  add(sav,'Savings performance',[name('Member'),num('Target'),num('Credited'),num('Shortfall'),count('Met'),count('Due'),num('Coverage')],
     members.map(x=>[x.name,x.goal,x.credited,x.gap,x.met,x.dues,pct(x.goal-x.gap,x.goal)]),
     `Targets due in this period total ${money(s.goal)}. ${money(s.credited)} was allocated by the close. A surplus in one month does not clear a different month.`);
   const bands=[[0,29],[30,59],[60,89],[90,Infinity]];
-  add(sav,'Age of unpaid savings',['Member','0–29 days','30–59 days','60–89 days','90+ days','Total due','Est. fines'],
+  add(sav,'Age of unpaid savings',[name('Member'),num('0–29 days'),num('30–59 days'),num('60–89 days'),num('90+ days'),num('Total due'),num('Est. fines')],
     members.map(x=>[x.name,...bands.map(([lo,hi])=>totalOf(r.schedule.filter(v=>v.name===x.name&&v.age>=lo&&v.age<=hi),'gap')),x.arrears,x.penalty]),
     `All months through closing. Unpaid savings of ${money(s.arrears)} exclude estimated fines of ${money(s.penalty)}. Fines are estimates on unpaid amounts and are separate from cash receipts.`);
-  add(sav,'Contributions due',['Member','Due date','Target','Credited','Gap','Est. fine','Status','Waived'],
+  add(sav,'Contributions due',[name('Member'),date('Due date'),num('Target'),num('Credited'),num('Gap'),num('Est. fine'),state('Status'),state('Waived')],
     r.schedule.map(x=>[x.name,x.due,x.goal,x.paid,x.gap,x.penalty,x.status,x.waiver?'Yes':'']),
     'Includes outstanding earlier months. Savings are due on the 10th. Amounts credited include payments received by the closing date, including advance payments.');
-  add(sav,'Penalty waivers',['Member','Month','Recorded','Reason'],r.waived.map(x=>[x.member,x.month,x.date||'Undated',x.reason]));
+  add(sav,'Penalty waivers',[name('Member'),date('Month'),date('Recorded'),noteText('Reason')],r.waived.map(x=>[x.member,x.month,x.date||'Undated',x.reason]));
   const opening=totalOf(loans,'opening'),issued=totalOf(loans,'issued'),paid=totalOf(loans,'paid');
   const delta=rptMoney(s.balance-opening-issued+paid);
-  add(loan,'Loan movement',['Item','Amount','Explanation'],[
+  add(loan,'Loan movement',['Item',num('Amount'),noteText('Explanation')],[
     ['Opening balance',opening,'Principal plus accrued interest before the period'],
     ['New lending',issued,'Principal issued in the period'],
     ['Less repayments',-paid,'All receipts allocated to loans'],
@@ -85,16 +98,16 @@ function reportSheets(r){
     ['Interest received',s.interest,'Included in repayments'],
     ['Unrecovered principal',s.principal,'Original principal less cash recovered, including any manual closures']
   ],'Receipts reduce principal first. Accrued interest is excluded from cash until paid. A manual closure can change the balance without a cash receipt.');
-  add(loan,'Loan register',['Member','No.','Issued on','Original','Opening','Issued','Repaid','Closing','Status'],
+  add(loan,'Loan register',[name('Member'),state('No.'),date('Issued on'),num('Original'),num('Opening'),num('Issued'),num('Repaid'),num('Closing'),state('Status')],
     loans.map(x=>[x.name,'#'+x.id,x.date,x.amount,x.opening,x.issued,x.paid,x.remaining,x.status]),
     'Loans with activity, an opening or closing balance, or unrecovered principal. Numbers identify loans within each member’s account.');
-  add(loan,'Recovery by loan',['Member','No.','Principal paid','Interest paid','Lifetime paid','Principal left','Model','Age (days)'],
+  add(loan,'Recovery by loan',[name('Member'),state('No.'),num('Principal paid'),num('Interest paid'),num('Lifetime paid'),num('Principal left'),state('Model'),count('Age (days)')],
     loans.map(x=>[x.name,'#'+x.id,x.principalPaid,x.interest,x.totalPaid,x.principal,x.model,x.remaining?x.age:'—']),
     'Age runs from issue to closing for open loans. An overdue flag follows the ledger’s no-payment rule. Age alone does not establish default.');
-  add(loan,'Open loans',['Member','No.','Purpose','Status','Principal left','Balance due'],
+  add(loan,'Open loans',[name('Member'),state('No.'),noteText('Purpose'),state('Status'),num('Principal left'),num('Balance due')],
     loans.filter(x=>x.remaining).map(x=>[x.name,'#'+x.id,x.purpose||'—',x.status,x.principal,x.remaining]));
   if(!person){
-    add(ops,'Operating result',['Category','Amount','Treatment'],[
+    add(ops,'Operating result',['Category',num('Amount'),noteText('Treatment')],[
       ['Loan interest received',s.interest,'Part of loan repayments'],
       ['Other income',f.C,'As classified under other income'],
       ['Expenses',-f.E,'Operating payments recorded'],
@@ -106,28 +119,28 @@ function reportSheets(r){
     for(const [k,title,caption] of [['C','Other income','Source'],['E','Expenses','Reason'],['I','Investments','Purpose']]){
       const totals=new Map();
       for(const x of rows.filter(x=>x.kind===k)){const name=x.detail||'Unspecified',t=totals.get(name)||[name,0,0];t[1]++;t[2]=rptMoney(t[2]+x.amount);totals.set(name,t);}
-      add(ops,title,[caption,'Entries','Amount','Share'],[...totals.values()].sort((a,b)=>b[2]-a[2]).map(t=>[...t,pct(t[2],f[k])]),'Grouped by the exact description in the ledger. See Transactions for individual entries.');
+      add(ops,title,[noteText(caption),count('Entries'),num('Amount'),num('Share')],[...totals.values()].sort((a,b)=>b[2]-a[2]).map(t=>[...t,pct(t[2],f[k])]),'Grouped by the exact description in the ledger. See Transactions for individual entries.');
     }
-    if(f.S)add(ops,'Interest illustration',['Member','Savings paid','Share','Illustration'],members.map(x=>[x.name,x.S,pct(x.S,f.S),rptMoney(s.interest*x.S/f.S)]),
+    if(f.S)add(ops,'Interest illustration',[name('Member'),num('Savings paid'),num('Share'),num('Illustration')],members.map(x=>[x.name,x.S,pct(x.S,f.S),rptMoney(s.interest*x.S/f.S)]),
       'Illustration only. Allocates interest received in proportion to period savings receipts before expenses, reserves and rounding. This is not an approved dividend.');
   }
-  add(control,'Request decisions',['Member','Submitted','Type','Requested','Status','Decided','Approved'],
+  add(control,'Request decisions',[name('Member'),date('Submitted'),'Type',num('Requested'),state('Status'),date('Decided'),num('Approved')],
     r.requests.map(x=>[x.name,x.date,x.type,x.amount,x.status,x.decided,x.posted||'—']),
     'Submitted, decided or still pending in the period. Only posted transactions affect balances.');
   if(!person){
-    add(control,'Meetings',['Date','Recorded meeting'],r.minutes.map(x=>[x.date,x.title]),'Full minutes are available under Minutes.');
-    add(control,'Edit history',['Date','Operator','Action','Category','Member','Reference'],r.audit.map(x=>[x.date,x.by,x.action,x.category||'',x.member||'',x.ref||'']),
+    add(control,'Meetings',[date('Date'),noteText('Recorded meeting')],r.minutes.map(x=>[x.date,x.title]),'Full minutes are available under Minutes.');
+    add(control,'Edit history',[date('Date'),name('Operator'),'Action','Category',name('Member'),reference('Reference')],r.audit.map(x=>[x.date,x.by,x.action,x.category||'',x.member||'',x.ref||'']),
       'Changes recorded during the period, in East Africa Time. The ledger retains up to 500 recent changes. Older entries may be absent.');
   }
-  add(book,person?'Transaction history':'Cashbook',['Date','Entry',...(person?[]:['Member']),'Details','In','Out',person?'Net paid to date':'Running cash','Reference'],
+  add(book,person?'Transaction history':'Cashbook',[date('Date'),'Entry',...(person?[]:[name('Member')]),details('Details'),num('In'),num('Out'),person?num('Net paid to date'):num('Running cash'),reference('Reference')],
     rows.map(x=>[x.date,x.label,...(person?[]:[x.who||'—']),x.detail||'—',x.net>0?x.amount:'',x.net<0?x.amount:'',x.running,x.ref||'']),
     'In and out are from the SACCO’s perspective. Same-day order is for presentation. Savings details show the credited month.');
   const checks=[
     ['Savings',c.S,totalOf(members,'endSavings')],['Loan issues',f.L,issued],['Loan receipts',f.R,paid],['Closing net',c.net,rptMoney(o.net+f.net)]
   ];
   if(!person)checks.push(['Cash from components',c.net,rptMoney(c.S+c.C+c.M+r.lifetimeInterest-c.E-c.I-s.principal)]);
-  add(notes,'Internal checks',['Check','Ledger','Calculated','Difference'],checks.map(([a,b,c])=>[a,b,c,rptMoney(b-c)]),'A zero difference checks internal arithmetic. It cannot verify a bank, phone or cash balance.');
-  add(notes,'Basis and review',['Topic','Note'],[
+  add(notes,'Internal checks',['Check',num('Ledger'),num('Calculated'),num('Difference')],checks.map(([a,b,c])=>[a,b,c,rptMoney(b-c)]),'A zero difference checks internal arithmetic. It cannot verify a bank, phone or cash balance.');
+  add(notes,'Basis and review',['Topic',noteText('Note')],[
     ['Scope',reportScope(r)+' · '+reportDates(r)+' · UGX · Both dates included.'],
     ['Basis','Current ledger, reconstructed by transaction date. Later corrections and changes to undated settings can affect earlier periods.'],
     ['Savings','Due on the 10th from February 2024 or the recorded joining month. The current rate applies from July 2026 except where a monthly override is recorded.'],
@@ -157,7 +170,7 @@ function reportCentre(){
     <button id="rApply" type="submit" class="primary">${icon('ListFilter',17)}Apply</button>
     <div role="status" id="rNotice"></div></form>
     <section id="reportContent">${reportContent(r)}</section>
-    ${snapshot.admin&&!r.person?`<details class="r-future" ontoggle="if(this.open&&!this.lastElementChild.children.length)this.lastElementChild.innerHTML=repOutlook()+repLoans()"><summary>Current outlook &amp; loan projections · separate from this report</summary><div></div></details>`:''}
+    ${snapshot.admin&&!r.person?`<details class="r-future" ontoggle="if(this.open&&!this.lastElementChild.children.length){this.lastElementChild.innerHTML=repOutlook()+repLoans();watchTables()}"><summary>Current outlook &amp; loan projections · separate from this report</summary><div></div></details>`:''}
   </div>`;
 }
 function setReportPeriod(n){
@@ -181,6 +194,7 @@ function applyReport(ev){
 function changeReport(section){
   reportSection=section;
   byId('reportContent').innerHTML=reportContent(getStatement());
+  watchTables();
   const el=document.querySelector('.r-tabs [aria-pressed=true]');
   el?.focus({preventScroll:true});
   if(el)el.parentNode.scrollLeft=Math.max(el.offsetLeft-el.parentNode.offsetWidth/2);
@@ -193,12 +207,30 @@ function reportChart(r){
   const graph=r.months.length>12?r.months.slice(-12):r.months;
   return `<div class="r-plot"><h3>${r.person?'Payments':'Cash flow'} by month ${r.months.length>12?'· last 12 shown':''}</h3>${miniTrend(graph,a,b,r.person?'Savings':'Money in',r.person?'Repayments':'Money out')}</div>`;
 }
+// Use the same column definition for every value, including missing amounts.
 function statementTable(sheet,printing=false){
-  const {title,headers,values,note}=sheet;
+  const {title,headers,kinds,values,note}=sheet;
+  const reference=kinds.indexOf('reference'),details=kinds.indexOf('details');
+  // Long transaction references get a separate line inside Details on paper.
+  const inlineRef=printing&&reference>=0&&details>=0;
+  const cells=headers.map((_,i)=>i).filter(i=>!inlineRef||i!==reference);
+  function grid(cols,subtitle=''){
+    const heading=cols.map(i=>`<th scope="col" class="col-${kinds[i]}">${attr(headers[i])}</th>`).join('');
+    const rows=values.map(row=>`<tr>${cols.map(i=>{
+      const v=row[i],kind=kinds[i];
+      const value=typeof v==='number'?plainMoney(v):v==null||v===''||v==='—'?'<span class="no-value">—</span>':attr(v);
+      const ref=inlineRef&&i===details&&row[reference]?`<small class="ref-line">Ref. ${attr(row[reference])}</small>`:'';
+      return `<td class="col-${kind}">${value}${ref}</td>`;
+    }).join('')}</tr>`).join('');
+    return `${subtitle?`<h4>${attr(subtitle)}</h4>`:''}<div class="r-scroll">
+      <table class="r-grid${cols.length>=7?' dense':''}" aria-label="${attr(subtitle||title)}">
+        <thead><tr>${heading}</tr></thead><tbody>${rows}</tbody>
+      </table></div>`;
+  }
+  const tables=printing&&sheet.printGroups?sheet.printGroups.map(([caption,indices])=>grid(indices,caption)).join(''):grid(cells);
   return `<section class="r-sheet ${printing?'':'surface'}"><h3>${attr(title)}${!printing?` <span>${values.length}</span>`:''}</h3>
     ${note?`<p>${attr(note)}</p>`:''}
-    ${values.length?`<div class="r-scroll"><table class="r-grid"><thead><tr>${headers.map(x=>`<th>${attr(x)}</th>`).join('')}</tr></thead>
-    <tbody>${values.map(row=>`<tr>${row.map(v=>typeof v==='number'?`<td class="r-num">${plainMoney(v)}</td>`:`<td>${attr(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="r-empty">No entries for this selection.</div>'}
+    ${values.length?tables:'<div class="r-empty">No entries for this selection.</div>'}
     </section>`;
 }
 function reportContent(r){

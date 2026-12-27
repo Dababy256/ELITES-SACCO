@@ -79,6 +79,7 @@ node --test tests/*.test.mjs
 npm install --no-save --package-lock=false playwright@1.62.1 miniflare@5.20261217.1 wrangler@4.177.0
 npx playwright install chromium
 node tests/browser.cjs
+node tests/tables.cjs
 npx wrangler deploy --dry-run --outdir dist
 node tests/runtime.cjs
 ```

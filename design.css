@@ -107,9 +107,7 @@ button.wide{width:100%}.textlink{color:var(--accent);font-size:13px;gap:4px}.tex
 .shortcut button:hover{color:var(--accent);background:var(--mist)}
 .member-note{margin:14px 0}.goal-card button.wide{margin-top:auto}
 #appShell .stat-box{border-color:var(--line)!important;background:#f7faf8}.stat-label{font-size:11px;color:#566c65}.stat-value{font-size:18px;color:var(--ink)}
-#appShell th{background:#f2f6f4;color:#47605b;font-size:12px;font-weight:600}
-#appShell th,#appShell td{padding:11px 12px;border-color:#e6edea}
-#appShell table{font-size:13px}.badge{animation:none!important}
+.badge{animation:none!important}
 #appShell .card{border:1px solid var(--line)!important;margin-bottom:17px}
 #appShell .card p,.health{font-size:13px;line-height:1.6}
 #appShell .card label{letter-spacing:0}

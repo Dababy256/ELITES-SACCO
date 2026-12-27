@@ -150,6 +150,26 @@ function render(){
       <nav id="bottomNav" aria-label="Quick navigation">${item('dashboard','Home')}${admin?item('approvals','Review'):item('ledger','Records')}${item(action[0],admin?'Post':'Pay','Plus')}${item('monthly','Reports')}<button class="sb-item" onclick="toggleSidebar()">${icon('Menu')}<span>More</span></button></nav>
     </main></div>${editModalData?renderEditModal():''}`;
   polishForms();
+  watchTables();
+}
+// Both a resized viewport and longer cell contents can change what fits.
+const tableSizer=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
+  const wraps=new Set(entries.map(({target})=>target.tagName==='TABLE'?target.parentElement:target));
+  for(const wrap of wraps){
+    if(!wrap?.isConnected)continue;
+    const wide=wrap.scrollWidth>wrap.clientWidth+1;
+    wrap.classList.toggle('more-columns',wide);
+    if(wide)wrap.tabIndex=0;
+    else wrap.removeAttribute('tabindex');
+  }
+});
+function watchTables(){
+  if(!tableSizer)return;
+  tableSizer.disconnect();
+  for(const table of document.querySelectorAll('#root .r-grid,#root .ledger-grid')){
+    tableSizer.observe(table);
+    tableSizer.observe(table.parentElement);
+  }
 }
 function polishForms(){
   // Map existing action symbols to one accessible outline icon set. Leave user text alone.

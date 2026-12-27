@@ -256,10 +256,13 @@ function closePeriod(){
 }
 function copySummary(s) {
   const labels={netCash:'Cash',grossSavings:'Savings',activeLoanPrincipal:'Loan principal out',expenses:'Expenses',investments:'Investments',interestCollected:'Collected interest',cashIn:'Cash in',membershipFees:'Fees'};
-  return `<table><tr><th>UGX</th><th>Current</th><th>Selected</th></tr>${Object.keys(labels).map(k=>`<tr><td>${labels[k]}</td><td>${snapshot.totals[k].toLocaleString()}</td><td>${s.totals[k].toLocaleString()}</td></tr>`).join('')}</table>`;
+  return `<table class="ledger-grid"><thead><tr><th class="col-text" scope="col">UGX</th><th class="col-num" scope="col">Current</th><th class="col-num" scope="col">Selected</th></tr></thead><tbody>${Object.keys(labels).map(k=>`<tr><td class="col-text">${labels[k]}</td><td class="col-num">${snapshot.totals[k].toLocaleString()}</td><td class="col-num">${s.totals[k].toLocaleString()}</td></tr>`).join('')}</tbody></table>`;
 }
 function selected(){const {key,rev}=snapshot.snapshots[Number(field('copies'))];return {key,rev};}
-function previewCopy(){byId('preview').innerHTML=copySummary(snapshot.snapshots[Number(field('copies'))]);}
+function previewCopy(){
+  byId('preview').innerHTML=copySummary(snapshot.snapshots[Number(field('copies'))]);
+  watchTables();
+}
 function makeCopy(){return task(async()=>{adopt(await api({kind:'snapshot'}));render();showToast('Recovery copy created.');});}
 function getCopy(){return task(async()=>{const s=selected();const r=await api({kind:'download',...s});saveFile('copy-'+s.rev.slice(0,12)+'.json',JSON.stringify(r.data,null,2));});}
 function restoreCopy(){

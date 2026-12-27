@@ -102,14 +102,6 @@ body{font-family:'DM Sans',sans-serif;background:#f0ebe0;color:#1a1a1a;min-heigh
 .progress-green{background:linear-gradient(90deg,#2E7D32,#4CAF50);}
 .progress-amber{background:linear-gradient(90deg,#E65100,#FF9800);}
 
-/* ── TABLES ── */
-.table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid #f0f0f0;}
-table{width:100%;border-collapse:collapse;font-size:11.5px;}
-th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #f5f5f5;}
-th{background:#111;color:var(--gold);font-weight:600;font-size:10.5px;letter-spacing:0.3px;}
-tr:last-child td{border-bottom:none;}
-tr:hover td{background:#faf8f4;}
-
 /* ── FORMS ── */
 input,select,textarea{padding:9px 12px;width:100%;margin-bottom:8px;border:1.5px solid #e5e5e5;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;background:#fff;outline:none;transition:border 0.2s,box-shadow 0.2s;}
 textarea{resize:vertical;min-height:110px;}
@@ -215,8 +207,8 @@ button.danger{background:var(--red);color:#fff;}
 @media print{
   #appContainer,#installBanner{display:none!important;}
   #printArea{display:block!important;padding:0;margin:0;}
-  .print-page{page-break-after:always;padding:14mm 13mm;}
-  .print-page:last-child{page-break-after:avoid;}
+  .print-page{padding:0;}
+  .print-page+.print-page{margin-top:18pt;break-inside:avoid;}
   .print-header{text-align:center;margin-bottom:16px;border-bottom:3px solid #B08D57;padding-bottom:10px;}
   .print-header h1{font-size:18pt;color:#111;margin-bottom:3px;}
   .print-header .ph-sub{font-size:9pt;color:#555;}
@@ -231,10 +223,6 @@ button.danger{background:var(--red);color:#fff;}
   .print-net .pn-label{font-size:7.5pt;color:#627770;text-transform:uppercase;margin-bottom:2px;}
   .print-net .pn-value{font-size:16pt;font-weight:900;color:#B08D57;}
   .print-formula{font-size:7pt;color:#627770;margin-top:3px;}
-  table{width:100%;border-collapse:collapse;font-size:8.5pt;margin-bottom:8px;}
-  th{background:#111!important;color:#B08D57!important;padding:5px 7px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-  td{padding:5px 7px;border:1px solid #ddd;}
-  tr:nth-child(even) td{background:#f8f8f8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .badge{padding:2px 6px;border-radius:10px;font-size:7pt;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .badge-comp,.badge-paid{background:#C8E6C9!important;color:#2E7D32!important;}
   .badge-part,.badge-partial{background:#FFF3E0!important;color:#E65100!important;}
@@ -279,7 +267,7 @@ button.danger{background:var(--red);color:#fff;}
 .sync-hold pre{overflow:auto;max-height:220px;white-space:pre-wrap;overflow-wrap:anywhere}
 .health{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin:12px 0}
 .health>div{background:#f7f5ef;padding:12px;border-radius:10px;font-weight:600;font-size:13px}
-#preview{overflow:auto}#preview td{padding:6px;font-size:11px}
+
 #codeDialog{margin:auto;width:min(420px,92vw);border:0;border-radius:12px;padding:24px}
 #codeDialog::backdrop{background:#0008}#codeDialog p,.card p{font-size:12px;line-height:1.5;margin:8px 0}
 #loginError{color:#a02e25;font-size:13px;line-height:1.5}
@@ -287,8 +275,8 @@ button.danger{background:var(--red);color:#fff;}
 .login-card{max-width:420px}.login-sub{line-height:1.5;color:#585858}
 @media(max-width:600px){.member-mgmt-row{flex-wrap:wrap}.member-mgmt-row>div:last-child{width:100%}.sync-line{gap:6px;font-size:11px}}
 </style>
-<link rel="stylesheet" href="design.css?v=27a">
-<link rel="stylesheet" href="reports.css?v=27a">
+<link rel="stylesheet" href="design.css?v=27c">
+<link rel="stylesheet" href="reports.css?v=27c">
 </head>
 <body>
 <div id="printArea" style="display:none"></div>
@@ -302,13 +290,13 @@ button.danger{background:var(--red);color:#fff;}
   <button onclick="dismissInstall()" style="background:none;color:#555;font-size:18px;padding:4px 8px;margin:0">✕</button>
 </div>
 <script src="config.js"></script>
-<script src="portal.js?v=27a"></script>
+<script src="portal.js?v=27c"></script>
 <script src="report-data.js?v=27a"></script>
 <script src="icons.js?v=27a"></script>
 <script src="identity.js?v=27b"></script>
 <script src="zip.js?v=27a"></script>
-<script src="reports.js?v=27a"></script>
-<script src="design.js?v=27a"></script>
+<script src="reports.js?v=27c"></script>
+<script src="design.js?v=27c"></script>
 <script>
 
 // ─── PWA ──────────────────────────────────────
@@ -404,33 +392,37 @@ function buildMemberPrintHTML(mName){
     const paid=data[mName].contributions.filter(c=>c.month===ms&&c.date<=localDay()).reduce((a,b)=>a+Number(b.amt),0);
     const target=getMonthlyTarget(ms),gap=Math.max(0,target-paid),penalty=calcMonthPenalty(mName,ms),shortfall=gap+penalty;
     const badge=paid>=target?'<span class="badge badge-comp">COMPLETE</span>':paid>0?'<span class="badge badge-part">PARTIAL</span>':'<span class="badge badge-pend">PENDING</span>';
-    tRows+=`<tr><td>${ms}</td><td>UGX ${paid.toLocaleString()}</td><td>UGX ${target.toLocaleString()}</td><td>${badge}</td><td style="${shortfall>0?'color:#C62828;font-weight:700':'color:#2E7D32'}">UGX ${shortfall.toLocaleString()}</td></tr>`;
+    tRows+=`<tr><td class="col-date">${ms}</td><td class="col-num">${paid.toLocaleString()}</td><td class="col-num">${target.toLocaleString()}</td><td class="col-state">${badge}</td><td class="col-num" style="${shortfall>0?'color:#C62828;font-weight:700':'color:#2E7D32'}">${shortfall.toLocaleString()}</td></tr>`;
     cm++;if(cm>12){cm=1;cy++;}
   }
   const loans=data[mName].loans.filter(l=>l.type==='LOAN');
   let lHTML='<p style="font-size:9pt;color:#999">No loan records.</p>';
   if(loans.length){lHTML=loans.map((loan,idx)=>{
     const lid=idx+1,bal=calcLoanBalance(loan,lid,mName);if(!bal)return'';
-    const rRows=data[mName].loans.filter(r=>r.type==='REPAYMENT'&&String(r.loanId)===String(lid)).map(r=>`<tr><td>${r.date}</td><td>REPAYMENT</td><td>Loan #${lid}</td><td style="color:#2E7D32">UGX ${Number(r.amt).toLocaleString()}</td></tr>`).join('');
-    return`<p style="font-size:9pt;font-weight:700;margin:9px 0 4px">Loan #${lid} — ${loan.date} — ${bal.loanStatus}${bal.isOverdue?' · OVERDUE':''}</p>
-    <table><tr><th>Principal</th><th>Repaid</th><th>Interest</th><th>Outstanding</th><th>Model</th><th>Months</th></tr><tr><td>UGX ${bal.principal.toLocaleString()}</td><td style="color:#2E7D32">UGX ${bal.totalRepaid.toLocaleString()}</td><td>UGX ${bal.interestAccrued.toLocaleString()}</td><td style="font-weight:700;color:${bal.isFullyPaid?'#2E7D32':'#C62828'}">UGX ${bal.outstanding.toLocaleString()}</td><td>${bal.isFrozen?'🔒 FROZEN':bal.interestModel}</td><td>${bal.monthsElapsed}</td></tr></table>
-    ${rRows?`<table><tr><th>Date</th><th>Type</th><th>Ref</th><th>Amount</th></tr>${rRows}</table>`:''}`;
+    const rRows=data[mName].loans.filter(r=>r.type==='REPAYMENT'&&String(r.loanId)===String(lid)).map(r=>`<tr><td class="col-date">${r.date}</td><td class="col-text">REPAYMENT</td><td class="col-text">Loan #${lid}</td><td class="col-num" style="color:#2E7D32">${Number(r.amt).toLocaleString()}</td></tr>`).join('');
+    return`<div class="printed-loan"><h3>Loan #${lid} — ${loan.date} — ${bal.loanStatus}${bal.isOverdue?' · OVERDUE':''}</h3>
+    <table class="ledger-grid"><thead><tr><th class="col-num" scope="col">Principal</th><th class="col-num" scope="col">Repaid</th><th class="col-num" scope="col">Interest</th><th class="col-num" scope="col">Outstanding</th><th class="col-state" scope="col">Model</th><th class="col-count" scope="col">Months</th></tr></thead><tbody><tr><td class="col-num">${bal.principal.toLocaleString()}</td><td class="col-num" style="color:#2E7D32">${bal.totalRepaid.toLocaleString()}</td><td class="col-num">${bal.interestAccrued.toLocaleString()}</td><td class="col-num" style="font-weight:700;color:${bal.isFullyPaid?'#2E7D32':'#C62828'}">${bal.outstanding.toLocaleString()}</td><td class="col-state">${bal.isFrozen?'🔒 FROZEN':bal.interestModel}</td><td class="col-count">${bal.monthsElapsed}</td></tr></tbody></table>
+    ${rRows?`<table class="ledger-grid"><thead><tr><th class="col-date" scope="col">Date</th><th class="col-text" scope="col">Type</th><th class="col-text" scope="col">Ref</th><th class="col-num" scope="col">Amount</th></tr></thead><tbody>${rRows}</tbody></table>`:''}</div>`;
   }).join('');}
   return`<div class="print-page">
-    <div class="print-header"><h1>ELITES SACCO</h1><div class="ph-title">Member Statement — ${mName}</div><div class="ph-sub">Generated: ${gen}</div></div>
-    <div class="print-section"><h2>Personal Summary</h2><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px"><div class="print-member-stat"><div class="ps-label">Total Savings</div><div class="ps-value">UGX ${mySavings.toLocaleString()}</div></div><div class="print-member-stat"><div class="ps-label">Arrears + Fines</div><div class="ps-value" style="color:#C62828">UGX ${myArrears.toLocaleString()}</div></div><div class="print-member-stat"><div class="ps-label">Loan Balance</div><div class="ps-value" style="color:#C62828">UGX ${myDebt.toLocaleString()}</div></div></div></div>
-    <div class="print-section"><h2>Savings Timeline</h2><p style="font-size:7.5pt;color:#666;margin-bottom:5px">Shortfall = gap + penalty. Partial payments do not exempt from penalty.</p><table><tr><th>Month</th><th>Paid</th><th>Target</th><th>Status</th><th>Shortfall</th></tr>${tRows}</table></div>
-    <div class="print-footer">ELITES SACCO — ${mName} — Page 1 of 2</div>
+    <div class="print-header"><h1>ELITES SACCO</h1><div class="ph-title">Member Statement — ${mName}</div><div class="ph-sub">Generated ${gen}</div></div>
+    <div class="print-section"><h2>Personal summary</h2><div class="member-balances"><div class="print-member-stat"><div class="ps-label">Total Savings</div><div class="ps-value">UGX ${mySavings.toLocaleString()}</div></div><div class="print-member-stat"><div class="ps-label">Arrears + Fines</div><div class="ps-value" style="color:#C62828">UGX ${myArrears.toLocaleString()}</div></div><div class="print-member-stat"><div class="ps-label">Loan Balance</div><div class="ps-value" style="color:#C62828">UGX ${myDebt.toLocaleString()}</div></div></div></div>
+    <div class="print-section"><h2>Savings timeline · UGX</h2><p style="font-size:7.5pt;color:#666;margin-bottom:5px">Shortfall = gap + penalty. Partial payments do not exempt from penalty.</p><table class="ledger-grid"><thead><tr><th class="col-date" scope="col">Month</th><th class="col-num" scope="col">Paid</th><th class="col-num" scope="col">Target</th><th class="col-state" scope="col">Status</th><th class="col-num" scope="col">Shortfall</th></tr></thead><tbody>${tRows}</tbody></table></div>
+    <div class="print-footer">ELITES SACCO — ${mName}</div>
   </div>
   <div class="print-page">
     <div class="print-header"><h1>ELITES SACCO</h1><div class="ph-title">Member Statement — ${mName} — Loans</div></div>
-    <div class="print-section"><h2>Loan Records</h2>${lHTML}</div>
-    <div class="print-footer">ELITES SACCO — ${mName} — Page 2 of 2 | Printed: ${gen}</div>
+    <div class="print-section"><h2>Loan records · UGX</h2>${lHTML}</div>
+    <div class="print-footer">ELITES SACCO — ${mName} · Printed ${gen}</div>
   </div>`;
 }
 
-// ── ALL MEMBERS LEDGER PDF ──
-function triggerMemberPrint(mName){document.getElementById('printArea').innerHTML=buildMemberPrintHTML(mName);document.getElementById('appContainer').style.display='none';setTimeout(()=>{window.print();setTimeout(()=>{document.getElementById('printArea').innerHTML='';document.getElementById('appContainer').style.display='block';},1500);},300);}
+function triggerMemberPrint(mName){
+  const area=byId('printArea');
+  area.innerHTML=buildMemberPrintHTML(mName);
+  window.addEventListener('afterprint',()=>area.replaceChildren(),{once:true});
+  window.print();
+}
 function renderPostEntries(m){
   const seg=`<div class="seg"><button class="${postMode==='single'?'on':''}" onclick="postMode='single';render()">One entry</button><button class="${postMode==='bulk'?'on':''}" onclick="postMode='bulk';render()">Whole month, everyone</button></div>`;
   return seg+(postMode==='bulk'?renderBulkEntry():renderAdmin(m));
@@ -488,7 +480,7 @@ function renderLedger(isAdmin,activeMember){
     const paid=data[activeMember].contributions.filter(c=>c.month===ms&&c.date<=localDay()).reduce((a,b)=>a+Number(b.amt),0);
     const target=getMonthlyTarget(ms),gap=Math.max(0,target-paid),penalty=calcMonthPenalty(activeMember,ms),shortfall=gap+penalty;
     const badge=paid>=target?'<span class="badge badge-comp">COMPLETE</span>':paid>0?'<span class="badge badge-part">PARTIAL</span>':'<span class="badge badge-pend">PENDING</span>';
-    rows+=`<tr><td>${ms}</td><td>UGX ${paid.toLocaleString()}</td><td>UGX ${target.toLocaleString()}</td><td>${badge}</td><td style="${shortfall>0?'color:var(--red);font-weight:700':'color:var(--green)'}">UGX ${shortfall.toLocaleString()}</td></tr>`;
+    rows+=`<tr><td class="col-date">${ms}</td><td class="col-num">UGX ${paid.toLocaleString()}</td><td class="col-num">UGX ${target.toLocaleString()}</td><td class="col-state">${badge}</td><td class="col-num" style="${shortfall>0?'color:var(--red);font-weight:700':'color:var(--green)'}">UGX ${shortfall.toLocaleString()}</td></tr>`;
     cm++;if(cm>12){cm=1;cy++;}
   }
   const loans=data[activeMember].loans.filter(l=>l.type==='LOAN');
@@ -509,29 +501,29 @@ function renderLedger(isAdmin,activeMember){
         </div>
       </div>
       <p style="font-size:11px;color:#627770;margin-bottom:10px">Shortfall = unpaid gap + penalty. Partial payments do not exempt from penalty.</p>
-      <div class="table-wrap"><table><tr><th>Month</th><th>Paid</th><th>Target</th><th>Status</th><th>Shortfall (incl. penalty)</th></tr>${rows}</table></div>
+      <div class="table-wrap"><table class="ledger-grid"><thead><tr><th class="col-date" scope="col">Month</th><th class="col-num" scope="col">Paid</th><th class="col-num" scope="col">Target</th><th class="col-state" scope="col">Status</th><th class="col-num" scope="col">Shortfall</th></tr></thead><tbody>${rows}</tbody></table></div>
     </div>
     <div class="card"><div class="card-title">💳 Loan History — ${activeMember}</div>
       ${!loans.length?'<p style="color:#627770;font-size:13px">No loan records.</p>':''}
-      ${loans.length?`<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th>Ref</th><th>Amount</th><th>Outstanding</th></tr>
+      ${loans.length?`<div class="table-wrap"><table class="ledger-grid"><thead><tr><th class="col-date" scope="col">Date</th><th class="col-text" scope="col">Type</th><th class="col-note" scope="col">Details</th><th class="col-num" scope="col">Amount</th><th class="col-num" scope="col">Outstanding</th></tr></thead><tbody>
         ${loans.map((l,i)=>{const lid=i+1,bal=calcLoanBalance(l,lid,activeMember);if(!bal)return'';
-          return`<tr style="background:#EFF7FF;font-weight:600"><td>${l.date}</td><td>LOAN #${lid} ${l.loanType==='DEVELOPMENTAL'?'🏗️':''} <span style="font-size:9px;font-weight:400;color:#888;background:#e8eaff;border-radius:3px;padding:1px 5px">${bal.isFrozen?'🔒FROZEN':bal.interestModel}</span></td><td>${l.purpose||'—'}</td><td>UGX ${Number(l.amt).toLocaleString()}</td><td style="color:${bal.isFullyPaid?'var(--green)':'var(--red)'};">${bal.isFullyPaid?'✅ CLEARED':'UGX '+bal.outstanding.toLocaleString()}</td></tr>`+
-          data[activeMember].loans.filter(r=>r.type==='REPAYMENT'&&String(r.loanId)===String(lid)).map(r=>`<tr><td>${r.date}</td><td>REPAYMENT</td><td>Loan #${lid}</td><td style="color:var(--green)">UGX ${Number(r.amt).toLocaleString()}</td><td>—</td></tr>`).join('');
+          return`<tr class="loan-start"><td class="col-date">${l.date}</td><td class="col-text">LOAN #${lid} ${l.loanType==='DEVELOPMENTAL'?'🏗️':''} <span style="font-size:9px;font-weight:400;color:#888;background:#e8eaff;border-radius:3px;padding:1px 5px">${bal.isFrozen?'🔒FROZEN':bal.interestModel}</span></td><td class="col-note">${attr(l.purpose||'—')}</td><td class="col-num">UGX ${Number(l.amt).toLocaleString()}</td><td class="col-num" style="color:${bal.isFullyPaid?'var(--green)':'var(--red)'};">${bal.isFullyPaid?'✅ CLEARED':'UGX '+bal.outstanding.toLocaleString()}</td></tr>`+
+          data[activeMember].loans.filter(r=>r.type==='REPAYMENT'&&String(r.loanId)===String(lid)).map(r=>`<tr><td class="col-date">${r.date}</td><td class="col-text">REPAYMENT</td><td class="col-note">Loan #${lid}</td><td class="col-num" style="color:var(--green)">UGX ${Number(r.amt).toLocaleString()}</td><td class="col-num">—</td></tr>`).join('');
         }).join('')}
-      </table></div>`:''}
+      </tbody></table></div>`:''}
     </div>
     ${(()=>{
       const myLog=(data.editLog||[]).filter(e=>e.member===activeMember).slice().reverse().slice(0,15);
       if(!myLog.length)return '';
       return`<div class="card"><div class="card-title">🔍 Recent Changes to My Records</div>
         <p style="font-size:11px;color:#627770;margin-bottom:10px">Last 15 edits or deletions affecting your records, for full transparency.</p>
-        <div class="table-wrap"><table><tr><th>When</th><th>Admin</th><th>Action</th><th>Category</th><th>What Changed</th></tr>
+        <div class="table-wrap"><table class="ledger-grid"><thead><tr><th class="col-date" scope="col">When</th><th class="col-name" scope="col">Admin</th><th class="col-state" scope="col">Action</th><th class="col-text" scope="col">Category</th><th class="col-note" scope="col">What Changed</th></tr></thead><tbody>
           ${myLog.map(e=>{
             const w=new Date(e.when).toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'short',timeStyle:'short'});
             const ba=e.action==='DELETE'?`<span style="color:#C62828;font-size:10.5px">DELETED: ${escapeHTML(e.before||'').slice(0,90)}</span>`:`<span style="font-size:10.5px;color:#888">${escapeHTML(e.before||'').slice(0,70)}</span><br><span style="font-size:10.5px;color:#1565C0">→ ${escapeHTML(e.after||'').slice(0,70)}</span>`;
-            return`<tr><td>${w}</td><td>${e.by}</td><td><span class="badge ${e.action==='DELETE'?'badge-pend':'badge-info'}">${escapeHTML(e.action)}</span>${e.ref?`<br><small>${attr(e.ref.slice(0,8))}</small>`:''}</td><td>${e.category}</td><td>${ba}</td></tr>`;
+            return`<tr><td class="col-date">${w}</td><td class="col-name">${attr(e.by)}</td><td class="col-state"><span class="badge ${e.action==='DELETE'?'badge-pend':'badge-info'}">${escapeHTML(e.action)}</span>${e.ref?`<br><small>${attr(e.ref.slice(0,8))}</small>`:''}</td><td class="col-text">${attr(e.category)}</td><td class="col-note">${ba}</td></tr>`;
           }).join('')}
-        </table></div>
+        </tbody></table></div>
       </div>`;
     })()}`;
 }
@@ -551,13 +543,13 @@ function renderActivity(){
     </div>
   </div>
   ${snapshot.admin?`<div class="card"><div class="card-title">📥 Cash In / Donations</div>${!data.cashIn.length?'<p style="color:#627770;font-size:13px">No records.</p>':''}
-    ${data.cashIn.length?`<div class="table-wrap"><table><tr><th>Date</th><th>Source</th><th>Amount</th></tr>${data.cashIn.map(c=>`<tr><td>${c.date}</td><td>${c.source}</td><td style="color:var(--green);font-weight:600">UGX ${Number(c.amt).toLocaleString()}</td></tr>`).join('')}</table></div>`:''}
+    ${data.cashIn.length?`<div class="table-wrap"><table class="ledger-grid"><thead><tr><th class="col-date" scope="col">Date</th><th class="col-note" scope="col">Source</th><th class="col-num" scope="col">Amount</th></tr></thead><tbody>${data.cashIn.map(c=>`<tr><td class="col-date">${c.date}</td><td class="col-note">${attr(c.source)}</td><td class="col-num" style="color:var(--green);font-weight:600">UGX ${Number(c.amt).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`:''}
   </div>
   <div class="card"><div class="card-title">💸 Expenses</div>${!data.expenses.length?'<p style="color:#627770;font-size:13px">None.</p>':''}
-    ${data.expenses.length?`<div class="table-wrap"><table><tr><th>Date</th><th>Description</th><th>Amount</th></tr>${data.expenses.map(e=>`<tr><td>${e.date}</td><td>${e.reason}</td><td style="color:var(--red);font-weight:600">UGX ${Number(e.amt).toLocaleString()}</td></tr>`).join('')}</table></div>`:''}
+    ${data.expenses.length?`<div class="table-wrap"><table class="ledger-grid"><thead><tr><th class="col-date" scope="col">Date</th><th class="col-note" scope="col">Description</th><th class="col-num" scope="col">Amount</th></tr></thead><tbody>${data.expenses.map(e=>`<tr><td class="col-date">${e.date}</td><td class="col-note">${attr(e.reason)}</td><td class="col-num" style="color:var(--red);font-weight:600">UGX ${Number(e.amt).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`:''}
   </div>
   <div class="card"><div class="card-title">📈 Investments</div>${!data.investments.length?'<p style="color:#627770;font-size:13px">None.</p>':''}
-    ${data.investments.length?`<div class="table-wrap"><table><tr><th>Date</th><th>Description</th><th>Amount</th></tr>${data.investments.map(i=>`<tr><td>${i.date}</td><td>${i.reason}</td><td style="color:#6A1B9A;font-weight:600">UGX ${Number(i.amt).toLocaleString()}</td></tr>`).join('')}</table></div>`:''}
+    ${data.investments.length?`<div class="table-wrap"><table class="ledger-grid"><thead><tr><th class="col-date" scope="col">Date</th><th class="col-note" scope="col">Description</th><th class="col-num" scope="col">Amount</th></tr></thead><tbody>${data.investments.map(i=>`<tr><td class="col-date">${i.date}</td><td class="col-note">${attr(i.reason)}</td><td class="col-num" style="color:#6A1B9A;font-weight:600">UGX ${Number(i.amt).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`:''}
   </div>`:''}
   <div style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);border:1px solid #2a2a5e;border-radius:var(--radius);padding:18px 20px;margin-bottom:14px">
     <div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -819,13 +811,13 @@ function renderApprovals(){
     const typeLbl=r.type==='M'?'Member Fee':r.type==='S'?'Savings':r.type==='R'?'Repayment':'Loan';
     const sb=r.status==='APPROVED'?'badge-comp':'badge-pend';
     return`<tr>
-      <td>${r.submittedAt}</td>
-      <td>${r.member}</td>
-      <td>${typeLbl}</td>
-      <td>UGX ${Number(r.amt).toLocaleString()}</td>
-      <td><span class="badge ${sb}">${r.status}</span></td>
-      <td style="font-size:10.5px;color:#666">${r.status==='REJECTED'?(r.rejectReason||''):(r.approvedBy||'')}</td>
-      <td>${r.screenshot?`<button class="ghost sm" onclick="viewScreenshot(${r._idx})">📷</button>`:''} </td>
+      <td class="col-date">${r.submittedAt}</td>
+      <td class="col-name">${r.member}</td>
+      <td class="col-text">${typeLbl}</td>
+      <td class="col-num">UGX ${Number(r.amt).toLocaleString()}</td>
+      <td class="col-state"><span class="badge ${sb}">${r.status}</span></td>
+      <td class="col-note" style="font-size:10.5px;color:#666">${attr(r.status==='REJECTED'?r.rejectReason:r.approvedBy)}</td>
+      <td class="col-controls">${r.screenshot?`<button class="ghost sm" onclick="viewScreenshot(${r._idx})">📷</button>`:''} </td>
     </tr>`;
   }).join(''):'';
 
@@ -836,7 +828,7 @@ function renderApprovals(){
     </div>
     <div class="card">
       <div class="card-title">📜 Recent Approvals / Rejections</div>
-      ${recent.length?`<div class="table-wrap"><table><tr><th>Submitted</th><th>Member</th><th>Type</th><th>Amount</th><th>Status</th><th>By/Reason</th><th></th></tr>${recentRows}</table></div>`:'<p style="color:#627770;font-size:13px">No history yet.</p>'}
+      ${recent.length?`<div class="table-wrap"><table class="ledger-grid"><thead><tr><th class="col-date" scope="col">Submitted</th><th class="col-name" scope="col">Member</th><th class="col-text" scope="col">Type</th><th class="col-num" scope="col">Amount</th><th class="col-state" scope="col">Status</th><th class="col-note" scope="col">By / reason</th><th class="col-controls" scope="col">Proof</th></tr></thead><tbody>${recentRows}</tbody></table></div>`:'<p style="color:#627770;font-size:13px">No history yet.</p>'}
     </div>
     ${viewingScreenshot!==null?renderScreenshotModal():''}
     ${approveModal!==null?renderApproveModal():''}
@@ -892,10 +884,10 @@ function renderBulkEntry(){
     const existing=data[m].contributions.filter(c=>c.month===bulkMonth);
     const existingTotal=existing.reduce((a,b)=>a+Number(b.amt),0);
     return`<tr>
-      <td style="text-align:center;color:#627770;font-size:11px">${i+1}</td>
-      <td style="font-weight:600">${m}</td>
-      <td><input type="number" id="bulk_${i}" placeholder="0" style="margin:0;text-align:right;font-size:13px" min="0"></td>
-      <td style="font-size:11px;color:${existingTotal>0?'#888':'#ccc'};text-align:right">${existingTotal>0?'UGX '+existingTotal.toLocaleString():'—'}</td>
+      <td class="col-row" style="text-align:center;color:#627770;font-size:11px">${i+1}</td>
+      <td class="col-name" style="font-weight:600">${m}</td>
+      <td class="col-entry"><input type="number" aria-label="Amount in UGX for ${attr(m)}" id="bulk_${i}" placeholder="0" style="margin:0;text-align:right;font-size:13px" min="0"></td>
+      <td class="col-num" style="font-size:11px;color:${existingTotal>0?'#33574f':'#607571'};text-align:right">${existingTotal>0?'UGX '+existingTotal.toLocaleString():'—'}</td>
     </tr>`;
   }).join('');
   return`
@@ -907,10 +899,9 @@ function renderBulkEntry(){
         <div><label>Payment Date</label><input type="date" value="${bulkDate}" onchange="bulkDate=this.value;render()" style="margin-bottom:0"></div>
       </div>
       <div class="table-wrap" style="margin-top:14px">
-        <table>
-          <tr><th style="width:6%">#</th><th>Member</th><th style="width:30%">Amount (UGX)</th><th style="width:22%;text-align:right">Already paid this month</th></tr>
+        <table class="ledger-grid bulk-grid"><thead><tr><th class="col-row" scope="col">#</th><th class="col-name" scope="col">Member</th><th class="col-entry" scope="col">Amount (UGX)</th><th class="col-num" scope="col">Already paid this month</th></tr></thead><tbody>
           ${rows}
-        </table>
+        </tbody></table>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
         <button class="gold" onclick="postBulkEntries()" style="flex:1;min-width:200px">✅ Post All Entries</button>
@@ -1080,9 +1071,9 @@ function renderAudit(){
     const sav=data[m].contributions.reduce((a,b)=>a+Number(b.amt),0),arr=calcArrearsAndFines(m),debt=getMemberLoanDebt(m);
     const activeLoans=data[m].loans.filter(l=>l.type==='LOAN').map((l,idx)=>({...calcLoanBalance(l,idx+1,m),loanType:l.loanType||'REGULAR',isFrozenL:!!l.frozenTotal})).filter(b=>b&&!b.isFullyPaid);
     const loanTags=activeLoans.map(b=>`<span class="badge" style="font-size:8.5px;background:#f0f0f0;color:#555">${b.isFrozenL?'🔒':b.interestModel}${b.loanType==='DEVELOPMENTAL'?' 🏗️':''}</span>`).join(' ');
-    return`<tr><td>${m}</td><td>UGX ${sav.toLocaleString()}</td><td style="color:${arr>0?'var(--yellow)':'var(--green)'};font-weight:600">UGX ${arr.toLocaleString()}</td><td style="color:${debt>0?'var(--red)':'var(--green)'};font-weight:600">UGX ${debt.toLocaleString()} ${loanTags}</td></tr>`;
+    return`<tr><td class="col-name">${m}</td><td class="col-num">UGX ${sav.toLocaleString()}</td><td class="col-num" style="color:${arr>0?'var(--yellow)':'var(--green)'};font-weight:600">UGX ${arr.toLocaleString()}</td><td class="col-num" style="color:${debt>0?'var(--red)':'var(--green)'};font-weight:600">UGX ${debt.toLocaleString()}${loanTags?`<div class="loan-tags">${loanTags}</div>`:'' }</td></tr>`;
   }).join('');
-  const txRows=data.members.filter(m=>!sq||m.toLowerCase().includes(sq)).map(mem=>data[mem].contributions.map((c,i)=>`<tr><td>${mem}</td><td>Savings</td><td>${c.month}</td><td>UGX ${Number(c.amt).toLocaleString()}</td><td><button class="edit-btn" onclick="openEdit('S','${mem}',${i})">Edit</button><button class="del" onclick="del('S','${mem}',${i})">Reverse</button></td></tr>`).join('')+data[mem].loans.map((l,i)=>{
+  const txRows=data.members.filter(m=>!sq||m.toLowerCase().includes(sq)).map(mem=>data[mem].contributions.map((c,i)=>`<tr><td class="col-name">${mem}</td><td class="col-text">Savings</td><td class="col-note">${c.month}</td><td class="col-num">UGX ${Number(c.amt).toLocaleString()}</td><td class="col-controls"><div class="row-buttons"><button class="edit-btn" onclick="openEdit('S','${mem}',${i})">Edit</button><button class="del" onclick="del('S','${mem}',${i})">Reverse</button></div></td></tr>`).join('')+data[mem].loans.map((l,i)=>{
   const lid=loanNo(mem,i);
   const bal=l.type==='LOAN'?calcLoanBalance(l,lid,mem):null;
   const freezeBtn=l.type==='LOAN'&&bal&&!bal.isFullyPaid?
@@ -1093,17 +1084,17 @@ function renderAudit(){
   const completeBtn=l.type==='LOAN'?(l.manualStatus==='COMPLETE'
     ?`<button class="edit-btn" style="background:#607D8B" onclick="reopenLoan('${mem}',${i})">Reopen</button>`
     :(bal&&!bal.isFullyPaid?`<button class="edit-btn" style="background:#2E7D32" onclick="setLoanComplete('${mem}',${i})">Mark complete</button>`:'')):'';
-  const loanDesc=l.type==='LOAN'?`Loan #${lid}${l.loanType==='DEVELOPMENTAL'?' 🏗️':''} ${l.frozenTotal?'🔒':''} ${l.manualStatus==='COMPLETE'?'<span class="badge badge-comp" style="font-size:8.5px">MARKED COMPLETE</span>':''} ${l.purpose?'— '+l.purpose:''} <span style="font-size:9.5px;color:#888;background:#f0f0f0;border-radius:4px;padding:1px 5px">${bal?bal.interestModel:''}</span>`:('Repay #'+l.loanId);
-  return`<tr><td>${mem}</td><td>${l.type}</td><td>${loanDesc}</td><td>UGX ${Number(l.amt).toLocaleString()}${bal&&l.frozenTotal?` <div style="font-size:9.5px;color:#3949AB">Frozen: UGX ${Number(l.frozenTotal).toLocaleString()}</div>`:''}</td><td>${freezeBtn}${completeBtn} <button class="edit-btn" onclick="openEdit('L','${mem}',${i})">Edit</button><button class="del" onclick="del('L','${mem}',${i})">Reverse</button></td></tr>`;
+  const loanDesc=l.type==='LOAN'?`Loan #${lid}${l.loanType==='DEVELOPMENTAL'?' 🏗️':''} ${l.frozenTotal?'🔒':''} ${l.manualStatus==='COMPLETE'?'<span class="badge badge-comp" style="font-size:8.5px">MARKED COMPLETE</span>':''} ${l.purpose?'— '+attr(l.purpose):''} <span style="font-size:9.5px;color:#888;background:#f0f0f0;border-radius:4px;padding:1px 5px">${bal?bal.interestModel:''}</span>`:('Repay #'+l.loanId);
+  return`<tr><td class="col-name">${mem}</td><td class="col-text">${l.type}</td><td class="col-note">${loanDesc}</td><td class="col-num">UGX ${Number(l.amt).toLocaleString()}${bal&&l.frozenTotal?` <div style="font-size:9.5px;color:#3949AB">Frozen: UGX ${Number(l.frozenTotal).toLocaleString()}</div>`:''}</td><td class="col-controls"><div class="row-buttons">${freezeBtn}${completeBtn} <button class="edit-btn" onclick="openEdit('L','${mem}',${i})">Edit</button><button class="del" onclick="del('L','${mem}',${i})">Reverse</button></div></td></tr>`;
 }).join('')).join('');
-  const sysRows=data.cashIn.map((c,i)=>`<tr><td>SYSTEM</td><td>Cash In</td><td>${c.source}</td><td>UGX ${Number(c.amt).toLocaleString()}</td><td><button class="edit-btn" onclick="openEdit('C','',${i})">Edit</button><button class="del" onclick="del('C','',${i})">Reverse</button></td></tr>`).join('')+data.expenses.map((e,i)=>`<tr><td>SYSTEM</td><td>Expense</td><td>${e.reason}</td><td>UGX ${Number(e.amt).toLocaleString()}</td><td><button class="edit-btn" onclick="openEdit('E','',${i})">Edit</button><button class="del" onclick="del('E','',${i})">Reverse</button></td></tr>`).join('')+data.investments.map((v,i)=>`<tr><td>SYSTEM</td><td>Investment</td><td>${v.reason}</td><td>UGX ${Number(v.amt).toLocaleString()}</td><td><button class="edit-btn" onclick="openEdit('I','',${i})">Edit</button><button class="del" onclick="del('I','',${i})">Reverse</button></td></tr>`).join('');
+  const sysRows=data.cashIn.map((c,i)=>`<tr><td class="col-name">SYSTEM</td><td class="col-text">Cash In</td><td class="col-note">${attr(c.source)}</td><td class="col-num">UGX ${Number(c.amt).toLocaleString()}</td><td class="col-controls"><div class="row-buttons"><button class="edit-btn" onclick="openEdit('C','',${i})">Edit</button><button class="del" onclick="del('C','',${i})">Reverse</button></div></td></tr>`).join('')+data.expenses.map((e,i)=>`<tr><td class="col-name">SYSTEM</td><td class="col-text">Expense</td><td class="col-note">${attr(e.reason)}</td><td class="col-num">UGX ${Number(e.amt).toLocaleString()}</td><td class="col-controls"><div class="row-buttons"><button class="edit-btn" onclick="openEdit('E','',${i})">Edit</button><button class="del" onclick="del('E','',${i})">Reverse</button></div></td></tr>`).join('')+data.investments.map((v,i)=>`<tr><td class="col-name">SYSTEM</td><td class="col-text">Investment</td><td class="col-note">${attr(v.reason)}</td><td class="col-num">UGX ${Number(v.amt).toLocaleString()}</td><td class="col-controls"><div class="row-buttons"><button class="edit-btn" onclick="openEdit('I','',${i})">Edit</button><button class="del" onclick="del('I','',${i})">Reverse</button></div></td></tr>`).join('');
   // Waiver rows
-  const waiverRows=(data.waivers||[]).filter(w=>!sq||w.member.toLowerCase().includes(sq)||w.month.includes(sq)).map((w,i)=>`<tr><td>${w.member}</td><td>${w.month}</td><td>${w.reason}</td><td>${w.date}</td><td>${w.by||'Admin'}</td><td><button class="del" onclick="delWaiver(${data.waivers.indexOf(w)})">✕</button></td></tr>`).join('');
+  const waiverRows=(data.waivers||[]).filter(w=>!sq||w.member.toLowerCase().includes(sq)||w.month.includes(sq)).map((w,i)=>`<tr><td class="col-name">${w.member}</td><td class="col-date">${w.month}</td><td class="col-note">${attr(w.reason)}</td><td class="col-date">${w.date}</td><td class="col-name">${attr(w.by||'Admin')}</td><td class="col-controls"><button class="del" onclick="delWaiver(${data.waivers.indexOf(w)})">✕</button></td></tr>`).join('');
   return`<div class="card"><div class="card-title">🔍 Audit Search</div>
     <input type="text" placeholder="Filter by member name or type…" value="${attr(auditSearch)}" oninput="auditSearch=this.value;render()" style="margin-bottom:0">
   </div>
-  <div class="card"><div class="card-title">Member Arrears Overview</div><div class="table-wrap"><table><tr><th>Member</th><th>Total Savings</th><th>Arrears + Fines</th><th>Loan Debt</th></tr>${arrRows}</table></div></div>
-  <div class="card"><div class="card-title">Full Transaction Log</div><div class="table-wrap"><table><tr><th>Member</th><th>Type</th><th>Ref</th><th>Amount</th><th>Actions</th></tr>${txRows}${sysRows}</table></div></div>
+  <div class="card"><div class="card-title">Member Arrears Overview</div><div class="table-wrap"><table class="ledger-grid"><thead><tr><th class="col-name" scope="col">Member</th><th class="col-num" scope="col">Total Savings</th><th class="col-num" scope="col">Arrears + Fines</th><th class="col-num" scope="col">Loan balance</th></tr></thead><tbody>${arrRows}</tbody></table></div></div>
+  <div class="card"><div class="card-title">Full Transaction Log</div><div class="table-wrap"><table class="ledger-grid"><thead><tr><th class="col-name" scope="col">Member</th><th class="col-text" scope="col">Type</th><th class="col-note" scope="col">Details</th><th class="col-num" scope="col">Amount</th><th class="col-controls" scope="col">Actions</th></tr></thead><tbody>${txRows}${sysRows}</tbody></table></div></div>
   <div class="card" style="border:2px solid #2a2a2a"><div class="card-title">🚫 Penalty Waiver Log</div>
     <p style="font-size:11px;color:#627770;margin-bottom:12px">Waivers remove penalty charges for a specific member's month. Savings gap still applies.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px">
@@ -1112,7 +1103,7 @@ function renderAudit(){
       <div style="flex:2;min-width:200px"><label>Reason</label><input type="text" id="wvReason" placeholder="e.g. Illness, agreed by committee" style="margin:0"></div>
       <button class="gold" onclick="addWaiver()" style="margin:0;margin-top:20px">Grant Waiver</button>
     </div>
-    ${waiverRows?`<div class="table-wrap"><table><tr><th>Member</th><th>Month</th><th>Reason</th><th>Date Granted</th><th>By</th><th></th></tr>${waiverRows}</table></div>`:'<p style="color:#627770;font-size:13px">No waivers granted.</p>'}
+    ${waiverRows?`<div class="table-wrap"><table class="ledger-grid"><thead><tr><th class="col-name" scope="col">Member</th><th class="col-date" scope="col">Month</th><th class="col-note" scope="col">Reason</th><th class="col-date" scope="col">Date Granted</th><th class="col-name" scope="col">By</th><th class="col-controls" scope="col">Action</th></tr></thead><tbody>${waiverRows}</tbody></table></div>`:'<p style="color:#627770;font-size:13px">No waivers granted.</p>'}
   </div>
   <div class="card"><div class="card-title">📜 Edit History Log (last 500 changes)</div>
     <p style="font-size:11px;color:#627770;margin-bottom:10px">Every posted change is recorded for transparency. Members can also view their own changes on their Ledger page.</p>
@@ -1120,11 +1111,11 @@ function renderAudit(){
       const log=(data.editLog||[]).slice().reverse();
       const filtered=log.filter(e=>!sq||(e.member||'').toLowerCase().includes(sq)||(e.action||'').toLowerCase().includes(sq)||(e.by||'').toLowerCase().includes(sq));
       if(!filtered.length)return '<p style="color:#627770;font-size:13px">No changes recorded.</p>';
-      return`<div class="table-wrap"><table><tr><th>When</th><th>Admin</th><th>Action</th><th>Member</th><th>Category</th><th>Before → After</th></tr>${filtered.slice(0,80).map(e=>{
+      return`<div class="table-wrap"><table class="ledger-grid"><thead><tr><th class="col-date" scope="col">When</th><th class="col-name" scope="col">Admin</th><th class="col-state" scope="col">Action</th><th class="col-name" scope="col">Member</th><th class="col-text" scope="col">Category</th><th class="col-note" scope="col">Before → After</th></tr></thead><tbody>${filtered.slice(0,80).map(e=>{
         const w=new Date(e.when).toLocaleString('en-UG',{timeZone:'Africa/Kampala',dateStyle:'short',timeStyle:'short'});
         const ba=e.action==='DELETE'?`<span style="color:#C62828;font-size:10.5px">DELETED: ${escapeHTML(e.before||'').slice(0,80)}</span>`:`<span style="font-size:10.5px;color:#888">${escapeHTML(e.before||'').slice(0,60)}</span><br><span style="font-size:10.5px;color:#1565C0">→ ${escapeHTML(e.after||'').slice(0,60)}</span>`;
-        return`<tr><td>${w}</td><td>${e.by}</td><td><span class="badge ${e.action==='DELETE'?'badge-pend':'badge-info'}">${escapeHTML(e.action)}</span>${e.ref?`<br><small>${attr(e.ref.slice(0,8))}</small>`:''}</td><td>${e.member}</td><td>${e.category}</td><td>${ba}</td></tr>`;
-      }).join('')}</table></div>`;
+        return`<tr><td class="col-date">${w}</td><td class="col-name">${attr(e.by)}</td><td class="col-state"><span class="badge ${e.action==='DELETE'?'badge-pend':'badge-info'}">${escapeHTML(e.action)}</span>${e.ref?`<br><small>${attr(e.ref.slice(0,8))}</small>`:''}</td><td class="col-name">${attr(e.member)}</td><td class="col-text">${attr(e.category)}</td><td class="col-note">${ba}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
     })()}
   </div>`;
 }
@@ -1195,7 +1186,7 @@ function loanReportParts(){
   const nm=m=>m.split(' ')[0]+' '+m.split(' ').slice(-1)[0],f=v=>Math.round(Number(v)).toLocaleString();
   const say=`<div class="say"><strong>In plain words</strong><br>• The SACCO has lent UGX ${f(L.lent)} in ${L.rows.length} open loan${L.rows.length>1?'s':''}. Members have paid back UGX ${f(L.repaid)} and still owe UGX ${f(L.out)}.<br>• Of what is owed, UGX ${f(L.principalOut)} is the original money and UGX ${f(L.intOwed)} is interest that has built up but is not paid yet. Interest only counts as cash once it is paid.<br>• About ${share}% of the SACCO's funds is out on loan right now. The rest is cash on hand.<br>• If nobody pays anything, the total owed grows by about UGX ${f(grow)} every month.</div>`;
   const chart=`<div class="hs-l" style="margin-bottom:6px">Where each loan stands (K = thousand UGX)</div>${svgStack(rows.map(r=>({label:nm(r.member)+' #'+r.no,parts:[{v:r.b.totalRepaid,color:'#2E7D32'},{v:r.pOut,color:'#B08D57'},{v:r.iOwed,color:'#C62828'}]})),560)}${svgLegend([{color:'#2E7D32',label:'Paid back so far'},{color:'#B08D57',label:'Original money still owed'},{color:'#C62828',label:'Interest owed, not yet paid'}])}`;
-  const table=`<div class="table-wrap"><table><tr><th>Member</th><th>Loan</th><th>Rule</th><th>Lent</th><th>Paid</th><th>Owed now</th><th>Grows / month</th><th>In 3 months</th><th>In 6 months</th></tr>${rows.map(r=>`<tr><td>${nm(r.member)}</td><td>#${r.no}</td><td>${r.b.isFrozen?'Frozen':r.b.interestModel==='FLAT'?'Flat':'Compound'}</td><td>${f(r.b.principal)}</td><td>${f(r.b.totalRepaid)}</td><td><strong>${f(r.b.outstanding)}</strong></td><td>${r.add?'+'+f(r.add):'0'}</td><td>${f(r.o3)}</td><td>${f(r.o6)}</td></tr>`).join('')}</table></div><p class="rnote">The last two columns show what would be owed if nothing more is paid. All amounts in UGX.</p>`;
+  const table=`<div class="table-wrap"><table class="ledger-grid"><thead><tr><th class="col-name" scope="col">Member</th><th class="col-state" scope="col">Loan</th><th class="col-state" scope="col">Rule</th><th class="col-num" scope="col">Lent</th><th class="col-num" scope="col">Paid</th><th class="col-num" scope="col">Owed now</th><th class="col-num" scope="col">Grows / month</th><th class="col-num" scope="col">In 3 months</th><th class="col-num" scope="col">In 6 months</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="col-name">${nm(r.member)}</td><td class="col-state">#${r.no}</td><td class="col-state">${r.b.isFrozen?'Frozen':r.b.interestModel==='FLAT'?'Flat':'Compound'}</td><td class="col-num">${f(r.b.principal)}</td><td class="col-num">${f(r.b.totalRepaid)}</td><td class="col-num"><strong>${f(r.b.outstanding)}</strong></td><td class="col-num">${r.add?'+'+f(r.add):'0'}</td><td class="col-num">${f(r.o3)}</td><td class="col-num">${f(r.o6)}</td></tr>`).join('')}</tbody></table></div><p class="rnote">The last two columns show what would be owed if nothing more is paid. All amounts in UGX.</p>`;
   const explain=`<div class="say"><strong>How the interest works</strong><br>• <strong>Flat</strong> (loans from 1 July 2026): 5% of the original loan is added each month, starting on the day the loan is given. It never grows on itself.<br>• <strong>Compound</strong> (older loans): 5% is added each month on whatever is still owed, so it grows faster over time.<br>• <strong>Frozen</strong>: the committee fixed the amount and nothing more is added.<br>• Example, UGX 1,000,000 with 3 months passed and nothing paid: flat is UGX 1,200,000, compound is UGX 1,215,506.</div>`;
   return{say,chart,table,explain};
 }
@@ -1204,7 +1195,7 @@ function outlookParts(){
   const A=P.map(p=>S.netCash+p.savings),B=A.map((a,i)=>a+P[i].owed),labels=P.map(p=>p.label),last=P[P.length-1];
   const tg=getMonthlyTarget(`${P[1].date.getFullYear()}-${String(P[1].date.getMonth()+1).padStart(2,'0')}`);
   const chart=svgMulti([{color:'#2E7D32',values:A},{color:'#B08D57',values:B,dash:1}],labels,560,230)+svgLegend([{color:'#2E7D32',label:'Cash only: savings keep coming in, no loan is repaid'},{color:'#B08D57',label:'Cash if every loan were paid off that month'}]);
-  const table=`<div class="table-wrap"><table><tr><th>When</th><th>New savings (total)</th><th>Loans owed</th><th>Cash only</th><th>If loans cleared</th></tr>${P.map((p,i)=>`<tr><td>${p.label}</td><td>${f(p.savings)}</td><td>${f(p.owed)}</td><td>${f(A[i])}</td><td>${f(B[i])}</td></tr>`).join('')}</table></div><p class="rnote">All amounts in UGX.</p>`;
+  const table=`<div class="table-wrap"><table class="ledger-grid"><thead><tr><th class="col-date" scope="col">When</th><th class="col-num" scope="col">New savings (total)</th><th class="col-num" scope="col">Loans owed</th><th class="col-num" scope="col">Cash only</th><th class="col-num" scope="col">If loans cleared</th></tr></thead><tbody>${P.map((p,i)=>`<tr><td class="col-date">${p.label}</td><td class="col-num">${f(p.savings)}</td><td class="col-num">${f(p.owed)}</td><td class="col-num">${f(A[i])}</td><td class="col-num">${f(B[i])}</td></tr>`).join('')}</tbody></table></div><p class="rnote">All amounts in UGX.</p>`;
   const say=`<div class="say"><strong>The next 6 months, in short</strong><br>• If every member pays the monthly target (UGX ${f(tg)} each, UGX ${f(tg*data.members.length)} together), savings add about UGX ${f(last.savings)}.<br>• Loans owed would move from UGX ${f(P[0].owed)} to UGX ${f(last.owed)} if nothing is repaid.<br>• Cash on hand would reach about UGX ${f(A[A.length-1])}. If every loan were cleared by then it would be about UGX ${f(B[B.length-1])}.<br>• This is an estimate. New loans, expenses, investments and penalties are not counted, and members may not all pay on time.</div>`;
   return{chart,table,say};
 }
