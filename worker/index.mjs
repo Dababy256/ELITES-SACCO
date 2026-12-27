@@ -349,8 +349,8 @@ export class Ledger {
     }
     const canRecordMinutes=['minutes','removeMinutes'].includes(p.kind) &&
       (await this.store.get('minutesEditors')||[]).includes(actor);
-    if(!['read','request','cancel','photo'].includes(p.kind)) allow(isAdmin(actor)||canRecordMinutes);
-    if(['restore','unlock','snapshot'].includes(p.kind)) allow(actor===OWNER);
+    if(!['read','request','cancel','photo','profile'].includes(p.kind)) allow(isAdmin(actor)||canRecordMinutes);
+    if(['restore','unlock','snapshot','reviewName'].includes(p.kind)) allow(actor===OWNER);
     const state=await this.current(),{d,rev,intent}=state;
     allow(d.members.includes(actor));
     if(p.kind==='read') return this.response(actor,state);
@@ -377,6 +377,9 @@ export class Ledger {
       check(!d.settings.closedThrough,'Reopen closed periods before restoring.');
       next=await this.backup(p.args);
       check(stable(next.members)===stable(d.members),'Roster differs. Use the private recovery procedure.');
+      // Keep account identity independent from a financial rollback.
+      if(d.settings.directory)next.settings.directory=d.settings.directory;
+      else delete next.settings.directory;
       changes=[{by:actor,when:now(),action:'RESTORE',ref:p.id,from:p.args.key,before:totals(d),after:totals(next)}];
       next.editLog.push({...changes[0],category:'snapshot',member:'SYSTEM',before:JSON.stringify(totals(d)),after:JSON.stringify(totals(next))});
     } else changes=apply(next,actor,p,canRecordMinutes);
@@ -386,7 +389,8 @@ export class Ledger {
       const manifest=await this.stage(next,after);
       await this.snapshot(d,rev,'before',state.manifest);
       // One SQLite transaction commits the ledger, revision and replay receipt.
-      await this.store.put({'primary:v1':manifest,head:after,['receipt:'+p.id]:{actor,fingerprint,after,changes}});
+      await this.store.put({'primary:v1':manifest,head:after,
+        approvedNames:Object.fromEntries(next.members.filter(m=>next.settings.directory?.[m]?.display).map(m=>[m,next.settings.directory[m].display])),['receipt:'+p.id]:{actor,fingerprint,after,changes}});
       return this.response(actor,await this.cloudState(),p.id);
     }
     check(!this.wantCloud,'Cloud migration not verified. Posting paused.',503);

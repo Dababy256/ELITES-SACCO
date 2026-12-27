@@ -290,13 +290,13 @@ button.danger{background:var(--red);color:#fff;}
   <button onclick="dismissInstall()" style="background:none;color:#555;font-size:18px;padding:4px 8px;margin:0">✕</button>
 </div>
 <script src="config.js"></script>
-<script src="portal.js?v=27d"></script>
+<script src="portal.js?v=28a"></script>
 <script src="report-data.js?v=27a"></script>
 <script src="icons.js?v=27a"></script>
-<script src="identity.js?v=27b"></script>
+<script src="identity.js?v=28a"></script>
 <script src="zip.js?v=27a"></script>
 <script src="reports.js?v=27c"></script>
-<script src="design.js?v=27c"></script>
+<script src="design.js?v=28a"></script>
 <script>
 
 // ─── PWA ──────────────────────────────────────
@@ -934,6 +934,7 @@ function renderMemberMgmt(){
         <div class="directory-amount"><small>Savings</small>${money(endSavings)}</div>
         <div class="directory-amount"><small>Loan balance</small>${money(balance)}</div>
         <div class="directory-options">
+          ${snapshot.owner?reviewPanel(i):''}
           <button class="secondary" onclick="memberReport(${i})">${icon('FileText',15)}Statement</button>
           <button class="secondary" onclick="${fee?'unmarkFeePaid':'markFeePaid'}('${m}')">${icon(fee?'CircleCheck':'CreditCard',15)} ${fee?'Reverse fee':'Record fee'}</button>
           ${snapshot.owner&&m!==user.name?`<button class="primary" onclick="codeFor('${m}')">${icon('KeyRound',15)}${mode==='Disabled'?'Invite':mode==='Expired'||mode==='Invited'?'Replace code':mode==='Code'?'New setup code':'Reset password'}</button>
@@ -1238,6 +1239,7 @@ function renderSettings(){
       ${ph?`<br><button class="del" style="margin-top:8px" onclick="removeMyPhoto()">Remove Photo</button>`:''}
     </div>
     <div class="divider"></div>
+    ${profilePanel()}
     ${passwordPanel()}
     ${adminSection}
   </div>`;

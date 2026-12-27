@@ -41,6 +41,15 @@ function name(v) {
     'Check member name. Use letters, spaces, dots, curly apostrophes or hyphens.');
   return v;
 }
+const folded=v=>v.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase();
+function uniqueName(d,value,except){
+  const display=name(str(value,80,true).replaceAll("'",'’').normalize('NFC').replace(/\s+/gu,' '));
+  check(!['SYSTEM','_commit','settings','photos','members',...lists].some(k=>folded(k)===folded(display)) &&
+    (!Object.hasOwn(d,display)||display===except) &&
+    !d.members.some(m=>m!==except && [m,d.settings.directory?.[m]?.display].some(n=>n&&folded(n)===folded(display))),
+    'That name is already in use or reserved.');
+  return display;
+}
 const lists = ['cashIn','expenses','investments','membershipFees','waivers','requests','minutes','editLog'];
 const rows = ['cashIn','expenses','investments','membershipFees','contributions','loans'];
 function safeTree(v, depth = 0) {
@@ -130,7 +139,7 @@ export function view(d, actor) {
   return {members:[actor], [actor]:{loans:d[actor].loans,contributions:d[actor].contributions,...(d[actor].joinedOn?{joinedOn:d[actor].joinedOn}:{})},
     requests:d.requests.filter(mine),membershipFees:d.membershipFees.filter(mine),waivers:d.waivers.filter(mine),
     editLog:d.editLog.filter(mine),photos:{[actor]:d.photos[actor]||null},minutes:d.minutes,
-    settings:{monthlyTarget,membershipFee,targetOverrides,paymentInfo,closedThrough},
+    settings:{monthlyTarget,membershipFee,targetOverrides,paymentInfo,closedThrough,...(d.settings.directory?{directory:{[actor]:d.settings.directory[actor]||{}}}:{})},
     cashIn:[],expenses:[],investments:[]};
 }
 
@@ -169,7 +178,7 @@ export function apply(d,actor,cmd,minutesEditor=false) {
   check(object(a));
   safeTree(a);
   allow(d.members.includes(actor));
-  if (!['request','cancel','photo'].includes(kind)) allow(isAdmin(actor) || (minutesEditor && ['minutes','removeMinutes'].includes(kind)));
+  if (!['request','cancel','photo','profile'].includes(kind)) allow(isAdmin(actor) || (minutesEditor && ['minutes','removeMinutes'].includes(kind)));
   const when=new Date().toISOString(), today=day();
   const changes=[];
   const member=m=>{check(d.members.includes(m),'Unknown member.');return m;};
@@ -315,9 +324,34 @@ export function apply(d,actor,cmd,minutesEditor=false) {
       if(a.photo===null) delete d.photos[m]; else d.photos[m]=image(a.photo,85000);
       log(a.photo?'UPLOAD':'REMOVE','photo',m,null,null);break;
     }
+    case 'profile': case 'reviewName': {
+      const reviewing=kind==='reviewName';
+      if(reviewing)allow(actor===OWNER);
+      const m=reviewing?member(a.member):actor;
+      const directory=d.settings.directory??={};
+      const old=directory[m]||{},current=old.display||m;
+      const record={...old};
+      if(reviewing){
+        if(a.reject===true){
+          check(old.pending,'No correction is waiting.');
+          delete record.pending;record.declined=true;
+        }else{
+          record.display=uniqueName(d,a.value,m);
+          delete record.pending;delete record.declined;delete record.confirmed;
+        }
+      }else{
+        const proposed=uniqueName(d,a.value,m);
+        delete record.declined;
+        if(proposed===current){record.confirmed=today;delete record.pending;}
+        else {record.pending=proposed;delete record.confirmed;}
+      }
+      directory[m]=record;
+      log(reviewing?(a.reject?'DECLINE':'APPROVE'):(record.pending?'REQUEST':'CONFIRM'),'profile',m,old,record);
+      break;
+    }
     case 'addMember': {
       allow(actor===OWNER);
-      const m=name(a.member);
+      const m=uniqueName(d,a.member);
       check(!Object.hasOwn(d,m) && !d.members.some(x=>x.normalize('NFC').replace(/\s+/gu,' ').toLowerCase()===m.normalize('NFC').replace(/\s+/gu,' ').toLowerCase()),'Member already exists.');
       d.members.push(m);d[m]={contributions:[],loans:[],joinedOn:today};
       if(a.photo) d.photos[m]=image(a.photo,85000);

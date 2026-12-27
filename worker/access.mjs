@@ -51,6 +51,8 @@ export class Access {
   }
   async verify(name,pass,ip,accounts) {
     check(typeof name==='string'&&name.length<=100&&validPassword(pass),bad,401);
+    const aliases=await this.store.get('approvedNames')||{};
+    name=Object.keys(aliases).find(m=>normal(aliases[m])===normal(name))||name;
     const limit=await this.limits(name,ip);
     const actor=Object.keys(accounts).find(m=>normal(m)===normal(name));
     const account=actor&&accounts[actor];
@@ -103,7 +105,7 @@ export class Access {
     }
     if(!name)name=await legacyName();
     check(name&&accounts[name]?.seed!==this.seed(name),invalid,401);
-    if(p.kind==='setupInfo')return {name};
+    if(p.kind==='setupInfo')return {name:(await this.store.get('approvedNames'))?.[name]||name};
     check(p.kind==='enroll'&&code!==p.password,invalid,401);
     policy(p.password,name);
     const {d}=await current();

@@ -1,6 +1,9 @@
 'use strict';
 let loginMode='password',setupToken=null;
 const nameKey='elites:saved-names:'+location.pathname;
+function returning(){
+  try{return localStorage.getItem(nameKey+':ready')==='yes'||savedNames().length>0;}catch{return false;}
+}
 function savedNames(){
   try{return JSON.parse(localStorage.getItem(nameKey)||'[]').filter(n=>typeof n==='string').slice(0,5);}catch{return [];}
 }
@@ -26,7 +29,7 @@ const newFields=()=>secretInput('newPass','New password','At least 8 characters'
 function loginTab(mode){if(busy)return;setupToken=null;loginMode=mode;render();}
 function renderLogin(){
   const saved=savedNames(),password=loginMode==='password',setup=loginMode==='setup',legacy=loginMode==='legacy';
-  const heading=setup?'Create your password':password?'Welcome back':legacy?'Personal code':'Set up your account';
+  const heading=setup?'Create your password':password?'Welcome back':legacy?'Personal code':'Set or reset your password';
   const desc=setup?'Use this name and your new password next time.':password?'Sign in to your Elites SACCO account.':legacy?'Use your existing personal code to finish a pending entry before switching.':'Enter your existing personal code, invitation or reset code.';
   return `<main class="identity">
     <section class="art"><div class="brand">${emblem(48)}<div>Elites <span>SACCO</span></div></div>
@@ -37,8 +40,6 @@ function renderLogin(){
     <section class="entry-panel"><div class="entry">
       <div class="mini-brand">${emblem(37)} Elites SACCO</div>
       <h1>${heading}</h1><p class="desc">${desc}</p>
-      ${!setup?`<div class="auth-tabs"><button type="button" aria-pressed="${password}" onclick="loginTab('password')">Sign in</button>
-        <button type="button" aria-pressed="${!password}" onclick="loginTab('code')">Use a code</button></div>`:''}
       <form onsubmit="signIn(event)" id="enterForm">
       ${password?`<label for="memberName">Member name</label>
         <input id="memberName" autocomplete="username" name="username" list="remembered" value="${attr(saved[0]||'')}" placeholder="Full name as registered" required maxlength="100">
@@ -48,11 +49,14 @@ function renderLogin(){
         secretInput('accessCode','Personal access code','Paste your 48-character code','one-time-code')}
       ${password||setup?`<div class="remember-line"><label><input type="checkbox" id="remember" ${saved.length?'checked':''}> Remember my name</label>
       ${password?'<button type="button" class="textlink" onclick="byId(\'helpLogin\').hidden=!byId(\'helpLogin\').hidden">Forgot password?</button>':''}</div>`:''}
-      <div hidden id="helpLogin" class="help-login">Ask the chairperson for a private reset code, then select <b>Use a code</b>. For chairperson recovery use the private administrator procedure. Never share a password.</div>
+      <div hidden id="helpLogin" class="help-login">Ask the chairperson to verify your identity and send a private, single-use reset code. It expires in 48 hours. Chairpersons must use the private recovery procedure.
+      <button type="button" class="textlink" onclick="loginTab('code')">Enter reset or invitation code</button></div>
       <div id="loginError" role="alert">${apiURL?'':'The sign-in service is unavailable.'}</div>
       <button class="primary wide" type="submit" ${apiURL?'':'disabled'}>${password||legacy?'Sign in':setup?'Save password and sign in':'Continue'} ${icon('ArrowRight',18)}</button>
       </form>
-      <div class="auth-alt">${password?`First time with a password? <button class="textlink" onclick="loginTab('code')">Set it up</button>`:setup||legacy?`<button class="textlink" onclick="loginTab('code')">Back to code entry</button>`:`<button class="textlink" onclick="loginTab('legacy')">Finish a draft with my old personal code</button>`}</div>
+      <div class="auth-alt">${password?(returning()?'':`First time here? <button class="textlink" onclick="loginTab('code')">Use a code</button>`):`
+        <button class="textlink" onclick="loginTab('password')">Back to sign in</button>
+        ${setup||legacy?`<button class="textlink" onclick="loginTab('code')">Enter another code</button>`:`<button class="textlink" onclick="loginTab('legacy')">Finish a draft with my old personal code</button>`}`}</div>
       <div class="auth-note">${icon('LockKeyhole',14)} Your account locks after 15 minutes of inactivity.</div>
     </div></section></main>`;
 }
@@ -91,7 +95,10 @@ async function signIn(e){
       mode==='setup'?await api({kind:'enroll',password:newPassword()},setupToken.code):{token:code};
     if(!/^[a-f0-9]{48}$/.test(credentials.token))throw Error('Session missing.');
     setupToken=null;
-    if(credentials.actor)rememberName(credentials.actor,save);
+    if(credentials.actor){
+      try{localStorage.setItem(nameKey+':ready','yes');}catch{}
+      rememberName(credentials.actor,save);
+    }
     await enterPortal(credentials);
   }catch(err){
     if(credentials||session)logout(true);
@@ -122,3 +129,29 @@ async function changePassword(e){
   }catch(e){if(byId('passError'))byId('passError').textContent=credentialError(e);}
   finally{setBusy(false);}
 }
+
+function profilePanel(){
+  const row=snapshot.data.settings.directory?.[user.account]||{};
+  return `<section class="pass-panel" style="margin-bottom:16px"><h3>My registered name</h3>
+    <p>${row.pending?'Awaiting chairperson approval for <b>'+attr(row.pending)+'</b>.':row.declined?'Correction declined. Check the spelling with the chairperson.':row.confirmed?'Confirmed on '+attr(row.confirmed):'Check the spelling used on your statements.'}</p>
+    <form onsubmit="event.preventDefault();send('profile',{value:field('profileName')})">
+      <label>Full name<input id="profileName" required maxlength="80" value="${attr(row.pending||user.name)}"></label>
+      <button type="button" onclick="this.form.requestSubmit()" class="secondary">${row.pending?'Update request':'Request correction'}</button>
+      <button type="button" class="primary" onclick="send('profile',{value:user.name})">${row.pending?'Keep current name':'Confirm current name'}</button>
+    </form></section>`;
+}
+function reviewPanel(i){
+  const row=snapshot.data.settings.directory?.[snapshot.data.members[i]]||{};
+  return `<details style="grid-column:1/-1;flex-basis:100%;min-width:0" ${row.pending?'open':''}>
+    <summary style="cursor:pointer;color:var(--accent);font-weight:600;padding:8px 0">${row.pending?'Review name correction':row.confirmed?'Name confirmed · Edit spelling':'Edit name'}</summary>
+    <label>Correct full name<input id="rename${i}" maxlength="80" value="${attr(row.pending||data.members[i])}"></label>
+    <button class="primary" onclick="reviewName(${i})">Approve spelling</button>
+    ${row.pending?`<button class="secondary" onclick="reviewName(${i},true)">Decline request</button>`:''}
+  </details>`;
+}
+function reviewName(i,reject=false){
+  const member=data.members[i],value=field('rename'+i).trim();
+  if(confirm(reject?'Decline this correction for '+member+'?':'Confirm spelling for '+member+' as “'+value+'”? Both the original and approved name will work for sign-in.'))
+    send('reviewName',{member,value,reject});
+}
+

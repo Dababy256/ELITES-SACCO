@@ -112,7 +112,7 @@ function render(){
   const role=snapshot.owner?'Chairperson':admin?'Finance':snapshot.minutesEditor?'Secretary':'Member';
   const canReview=admin||snapshot.minutesEditor;
   const pending=data.requests.filter(r=>r.status==='PENDING');
-  const badges={approvals:pending.length,requests:pending.filter(r=>r.member===user.name).length};
+  const badges={members:snapshot.owner?Object.values(data.settings.directory||{}).filter(r=>r.pending).length:0,approvals:pending.length,requests:pending.filter(r=>r.member===user.name).length};
   if(activeTab==='bulk'&&admin){activeTab='admin';postMode='bulk';}
   const tabs={dashboard,ledger:()=>renderLedger(admin,who),requests:()=>renderRequests(admin),activity:renderActivity,
     minutes:()=>renderMinutes(canReview),settings:renderSettings,monthly:reportCentre,

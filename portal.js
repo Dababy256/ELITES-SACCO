@@ -35,8 +35,25 @@ async function api(payload,token=session?.token,keepalive=false) {
 function attr(s){return escapeHTML(String(s??'')).replaceAll('"','&quot;').replaceAll("'",'&#39;');}
 function adopt(r) {
   if(!r?.data?.members?.includes(r.actor)||!r.data[r.actor]||!r.revision||!r.totals||
-      (user && user.name!==r.actor)) throw Error('Unexpected ledger response.');
-  snapshot=r;user={name:r.actor};data=r.data;
+      (user && user.account!==r.actor)) throw Error('Unexpected ledger response.');
+  // Original roster keys stay stable for passwords, drafts, backups and permissions.
+  const names=r.data.settings.directory||{};
+  const display=m=>names[m]?.display||m;
+  snapshot=r;user={name:display(r.actor),account:r.actor};data=structuredClone(r.data);
+  if(user.name!==r.actor && savedNames().includes(r.actor)){
+    rememberName(r.actor,false);rememberName(user.name,true);
+  }
+  data.members=r.data.members.map(display);
+  for(const m of r.data.members){
+    if(display(m)===m)continue;
+    data[display(m)]=data[m];delete data[m];
+    if(Object.hasOwn(data.photos,m)){data.photos[display(m)]=data.photos[m];delete data.photos[m];}
+  }
+  for(const rows of [data.requests,data.membershipFees,data.waivers,data.editLog])
+    for(const row of rows)for(const k of ['member','by','approvedBy','rejectedBy'])if(row[k])row[k]=display(row[k]);
+  for(const k of ['chair','finance'])if(r[k])r[k]=display(r[k]);
+  for(const k of ['active','minutesEditors'])if(r[k])r[k]=r[k].map(display);
+  if(r.accessModes)r.accessModes=Object.fromEntries(Object.entries(r.accessModes).map(([m,v])=>[display(m),v]));
   if(!data.members.includes(lastSelectedMember)) lastSelectedMember=null;
   editModalData=approveModal=viewingScreenshot=_rqShot=_nmp=null;
 }
@@ -100,9 +117,16 @@ function forget() {
   try{sessionStorage.removeItem(session.id);}catch{}
   draft=null;statusNote='';attempt=0;canRetry=false;
 }
+function accountKey(m){
+  const i=data.members.indexOf(m);
+  return i<0?m:snapshot.data.members[i];
+}
 function send(kind,args) {
   if(!user||busy)return;
   if(draft || snapshot.readOnly || snapshot.paused) return showToast('Review the sync status first.','warn');
+  args=structuredClone(args);
+  if(args.member && kind!=='addMember')args.member=accountKey(args.member);
+  if(kind==='bulk')for(const entry of args.entries)entry.member=accountKey(entry.member);
   draft={kind,args,id:crypto.randomUUID(),revision:snapshot.revision};
   return retry(true);
 }
@@ -172,7 +196,7 @@ function saveFile(name,content,type='application/json') {
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 function downloadBackup(){
-  if(snapshot.owner) saveFile('elites-'+snapshot.revision.slice(0,12)+'.json',JSON.stringify(data,null,2));
+  if(snapshot.owner) saveFile('elites-'+snapshot.revision.slice(0,12)+'.json',JSON.stringify(snapshot.data,null,2));
 }
 function exportJournal(){
   return task(async()=>{
@@ -188,11 +212,11 @@ function exportJournal(){
   });
 }
 function codeFor(member,revoke=false) {
-  const minutesEditor=!revoke && member!==snapshot.finance && confirm('Should '+member+' also manage meeting minutes? OK grants minutes access. Cancel gives standard member access.');
-  if(!confirm((revoke?'Disable access for ':'Invalidate existing sign-ins and issue a 48-hour setup code for ')+member+'? Financial history will stay intact.'))return;
+  const minutesEditor=snapshot.accessModes[member]==='Password'?snapshot.minutesEditors.includes(member):!revoke && member!==snapshot.finance && confirm('Should '+member+' also manage meeting minutes? OK grants minutes access. Cancel gives standard member access.');
+  if(!confirm((revoke?'Disable access for ':'Verify the member privately first. This ends existing sign-ins and issues a single-use 48-hour code for ')+member+'? Financial history will stay intact.'))return;
   return task(async()=>{
-    const result=await api({kind:revoke?'revoke':'issue',member,minutesEditor});
-    snapshot.minutesEditors=result.minutesEditors;
+    const result=await api({kind:revoke?'revoke':'issue',member:accountKey(member),minutesEditor});
+    snapshot.minutesEditors=result.minutesEditors.map(m=>snapshot.data.settings.directory?.[m]?.display||m);
     snapshot.accessModes[member]=revoke?'Disabled':'Invited';
     snapshot.active=snapshot.active.filter(m=>m!==member);
     if(!revoke)snapshot.active.push(member);

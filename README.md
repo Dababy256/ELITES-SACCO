@@ -18,6 +18,8 @@ Open the [Elites SACCO portal](https://dababy256.github.io/ELITES-SACCO/). Keep 
 2. Check the full member name shown, then choose and confirm your own password of 8–128 characters. Use a unique passphrase. Save it in a password manager. The code expires on successful setup.
 3. Sign in with your registered name and password. **Remember my name** saves the name on this device. Leave it unchecked on shared devices. To replace a password, open **Settings → Change password**.
 4. For a forgotten password the chairperson verifies the member’s identity, then uses **Members → Reset password**. This invalidates the old sign-in and sessions immediately. Share the new single-use code privately. A member without access can be invited from the same screen. New member setup codes expire after 48 hours. Confirm the minutes permission deliberately.
+5. Returning devices hide setup. Use **Forgot password? → Enter reset or invitation code** to recover or set up another member. Change your own password in Settings.
+6. Confirm the spelling in Settings or request a correction. The chairperson reviews requests or edits names under Members. The original name remains the account key in backups and is still accepted alongside the approved spelling. Historical journal entries keep their original attribution.
 
 Each account has its own salt and scrypt password hash in private Worker storage. Never put credentials in Git, ledger data or reports. A password change revokes other sessions. A reset also replaces the private draft key. Sessions expire after 15 minutes idle or eight hours overall. Several failed attempts trigger a 15-minute limit. The chairperson can recover access with a fresh owner invitation in Cloudflare, as described below.
 
@@ -91,6 +93,7 @@ node --test tests/*.test.mjs
 npm install --no-save --package-lock=false playwright@1.62.1 miniflare@5.20261217.1 wrangler@4.177.0
 npx playwright install chromium
 node tests/browser.cjs
+node tests/profile.cjs
 node tests/tables.cjs
 npx wrangler deploy --dry-run --outdir dist
 node tests/runtime.cjs
