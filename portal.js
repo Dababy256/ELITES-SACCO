@@ -217,15 +217,17 @@ function recon() {
 }
 function healthPanel() {
   const h=snapshot.health;
-  const usage=Math.ceil(100*h.bytes/h.limit);
+  const cloud=h.backend==='sqlite';
+  const usage=cloud?(100*h.bytes/h.limit).toFixed(2):Math.ceil(100*h.bytes/h.limit);
   return `<div class="card-title">Storage &amp; reconciliation</div>
     <div class="health">
-    <div><label>Ledger size · ${usage}%</label>${h.bytes.toLocaleString()} / ${h.limit.toLocaleString()} bytes</div>
-    <div><label>Space remaining</label>${Math.max(0,h.limit-h.bytes).toLocaleString()} bytes${h.compressed?' · Compressed':''}</div>
+    <div><label>${cloud?'Cloudflare · Ledger safety limit':'Ledger size'} · ${usage}%</label>${h.bytes.toLocaleString()} / ${h.limit.toLocaleString()} bytes</div>
+    <div><label>${cloud?'Remaining within app limit':'Space remaining'}</label>${Math.max(0,h.limit-h.bytes).toLocaleString()} bytes${h.compressed?' · Compressed':''}</div>
+    ${cloud?`<div><label>Cloudflare database · including backups</label>${Number.isFinite(h.databaseBytes)?h.databaseBytes.toLocaleString()+' bytes':'Usage unavailable'} · 1 GB free-plan limit</div>`:''}
     <div><label>Last backup · EAT</label>${localTime(h.lastBackup)}</div>
     <div><label>Last daily copy · EAT</label>${localTime(h.daily)}${h.job?.ok===false?' · Last job failed':''}</div>
     <div><label>Ledger cash</label>${money(snapshot.totals.netCash)}</div></div>
-    ${usage>=80?'<p class="sync-hold">Storage is running low. Keep a private backup and plan for more space. The last 8,000 bytes are reserved for entries.</p>':''}
+    ${usage>=80?`<p class="sync-hold">Storage is running low. Keep a private backup and plan for more space. ${cloud?'Review the ledger size before adding more files.':'The last 8,000 bytes are reserved for entries.'}</p>`:''}
     <label>Cash counted across accounts (UGX, comparison only)</label><input type="number" id="counted" oninput="recon()"><p id="delta"></p>
     <p>Closed through ${data.settings.closedThrough||'no month'}</p>
     ${snapshot.owner?ownerPanel():''}`;

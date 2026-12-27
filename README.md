@@ -1,6 +1,14 @@
 # Elites SACCO
 
-GitHub Pages serves the member portal. The Cloudflare Worker accesses JSONBin using private runtime secrets. Private snapshots and transaction receipts use the Worker’s SQLite-backed Durable Object.
+GitHub Pages serves the member portal. Cloudflare's existing SQLite-backed Durable Object holds the active ledger, accounts, transaction receipts and private backups. JSONBin remains a frozen pre-migration copy after verification.
+
+## Cloudflare operations
+
+- Keep the Worker, namespace, object name, deployed secrets and GitHub origin unchanged. The SQLite mode uses the established installation. Never delete the object or switch back to an older Worker to recover. Keep JSONBin private. Do not edit it after cutover.
+- With LEDGER_BACKEND set to sqlite, the first health check or ledger read after the original startup checks compares the pinned revision, an independently read snapshot, staged ledger and a second source read. A pending intent blocks activation. The marker and primary record are committed atomically. Check for sqlite-verified on /health. Once migrated the marker takes precedence over the deployment setting. A missing active record stops reads instead of using stale balances.
+- Each posting verifies the current ledger, stages immutable images, saves a pre-write snapshot, then commits the new manifest, revision and duplicate protection together. The portal checks the restored version before confirming. Historical images remain private and are shared between snapshots. Keep separate downloaded backups as they include the images. The JSONBin copy does not include subsequent activity.
+- App safety limits are 12 MB for the expanded document and 3 MB for its text and attachment references. The underlying per-object free-plan ceiling is 1 GB including snapshots and history. Monitor both, along with account-level quotas. For growth beyond these app limits use paginated data and on-demand media. Plan ahead if attachments or meeting minutes grow quickly.
+- Run daily backups and keep independent private exports. For recovery, use the chair's backup list to verify the date, revision and figures before restoring. During a Cloudflare outage leave the frozen bin untouched and wait for recovery. Never resume posting against both copies.
 
 ## Member access
 
@@ -62,6 +70,10 @@ npx wrangler@4.177.0 secret put OWNER_HASH
 
 ## Operating notes
 
+### Legacy JSONBin mode and shared portal behaviour
+
+The JSONBin write path, compression, reserve and pending-intent instructions below apply only before cutover.
+
 - The browser sends one command with a random reference and the version it read. One Durable Object serializes updates. Each write checks the current content, snapshots it privately and records a pending intent before PUT. Only an exact fresh read-back confirms a write. Retrying the same command checks its durable receipt. JSONBin versioning is also requested. There is no cross-provider atomic transaction. Direct writes outside this Worker can race it and are unsupported.
 - Only one draft per signed-in tab can be pending. It is encrypted with an account-specific random key. Reconnect and sign in to the same account in that tab. Closing the tab, clearing browser data or resetting access may lose the draft. On a conflict, compare the draft to refreshed records and clear it before manually re-entering any missing transaction. No background posting from a closed browser.
 - Equal amounts on the same date with matching identifying fields are blocked as potential duplicates. Review genuine matches manually. Membership fees are one per member. Corrections and reversals require reasons. A reversal removes the active entry while retaining its prior value in the journal. Linked loans cannot be removed if that would shift repayment references. Closing a period blocks affected dated entries and waivers. The chair can reopen it and that change is logged.
@@ -82,6 +94,7 @@ node tests/browser.cjs
 node tests/tables.cjs
 npx wrangler deploy --dry-run --outdir dist
 node tests/runtime.cjs
+node tests/cloud-runtime.cjs
 ```
 
 Tests use synthetic records, simulated network failures and a mock JSONBin adapter. The runtime test runs the bundled Worker with SQLite-backed Durable Objects. None of these tests proves that a live account has the right credentials, quota, schedule or historical data.

@@ -28,7 +28,7 @@ export default {
       let stage='service';
       try{
         const r=await stub(env).fetch('https://internal/health');
-        if(r.ok)return reply({service:'Elites SACCO',mode:env.WRITE_ENABLED==='yes'?'active':'read-only',initialBackup:'verified',access:'password-v1'});
+        if(r.ok)return reply({...(env.LEDGER_BACKEND==='sqlite'?{storage:(await r.json()).storage}:{}),service:'Elites SACCO',mode:env.WRITE_ENABLED==='yes'?'active':'read-only',initialBackup:'verified',access:'password-v1'});
         // Never forward a provider response, account name or ledger details to this public route.
         const error=(await r.json()).error;
         if(error==='Service configuration incomplete.')stage='configuration';
@@ -142,7 +142,10 @@ export class Ledger {
   }
   async verifyStartup(){
     const key='startup:'+(this.env.WRITE_ENABLED==='yes'?'active':'read-only');
-    if(await this.store.get(key))return {ok:true};
+    if(await this.store.get(key)){
+      if(this.wantCloud && !this.cloud)await this.current();
+      return {ok:true,storage:this.cloud?'sqlite-verified':undefined};
+    }
     check(this.env.JSONBIN_ACCESS_KEY.length>=32 &&
       !/\s/.test(this.env.JSONBIN_ACCESS_KEY),'Check the access key format.',503);
     check(/^[a-f0-9]{64}$/.test(this.env.EXPECTED_IMPORT_HASH) &&
@@ -155,7 +158,7 @@ export class Ledger {
     check(copy.rev===rev,'Initial copy mismatch.',503);
     await this.backup(copy);
     await this.store.put({[key]:true,bin:this.env.JSONBIN_ID,startupRetry:0});
-    return {ok:true};
+    return {ok:true,storage:this.cloud?'sqlite-verified':undefined};
   }
   async manage(actor,p) {
     const m=p.member;
@@ -168,9 +171,69 @@ export class Ledger {
     if(issue && p.minutesEditor===true && !isAdmin(m))editors.add(m);else editors.delete(m);
     return this.access.replace(m,issue,keys,[...editors]);
   }
-  async snapshot(d,rev,type) {
+  // Immutable media are shared across revisions. A failed staging write cannot
+  // alter the live pointer. Only server-generated manifests are dereferenced.
+  async stage(d,rev){
+    check(bytes(d)<=12000000,'Ledger safety limit reached. Review capacity with the chair.',413);
+    const body={...d,photos:{...d.photos},requests:d.requests.map(r=>({...r}))};
+    const links=[];
+    const save=async (target,k,kind,index)=>{
+      const value=target[k];
+      if(!value)return;
+      const key='media:'+await digest(value);
+      const prev=await this.store.get(key);
+      if(prev===undefined)await this.store.put(key,value);
+      else check(prev===value,'Image verification failed.',503);
+      links.push([kind,index,key]);
+      target[k]=null;
+    };
+    for(const name of Object.keys(body.photos))await save(body.photos,name,'photo',name);
+    for(const [i,r] of body.requests.entries())await save(r,'screenshot','proof',i);
+    const manifest=JSON.stringify({body,links,rev});
+    check(enc.encode(manifest).length<=3000000,'Ledger text safety limit reached. Review capacity.',413);
+    const rebuilt=await this.expand(manifest,rev);
+    check(stable(rebuilt)===stable(d),'Ledger round trip failed.',503);
+    return manifest;
+  }
+  async expand(raw,rev){
+    const {body,links,rev:saved}=JSON.parse(raw);
+    check(saved===rev && Array.isArray(links),'Ledger revision mismatch.',503);
+    for(const [kind,index,key] of links){
+      check(/^media:[a-f0-9]{64}$/.test(key),'Invalid media reference.',503);
+      const value=await this.store.get(key);
+      check(typeof value==='string','Attachment unavailable. Check recovery copies.',503);
+      if(kind==='photo')body.photos[index]=value;
+      else body.requests[index].screenshot=value;
+    }
+    check(await hash(validate(body))===rev,'Ledger verification failed. Check recovery copies.',503);
+    return body;
+  }
+  async cloudState(){
+    const rev=await this.store.get('head'),raw=await this.store.get('primary:v1');
+    check(raw && rev && !await this.store.get('intent'),'Cloud ledger unavailable. Review recovery copies.',503);
+    const d=await this.expand(raw,rev);
+    return {d,rev,intent:null,storedBytes:bytes(d),compressed:false,manifest:raw};
+  }
+  async migrate(state){
+    const {d,rev,intent}=state;
+    check(!intent && await this.store.get('head')===rev,'Check pending update before migration.',409);
+    const manifest=await this.stage(d,rev);
+    await this.snapshot(d,rev,'before');
+    const meta=(await this.store.get('snapshots'))[0];
+    const copy=await this.backup(meta);
+    const again=validate(await unpack(await this.bin()));
+    check(stable(d)===stable(again) && stable(copy)===stable(d) &&
+      stable(totals(copy))===stable(totals(d)),'Source changed. Migration paused.',409);
+    // Publish the verified revision and migration marker in one atomic batch.
+    await this.store.put({'primary:v1':manifest,'cutover:v1':{rev,time:now()},head:rev});
+    this.cloud=true;
+    return this.cloudState();
+  }
+
+  async snapshot(d,rev,type,manifest) {
+    if(this.cloud)manifest ||= await this.stage(d,rev);
     const time=now(),date=day(),key=type+':'+(type==='daily'?date:time+':'+crypto.randomUUID());
-    const meta={key,time,rev,bytes:bytes(d),totals:totals(d),members:d.members.length};
+    const meta={key,time,rev,...(this.cloud?{format:'linked-v1'}:{}),bytes:bytes(d),totals:totals(d),members:d.members.length};
     const list=await this.store.get('snapshots')||[];
     const all=[meta,...list.filter(s=>s.key!==key)];
     const keep=new Set(all.filter(s=>s.key.startsWith('before:')).slice(0,20).map(s=>s.key));
@@ -184,12 +247,13 @@ export class Ledger {
       }
     }
     const expired=all.filter(s=>!keep.has(s.key)).map(s=>s.key);
-    await this.store.put({[key]:JSON.stringify(d),snapshots:all.filter(s=>keep.has(s.key))});
+    await this.store.put({[key]:this.cloud?manifest:JSON.stringify(d),snapshots:all.filter(s=>keep.has(s.key))});
     if(expired.length) await this.store.delete(expired);
   }
   async backup(p) {
     const meta=(await this.store.get('snapshots')||[]).find(s=>s.key===p.key);
     check(meta && p.rev===meta.rev,'Snapshot has changed. Refresh first.',409);
+    if(meta.format==='linked-v1')return this.expand(await this.store.get(meta.key),meta.rev);
     const record=validate(JSON.parse(await this.store.get(meta.key)));
     check(await hash(record)===meta.rev,'Snapshot verification failed.',503);
     return record;
@@ -199,6 +263,7 @@ export class Ledger {
     await this.store.put({intent:null,head:after,['receipt:'+id]:{actor,fingerprint,after,changes}});
   }
   async current() {
+    if(this.cloud)return this.cloudState();
     const record=await this.bin(),storedBytes=bytes(record),compressed=isPacked(record);
     const d=validate(await unpack(record)),rev=await hash(d);
     let intent=await this.store.get('intent');
@@ -210,19 +275,21 @@ export class Ledger {
         'Initial import differs from the verified backup. Check the destination and ledger before continuing.',409);
       await this.store.put('head',rev);
     }
-    return {d,rev,intent,storedBytes,compressed};
+    const state={d,rev,intent,storedBytes,compressed};
+    if(this.wantCloud && !intent && await this.store.get('startup:active'))return this.migrate(state);
+    return state;
   }
   async response(actor,{d,rev,intent,storedBytes,compressed},receipt) {
     const minutesEditors=await this.store.get('minutesEditors')||[];
     const result={actor,minutesEditor:minutesEditors.includes(actor),admin:isAdmin(actor),owner:actor===OWNER,revision:rev,data:view(d,actor),
       totals:totals(d),members:d.members.length,paid:d.membershipFees.length,time:now(),receipt,
       paused:!!intent,readOnly:this.env.WRITE_ENABLED!=='yes',
-      imageBudget:Math.max(0,Math.min(120000,Math.floor((this.limit-storedBytes-reserve-4000)/1000)*1000))};
+      imageBudget:this.cloud?24000:Math.max(0,Math.min(120000,Math.floor((this.limit-storedBytes-reserve-4000)/1000)*1000))};
     if(isAdmin(actor)) {
       result.finance=d.members.find(m=>m!==OWNER && isAdmin(m));
       result.chair=OWNER;
       const snapshots=await this.store.get('snapshots')||[];
-      result.health={bytes:storedBytes,plainBytes:bytes(d),compressed,limit:this.limit,lastBackup:snapshots[0]?.time,
+      result.health={...(this.cloud?{backend:'sqlite',databaseBytes:this.store.sql?.databaseSize}:{}),bytes:storedBytes,plainBytes:bytes(d),compressed,limit:this.cloud?12000000:this.limit,lastBackup:snapshots[0]?.time,
         daily:snapshots.find(s=>s.key.startsWith('daily:'))?.time,
         lastCommit:d._commit, job:await this.store.get('job')};
       if(actor===OWNER) {
@@ -241,6 +308,9 @@ export class Ledger {
     check(/^[a-f0-9]{24}$/i.test(env.JSONBIN_ID) && env.JSONBIN_ACCESS_KEY &&
       (/^[a-f0-9]{64}$/.test(env.OWNER_HASH) || invitation(env)) && Number.isInteger(this.limit) && this.limit>0 && this.limit<=MAX_RAW,
       'Service configuration incomplete.',503);
+    this.cloud=!!await this.store.get('cutover:v1');
+    this.wantCloud=env.LEDGER_BACKEND==='sqlite' && env.WRITE_ENABLED==='yes';
+    if(!this.cloud)check(!await this.store.get('primary:v1'),'Check migration state.',503);
     const priorBin=await this.store.get('bin');
     check(!priorBin || priorBin===env.JSONBIN_ID,'Use a separate deployment for a different bin.',503);
     if(!code && !daily && p?.kind==='systemHealth')return this.verifyStartup();
@@ -311,6 +381,15 @@ export class Ledger {
       next.editLog.push({...changes[0],category:'snapshot',member:'SYSTEM',before:JSON.stringify(totals(d)),after:JSON.stringify(totals(next))});
     } else changes=apply(next,actor,p,canRecordMinutes);
     next._commit={id:p.id,by:actor,when:now()};
+    if(this.cloud){
+      const after=await hash(next);
+      const manifest=await this.stage(next,after);
+      await this.snapshot(d,rev,'before',state.manifest);
+      // One SQLite transaction commits the ledger, revision and replay receipt.
+      await this.store.put({'primary:v1':manifest,head:after,['receipt:'+p.id]:{actor,fingerprint,after,changes}});
+      return this.response(actor,await this.cloudState(),p.id);
+    }
+    check(!this.wantCloud,'Cloud migration not verified. Posting paused.',503);
     const stored=await pack(next,this.limit,env.BIN_COMPRESSION==='gzip');
     const size=bytes(stored);
     check(size<=this.limit,'Storage limit reached. No write sent. Review attachments or capacity.',413);

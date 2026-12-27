@@ -6,6 +6,7 @@ workers_dev = true
 preview_urls = false
 
 [vars]
+LEDGER_BACKEND = "sqlite"
 APP_ORIGIN = "https://dababy256.github.io"
 WRITE_ENABLED = "yes"
 BIN_LIMIT_BYTES = "100000"
